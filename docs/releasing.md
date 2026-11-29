@@ -94,6 +94,18 @@ A release changes a built slide deck only when it changes one of these, so a cou
 
 A change to any other file under `components/`, `layouts/` or `assets/` leaves the decks as they were, but still changes the site, so the version string is the safe signal.
 
+## Keeping the template current
+
+[`allonsy-studio/template-course`](https://github.com/allonsy-studio/template-course) is the starting point for new courses. It copies `examples/starter`, pins an exact kit version and carries annotated screenshots, so a kit change can leave it behind. Update it in the same piece of work as the kit change, as its own pull request, when:
+
+- `examples/starter` changes.
+- A copy key, string, component, prop, data key or token the starter uses is removed or renamed.
+- A new file, data key, option, script or Node version is required.
+- A design change alters the home or schedule page, which makes `docs/images/` stale.
+- A release is published: bump the template's pin, run `yarn install`, `yarn lint` and `yarn build`, and update the version in its README links.
+
+[`AGENTS.md`](../AGENTS.md) has the full list, and what not to push back.
+
 ## Trying a branch before it merges
 
 ```sh

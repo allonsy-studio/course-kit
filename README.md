@@ -58,6 +58,7 @@ You need [Node.js](https://nodejs.org) 24 or newer, and a terminal.
 | See what is decided but not done | [Backlog](docs/backlog.md) |
 | Fix an error message | [Troubleshooting](docs/troubleshooting.md) |
 | Pin a version, or cut a release | [Releasing](docs/releasing.md) |
+| Keep the course template in sync | [Releasing](docs/releasing.md#keeping-the-template-current), [`AGENTS.md`](AGENTS.md) |
 
 ## Words used here
 
