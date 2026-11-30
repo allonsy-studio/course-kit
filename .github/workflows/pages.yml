@@ -15,7 +15,7 @@ permissions:
 jobs:
     pages:
         name: Pages
-        uses: allonsy-studio/.github/.github/workflows/pages.yml@e8a12c59a181a3d84f4b9f0776c17f94ac88ff35 # main
+        uses: allonsy-studio/.github/.github/workflows/pages.yml@d64dc888f917cc1a689062c97595f6dc006b0edb # main
         with:
             build-command: yarn pages:build
             output-dir: website/_site
