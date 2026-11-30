@@ -11,7 +11,7 @@ import { packageRoot } from "../lib/paths.js";
 import { PEOPLE, renderInstructor } from "./instructor-render.js";
 
 /** The scope class WebC derives from the component's style: it changes with any CSS edit, so it is not part of the markup being compared. */
-const unscoped = (html) => html.replace(/ class="w[a-z0-9]{8}"/, "");
+const unscoped = (html) => html.replace(/ class="w[a-z0-9-]{7,9}"/, "");
 
 /**
  * The `<section>` alone: the style and script a bare render appends are the component's CSS and JS, which a site gets in its bundles. A nested

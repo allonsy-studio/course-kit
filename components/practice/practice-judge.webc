@@ -9,7 +9,7 @@
 		<choice-list :@choices="q.verdicts" :@legend="$data.worksheet.copy.verdict"></choice-list>
 	</div>
 	<fieldset class="code-lines">
-		<legend @text="$data.worksheet.copy.judgeLine"></legend>
+		<legend class="eyebrow" @text="$data.worksheet.copy.judgeLine"></legend>
 		<pre class="lines"><code><label class="code-line" webc:for="codeLine of q.codeLines"><input type="radio" :name="codeLine.name" :value="codeLine.value"><span class="line-code" @raw="codeLine.html"></span></label></code></pre>
 		<label class="code-line no-line">
 			<input type="radio" :name="q.lineName" value="none">
@@ -21,11 +21,7 @@
 <style webc:scoped>
 	:host {
 		legend {
-			color: var(--color-text-muted);
-			font-size: 0.85em;
-			letter-spacing: 0.06em;
 			padding-inline: 0;
-			text-transform: uppercase;
 		}
 
 		.code-lines {

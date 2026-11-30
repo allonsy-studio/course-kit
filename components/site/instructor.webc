@@ -13,7 +13,7 @@
         <div class="who">
             <img class="photo screen-only" webc:if="$data.instructor.photo" :src="$data.instructor.photo" :alt="$data.instructor.name" width="160" height="160">
             <div class="facts-column">
-                <h2 id="instructor-heading" @text="$data.copy.instructor.yourInstructor"></h2>
+                <h2 id="instructor-heading" class="eyebrow" @text="$data.copy.instructor.yourInstructor"></h2>
                 <dl class="facts">
                     <div class="name">
                         <dt class="sr-only" @text="$data.copy.instructor.name"></dt>
@@ -21,11 +21,11 @@
                             webc:if="$data.instructor.profile" :href="$data.instructor.profile" @text="$data.instructor.name"></a></strong></dd>
                     </div>
                     <div webc:if="$data.instructor.office">
-                        <dt @text="$data.copy.instructor.office"></dt>
+                        <dt class="eyebrow" @text="$data.copy.instructor.office"></dt>
                         <dd @text="$data.instructor.office"></dd>
                     </div>
                     <div webc:if="$data.instructor.hours?.length">
-                        <dt @text="$data.copy.instructor.officeHours"></dt>
+                        <dt class="eyebrow" @text="$data.copy.instructor.officeHours"></dt>
                         <dd>
                             <ul role="list">
                                 <li webc:for="block of $data.instructor.hours" @text="block"></li>
@@ -33,15 +33,15 @@
                         </dd>
                     </div>
                     <div webc:if="!icons && $data.instructor.email" :class="$data.instructor.contact ? 'print-only' : ''">
-                        <dt @text="$data.copy.instructor.email"></dt>
+                        <dt class="eyebrow" @text="$data.copy.instructor.email"></dt>
                         <dd><a :data-email="encodeEmail($data.instructor.email)"></a></dd>
                     </div>
                     <div webc:if="!icons && $data.instructor.contact" :class="$data.instructor.email ? 'screen-only' : ''">
-                        <dt @text="$data.copy.instructor.message"></dt>
+                        <dt class="eyebrow" @text="$data.copy.instructor.message"></dt>
                         <dd><a :href="$data.instructor.contact" @text="$data.copy.instructor.sendMeAMessage"></a></dd>
                     </div>
                     <div webc:if="!icons && $data.instructor.blog">
-                        <dt @text="$data.copy.instructor.blog"></dt>
+                        <dt class="eyebrow" @text="$data.copy.instructor.blog"></dt>
                         <dd><a :href="$data.instructor.blog" @text="$data.instructor.blog.replace(/^https?:\/\//, '').replace(/\/$/, '')"></a></dd>
                     </div>
                 </dl>
@@ -112,11 +112,6 @@
 
     :host .facts-column h2 {
         margin-block: 0 0.35em;
-        font-size: var(--font-size-6);
-        font-weight: var(--font-weight--semi-bold);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--color-text-muted);
     }
 
     :host .facts {
@@ -137,10 +132,6 @@
         }
 
         dt {
-            color: var(--color-text-muted);
-            font-size: var(--font-size-6);
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
             line-height: var(--font-height);
             padding-block-start: 0.15em;
         }

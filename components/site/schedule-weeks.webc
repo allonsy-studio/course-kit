@@ -21,7 +21,7 @@
     <today-marker></today-marker>
     <section class="this-week screen-only" data-this-week aria-labelledby="this-week-heading" hidden>
         <header class="this-head">
-            <p class="label" data-this-label @text="copy.thisWeek"></p>
+            <p class="label eyebrow" data-this-label @text="copy.thisWeek"></p>
             <div class="this-title">
                 <h3 id="this-week-heading"><a href="#" data-this-link></a></h3>
                 <p class="week-of" data-this-dates></p>
@@ -30,11 +30,11 @@
         <ol class="this-days" role="list" data-this-days></ol>
         <div class="this-groups" data-this-groups hidden>
             <div class="group" data-this-read hidden>
-                <p class="label" @text="copy.read"></p>
+                <p class="label eyebrow" @text="copy.read"></p>
                 <ul role="list"></ul>
             </div>
             <div class="group" data-this-due hidden>
-                <p class="label" @text="copy.dueThisWeek"></p>
+                <p class="label eyebrow" @text="copy.dueThisWeek"></p>
                 <ul role="list"></ul>
             </div>
         </div>
@@ -48,9 +48,9 @@
             <p class="week-of" @text="week.dates"></p>
         </header>
         <div class="week-cols screen-only" aria-hidden="true">
-            <span @text="copy.colClass"></span>
-            <span @text="copy.colTopics"></span>
-            <span @text="copy.colFor"></span>
+            <span class="eyebrow" @text="copy.colClass"></span>
+            <span class="eyebrow" @text="copy.colTopics"></span>
+            <span class="eyebrow" @text="copy.colFor"></span>
         </div>
         <ol class="meetings" role="list">
             <li class="meeting" data-today-scope webc:for="meeting of week.meetings">
@@ -67,7 +67,7 @@
                 </div>
                 <div class="for-class" webc:if="!meeting.noClass && (meeting.readings?.length || meeting.due?.length || meeting.slides || meeting.addendum || meeting.demos?.length)">
                     <div class="group" data-group="read" webc:if="meeting.readings?.length">
-                        <p class="label" @text="copy.readBefore"></p>
+                        <p class="label eyebrow" @text="copy.readBefore"></p>
                         <ul role="list">
                             <li webc:for="reading of meeting.readings" @attributes="reading.kind ? { class: 'due-item', 'data-kind': reading.kind } : {}">
                                 <a :href="reading.href" @text="reading.title"></a>
@@ -77,7 +77,7 @@
                         </ul>
                     </div>
                     <div class="group" data-group="due" webc:if="meeting.due?.length">
-                        <p class="label" @text="copy.due"></p>
+                        <p class="label eyebrow" @text="copy.due"></p>
                         <ul role="list">
                             <li webc:for="item of meeting.due" class="due-item" :data-kind="item.kind">
                                 <a webc:if="item.href" :href="item.href" @text="item.title"></a>
@@ -88,7 +88,7 @@
                         </ul>
                     </div>
                     <div class="group" data-group="materials" webc:if="meeting.slides || meeting.addendum || meeting.demos?.length">
-                        <p class="label" @text="copy.materials"></p>
+                        <p class="label eyebrow" @text="copy.materials"></p>
                         <ul role="list">
                             <li webc:if="meeting.slides"><a class="arrow" data-slides :href="meeting.slides"><span @text="copy.slides"></span> <span aria-hidden="true">→</span></a></li>
                             <li webc:if="meeting.addendum"><a class="arrow" :href="meeting.addendum"><span @text="copy.addendum"></span> <span aria-hidden="true">→</span></a></li>
@@ -99,7 +99,7 @@
             </li>
         </ol>
         <footer class="week-resources" webc:if="week.readings?.length || week.resources?.length">
-            <p class="label" @text="copy.resources"></p>
+            <p class="label eyebrow" @text="copy.resources"></p>
             <ul role="list">
                 <li data-reading webc:for="reading of (week.readings ?? [])" @attributes="reading.kind ? { class: 'due-item', 'data-kind': reading.kind } : {}">
                     <a :href="reading.href" @text="reading.title"></a>
@@ -252,11 +252,6 @@
 
     .label {
         margin: 0 0 0.3em;
-        color: var(--color-text-muted);
-        font-size: var(--font-size-6);
-        font-weight: var(--font-weight--medium);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     .week {
@@ -303,13 +298,6 @@
         padding: 0.5em 1em 0.4em;
         border-block-end: var(--thin-border-width) solid var(--color-text);
         color: var(--color-text-muted);
-
-        > span {
-            font-size: var(--font-size-6);
-            font-weight: var(--font-weight--medium);
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-        }
 
         /* The "for this class" column is inset by its rule and padding (below). */
         > span:nth-child(3) {

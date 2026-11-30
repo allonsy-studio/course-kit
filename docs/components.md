@@ -60,6 +60,14 @@ A component that lists meetings renders `<today-marker>` once, puts `data-today-
 
 `.button` is the action pill, styled in the base stylesheet: an accent fill on an `<a href>` or a `<button>`, 44px tall. Add `data-variant="secondary"` for the outlined pill beside a primary action. `<download-button>`, `<today-link>`, `<check-controls>` and the booking link use it. The preview's Shared styles group shows every variant.
 
+### Letter badge
+
+`.letter` is a choice's or bank entry's letter in a small mono tile, styled in the base stylesheet. `<choice-list>`, `<practice-match>` and the worksheet's answer key use it.
+
+### Labels
+
+`.eyebrow` is the small-caps label (semi-bold, `--font-size-6`, 0.08em letter-spacing), styled in the base stylesheet with the other labels it matches. `<eyebrow>` renders one.
+
 ### Navigation
 
 The top menu is Syllabus (the home page, labeled `copy.nav.syllabus`), then every page with an `eleventyNavigation` that has not set `menu: false`, in `order`: Schedule 3, Slides 4, Practice 5, Glossary 6, Projects 7, Demos 8. A page that other pages name as their `eleventyNavigation.parent` is a group: the menu shows its link as a small label with its children under it, in the second column of the header, and the page itself is where the label goes. The footer lists every page, `menu: false` ones and the instructor's Lesson Plans (9) included, with a group's children after it in one flat list. `<practice-index>` lists `collections.practice` for the Practice page.

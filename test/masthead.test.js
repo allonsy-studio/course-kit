@@ -97,7 +97,7 @@ test("a page with children is a group: its link, then theirs in a nested list", 
 	page.setContent("<masthead></masthead>");
 	const data = { site: { institution: "Example College" }, term: { label: "Fall 2026" }, course: { code: "CS101", name: "Intro" }, schedule: {}, page: { url: "/glossary/" }, collections: { all: [] }, copy: resolveCopy() };
 	const html = (await page.compile({ data })).html;
-	assert.match(html, /<li class="group">\s*<a href="\/study\/">Study tools<\/a>\s*<ul role="list">/);
+	assert.match(html, /<li class="group">\s*<a href="\/study\/" class="eyebrow">Study tools<\/a>\s*<ul role="list">/);
 	assert.match(html, /<a href="\/glossary\/" aria-current="page">Glossary<\/a>/, "a child marks the current page");
 	assert.doesNotMatch(html, />Hidden<\/a>/, "a child with menu: false stays out");
 	assert.match(menu(html), /two-column/, "Home, Syllabus, the group and its two children make five links");

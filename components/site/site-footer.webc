@@ -14,11 +14,11 @@
         <p class="source" webc:if="$data.site.sourceUrl"><a :href="$data.site.sourceUrl" rel="noopener" @text="$data.copy.nav.openSource"></a></p>
     </div>
     <div class="group">
-        <p class="label" id="footer-pages" @text="$data.copy.siteFooter.pages"></p>
+        <p class="label eyebrow" id="footer-pages" @text="$data.copy.siteFooter.pages"></p>
         <nav-links column aria-labelledby="footer-pages" @context="footer" :@navigation="eleventyNavigation($data.collections.all).flatMap((item) => [{ ...item, children: [] }, ...(item.children ?? [])])"></nav-links>
     </div>
     <nav class="group" aria-labelledby="footer-policies" webc:if="$data.policies">
-        <p class="label" id="footer-policies" @text="$data.copy.siteFooter.policies"></p>
+        <p class="label eyebrow" id="footer-policies" @text="$data.copy.siteFooter.policies"></p>
         <ul role="list">
             <li webc:for="(key, policy) in Object.fromEntries(Object.entries($data.policies).filter(([name]) => name !== '$schema'))">
                 <a :href="policy.href?.startsWith('/') ? policy.href : `/#policy-${key}`" @text="policy.title"></a>
@@ -71,11 +71,6 @@
 
     .label {
         margin: 0 0 calc(var(--content-space) * 0.5);
-        font-size: var(--font-size-6);
-        font-weight: var(--font-weight--semi-bold);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--color-text-muted);
     }
 
     ul {

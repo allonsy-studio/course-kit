@@ -32,7 +32,7 @@
 	<section class="key-dates" aria-labelledby="schedule-key-dates" webc:if="(groups ?? groupsFor(typeof dateStyle === 'undefined' ? undefined : dateStyle))?.length">
 		<h2 id="schedule-key-dates" @text="$data.copy.scheduleOverview.keyDates"></h2>
 		<div class="group" webc:for="group of (groups ?? groupsFor(typeof dateStyle === 'undefined' ? undefined : dateStyle))">
-			<h3 @text="group.title"></h3>
+			<h3 class="eyebrow" @text="group.title"></h3>
 			<ul role="list">
 				<li webc:for="item of group.items">
 					<strong @text="item.label"></strong>
@@ -45,7 +45,7 @@
 
 	<div class="schedule-bar" data-schedule-bar webc:if="scheduleMonths(weeks ?? defaultWeeks).length">
 		<nav class="schedule-jump" :aria-label="$data.copy.scheduleOverview.jumpTo">
-			<h2 @text="$data.copy.scheduleOverview.jumpTo"></h2>
+			<h2 class="eyebrow" @text="$data.copy.scheduleOverview.jumpTo"></h2>
 			<ul role="list">
 				<li webc:for="entry of scheduleMonths(weeks ?? defaultWeeks)"><a :href="`#week-${entry.week}`" :data-first-week="entry.week" :data-last-week="entry.last" @text="entry.name"></a></li>
 			</ul>
@@ -87,11 +87,6 @@
 		h3 {
 			margin-block: 0 0.25em;
 			font-family: var(--sans-font);
-			font-size: var(--font-size-6);
-			font-weight: var(--font-weight--semi-bold);
-			letter-spacing: 0.06em;
-			text-transform: uppercase;
-			color: var(--color-text-muted);
 		}
 
 		ul {
@@ -162,11 +157,6 @@
 		h2 {
 			margin: 0;
 			font-family: var(--sans-font);
-			font-size: var(--font-size-6);
-			font-weight: var(--font-weight--semi-bold);
-			letter-spacing: 0.08em;
-			text-transform: uppercase;
-			color: var(--color-text-muted);
 		}
 
 		ul {

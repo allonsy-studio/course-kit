@@ -10,7 +10,7 @@
 <nav webc:root="override" :data-context="context">
     <ul role="list" webc:if="navigation?.length">
         <li webc:for="item of navigation" @attributes="({ class: item?.children?.length ? 'group' : undefined })">
-            <a :href="item?.url" @attributes="({ 'aria-current': item?.url === $data?.page?.url ? 'page' : undefined })" @text="item?.title"></a>
+            <a :href="item?.url" @attributes="({ class: item?.children?.length ? 'eyebrow' : undefined, 'aria-current': item?.url === $data?.page?.url ? 'page' : undefined })" @text="item?.title"></a>
             <ul role="list" webc:if="item?.children?.length">
                 <li webc:for="child of item.children">
                     <a :href="child?.url" @attributes="({ 'aria-current': child?.url === $data?.page?.url ? 'page' : undefined })" @text="child?.title"></a>
@@ -148,10 +148,6 @@
 /* A group: the parent page's link as a small label, its children under it.
    In the two-column hero it takes the second column to itself. */
 :host li.group > a[href] {
-    font-size: max(var(--base-font-size), 0.875em);
-    font-weight: var(--font-weight--semi-bold);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--color-text-muted);
 }
 
