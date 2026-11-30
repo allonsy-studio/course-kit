@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.10.0
+
+📅 _Released 30 November 2026_
+
+### Minor Changes
+
+- 🔥 The theme's `gradient` setting is gone. Nothing in the kit drew a gradient from it once the card-list border went, so `--color-gradient-1` to `-4`, `--gradient-stops` and the theme panel's Gradient fieldset are removed too. A `theme.json` that still lists `gradient` fails the build with a message saying to remove it. (📝 [#76](https://github.com/allonsy-studio/course-kit/pull/76))
+
+  **To upgrade:** Delete the `gradient` key from `_data/theme.json`.
+
+- ✨ One shared `.chip` style for every small kind or status pill. (📝 [#74](https://github.com/allonsy-studio/course-kit/pull/74))
+
+  - The chip's parent sets its color with a custom property, read by style queries: `--context` (`test`, `reading`, `meeting`, `practice`) or `--tone` (`success`, `error`, `warning`, `muted`).
+  - The schedule's due chips, `<assigned-list chips>`, the glossary's tags and filter chips, the worksheet's results and its "not graded" note all use it.
+  - Due chips take the glossary's tag hues: tests amber, readings blue. Graded is neutral and practice is dashed.
+  - The component preview's Shared styles group documents the class.
+
+  **To upgrade:** Replace `<span class="due-chip" data-kind="test">` with `<span class="chip">`, and set `style="--context: test"` on its parent (the `<dt>` or `<li>`).
+
+### Patch Changes
+
+- ♻️ Every small-caps label shares one `.eyebrow` style: muted, semi-bold, spaced 0.08em, at `--font-size-6`. Labels that used 0.05em or 0.06em spacing, a medium or regular weight, or a slightly different size now match. Table headers share it too. Documented in the preview's Shared styles group. (📝 [#73](https://github.com/allonsy-studio/course-kit/pull/73))
+- ♻️ The letter badge on choices, match banks and the answer key is one `.letter` class in the base stylesheet, documented in the preview's Shared styles group. (📝 [#70](https://github.com/allonsy-studio/course-kit/pull/70))
+
 ## 0.9.0
 
 📅 _Released 30 November 2026_
