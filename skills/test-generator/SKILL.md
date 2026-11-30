@@ -9,8 +9,8 @@ Makes three things from one request:
 
 | Output | Where it goes | Published? |
 |---|---|---|
-| The test (PDF) and the answer key (PDF) | A private folder **outside the repository** | **Never** |
-| The content file that builds them (`.js`) | The same private folder | **Never** |
+| The test, the answer key and the scan key (PDFs) | A private folder **outside the repository** | **Never** |
+| The content file that builds them (`.js`) and its check log | The same private folder | **Never** |
 | A practice worksheet (`.worksheet.md`, `.11tydata.js`, `.webc`) | The course's `content/practice/` | Yes |
 
 The content file holds every question and answer, so it is as private as the key.
@@ -19,7 +19,7 @@ The content file holds every question and answer, so it is as private as the key
 
 1. **Tests, keys and content files never enter the repository.** Not in a branch, not in a pull request, not in `public/`. `lib/guard.js` refuses to write them inside a git work tree.
 2. **The worksheet reuses no test question.** Same topics, same kinds of question, different wording and different numbers. `guard.js overlap` checks it.
-3. **Every answer is checked before it is printed.** Points must total the test's points; Python output must match Python's.
+3. **Every answer is checked before it is printed.** Points must total the test's points; Python output must match Python's; every bank has exactly the terms its rows need.
 4. **Show the instructor the PDFs before calling it done.** Render pages to images and look at them.
 
 ## Steps
@@ -54,27 +54,31 @@ This writes `test-2.js`, a draft worksheet and a one-line `package.json` (so the
 
 Edit `test-2.js`. It is a list of sections, each a function of `key` that returns the section's number, title, points, a one-line blurb and its body. Build the body from the helpers in `lib/items.js`; each takes `key` so one definition makes both the student copy and the key. Details and every helper: [question types](reference/question-types.md).
 
-- Put the answer in the call (`mc(1, "…", choices, 1, key)`), never in the stem.
+- Put the answer in the call (`mc(1, "…", choices, 1, key)`), never in the stem. Pass `points` so the scan key shows them.
 - Use `mark("…", key)` for partial credit; it prints only in the key.
-- For a code course, list each snippet once with its expected output and check them with `lib/python-check.js`, so the key cannot drift from what Python prints.
+- For a code course, list each snippet once with its expected output and check them in `buildTest`'s `verify` with `lib/python-check.js`, so the key cannot drift from what Python prints. Check error items with `mode: "error"` and every choice of a missing-line item with `choiceSnippets`.
+- Check every bank with `checkBank` (or `exact: true`), so no term is left over or used twice by mistake.
+- Put open-ended bonus questions in `bonus()` boxes, and give the section `bonus: <points>`; they stay outside the total.
+- Give each section `type`, `minutes` and `taught`, and `meta.guide` for the rules, so the key ends with a marking guide.
 - Draw figures as SVG with `svgBox` for write-in boxes, as the course builders do.
 - Keep each section on its own page unless it is short; give it `flow: true` to share a page.
 
 ### 5. Build and check
 
 ```sh
-node ~/course-tests/cs101/test-2.js          # test and key, as PDFs
-KEY=1 node ~/course-tests/cs101/test-2.js    # only the key
-HTML=1 node ~/course-tests/cs101/test-2.js   # also write the HTML
+node ~/course-tests/cs101/test-2.js                # test, key and scan key, as PDFs
+KEY=1 node ~/course-tests/cs101/test-2.js          # only the keys
+HTML=1 node ~/course-tests/cs101/test-2.js         # also write the HTML
+VERIFY_ONLY=1 node ~/course-tests/cs101/test-2.js  # only the checks
 ```
 
-The build fails if the points do not total. Then render and look:
+The build fails if the points do not total or a check fails; the checks are logged in `test-2-verify.txt`. Then render and look:
 
 ```sh
 pdftoppm -r 60 -png ~/course-tests/cs101/test-2-key.pdf /tmp/key && pdftoppm -r 60 -png ~/course-tests/cs101/test-2.pdf /tmp/test
 ```
 
-Check that nothing splits across a page badly, every box is big enough to write in, the key shows an answer for every item, and the student copy shows none.
+Check that nothing splits across a page badly, every box is big enough to write in, the key shows an answer for every item, the student copy shows none, and the scan key has a row for every item.
 
 ### 6. Write the practice worksheet
 
@@ -105,7 +109,7 @@ It fails when the repository holds a test, a key or a content file. Commit only 
 
 ### 8. Tell the instructor
 
-Say where the test, the key and the content file are, what the worksheet covers and where it is, and anything you chose without being told (section plan, point split, topics left out).
+Say where the test, the keys and the content file are, what the worksheet covers and where it is, and anything you chose without being told (section plan, point split, topics left out).
 
 ## If something fails
 
@@ -115,4 +119,6 @@ Say where the test, the key and the content file are, what the worksheet covers 
 | `Points total N, expected 100` | The sections do not add up. Fix a section's `points`. |
 | `Python check failed for 2.3` | The key and Python disagree. Fix the key, not the check. |
 | `The worksheet repeats N test questions` | Reword those worksheet questions. |
-| `Install playwright or puppeteer` | `npm install playwright`, or set `HTML_ONLY=1` to skip the PDFs. |
+| `Install playwright or puppeteer` | `npm install playwright`, or set `HTML_ONLY=1` to skip the PDFs. Packages are also found in `$COURSE_REPO` and `NODE_PATH`; `CHROME` names a browser to use. |
+| `…: unused …, expected …` or `an answer is used twice` | A bank does not match its rows. Fix the bank or the rows. |
+| `Python check failed for 2.3: a wrong choice also works` | Two choices print the right output. Change the wrong one. |

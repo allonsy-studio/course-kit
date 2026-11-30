@@ -1,12 +1,12 @@
 /**
- * Build a test, its answer key and the question list the practice worksheet is checked against.
+ * Build a test, its answer key, its scan key and the question list the practice worksheet is checked against.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { buildDocument, checkPoints } from "./document.js";
+import { buildDocument, buildScanKey, checkPoints } from "./document.js";
 import { assertPrivate, MARKER, resolveOutDir } from "./guard.js";
-import { recordedStems, resetStems, section } from "./items.js";
+import { recordedStems, resetStems, section, takeAnswers } from "./items.js";
 import { renderPdf } from "./render.js";
 
 /**
@@ -16,47 +16,69 @@ import { renderPdf } from "./render.js";
  */
 
 /**
- * Write `<file>.pdf` and `<file>-key.pdf`, always outside the repository.
+ * @typedef {import("./document.js").Section & { blurb?: string, body: string, flow?: boolean, scan?: import("./items.js").Answer[] }} BuiltSection
+ * `scan` replaces the answers the section's items recorded for the scan key.
+ */
+
+/**
+ * Write `<file>.pdf`, `<file>-key.pdf` and `<file>-scan-key.pdf`, always outside the repository.
  *
- * Environment: `KEY=1` builds only the key, `HTML=1` also writes the HTML, `HTML_ONLY=1` skips the PDFs.
+ * Environment: `KEY=1` builds only the keys, `HTML=1` also writes the HTML, `HTML_ONLY=1` skips the PDFs,
+ * `VERIFY_ONLY=1` stops after `verify`.
  *
  * @param {object} options
  * @param {import("./document.js").Meta & { slug: string }} options.meta `slug` names the course folder, e.g. "cs101"
- * @param {((key: boolean) => { n: number, title: string, points: number, blurb?: string, body: string, flow?: boolean })[]} options.sections one function per section, returning its number, title, points, blurb and body
+ * @param {((key: boolean) => BuiltSection)[]} options.sections one function per section
+ * @param {() => string[] | Promise<string[]>} [options.verify] checks every answer before anything is built (e.g. `checkSnippets`); its lines go to `<file>-verify.txt`
  * @param {string} [options.css] extra CSS for this test
  * @param {string} [options.outDir] a folder; default is the course's folder under `$COURSE_TESTS_DIR`
  * @param {NodeJS.ProcessEnv} [options.env]
  * @returns {Promise<Built>}
  */
-export async function buildTest({ meta, sections, css = "", outDir, env = process.env }) {
+export async function buildTest({ meta, sections, verify, css = "", outDir, env = process.env }) {
 	const dir = resolveOutDir(meta.slug, outDir);
 	assertPrivate(dir);
 	mkdirSync(dir, { recursive: true });
+	const files = [];
+	const write = (file, text) => {
+		writeFileSync(path.join(dir, file), text);
+		files.push(path.join(dir, file));
+	};
+
+	if (verify) {
+		const lines = await verify();
+		write(`${meta.file}-verify.txt`, `${[`${MARKER} · ${meta.footer} · ${new Date().toISOString()}`, ...lines, "Every check passed."].join("\n")}\n`);
+		if (env.VERIFY_ONLY) return { files, stems: [] };
+	}
 
 	const make = (key) => {
 		resetStems();
-		const built = sections.map((fn) => fn(key));
+		takeAnswers();
+		const built = sections.map((fn) => {
+			const entry = fn(key);
+			const answers = takeAnswers();
+			return { ...entry, html: section(entry), answers: entry.scan ?? answers };
+		});
 		checkPoints(built, meta.total);
-		return buildDocument(meta, built.map((entry) => ({ n: entry.n, title: entry.title, points: entry.points, html: section(entry) })), { key, extraCss: css });
+		return built;
 	};
 
-	const variants = [...(env.KEY ? [] : [["", false]]), ["-key", true]];
-	const files = [];
-	let stems = [];
-	for (const [suffix, key] of variants) {
-		const html = make(key).replace("<!doctype html>", `<!doctype html>\n<!-- ${MARKER} -->`);
-		if (!stems.length) stems = recordedStems();
+	const keyed = make(true);
+	const stems = recordedStems();
+	const variants = [
+		...(env.KEY ? [] : [["", () => buildDocument(meta, make(false), { key: false, extraCss: css })]]),
+		["-key", () => buildDocument(meta, keyed, { key: true, extraCss: css })],
+		["-scan-key", () => buildScanKey(meta, keyed, { extraCss: css })],
+	];
+	for (const [suffix, render] of variants) {
+		const html = render().replace("<!doctype html>", `<!doctype html>\n<!-- ${MARKER} -->`);
 		const stem = path.join(dir, `${meta.file}${suffix}`);
-		if (env.HTML || env.HTML_ONLY) {
-			writeFileSync(`${stem}.html`, html);
-			files.push(`${stem}.html`);
-		}
+		if (env.HTML || env.HTML_ONLY) write(`${meta.file}${suffix}.html`, html);
 		if (!env.HTML_ONLY) {
-			await renderPdf(html, `${stem}.pdf`, `${meta.footer}${key ? " · Answer key" : ""}`);
+			await renderPdf(html, `${stem}.pdf`, suffix ? `${meta.footer} · ${suffix === "-key" ? "Answer key" : "Scan key"} · ` : "");
 			files.push(`${stem}.pdf`);
 		}
 	}
-	writeFileSync(path.join(dir, `${meta.file}-stems.json`), `${JSON.stringify(stems, null, 2)}\n`);
-	files.push(path.join(dir, `${meta.file}-stems.json`));
+	write(`${meta.file}-stems.json`, `${JSON.stringify(stems, null, 2)}\n`);
 	return { files, stems };
 }
