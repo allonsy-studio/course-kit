@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.9.0
+
+📅 _Released 30 November 2026_
+
+### Minor Changes
+
+- ✨ One shared `.button` class for every action pill. (📝 [#67](https://github.com/allonsy-studio/course-kit/pull/67))
+
+  - `.button` on an `<a href>` or a `<button>` is the accent pill; `data-variant="secondary"` is the outlined one. Both have a 1px border.
+  - Check, Reset, Check answer, Try missed questions, the download button, the Today link and the booking link all use it, so they share one size, border, hover and focus style.
+  - The Today link is a pill, like every other primary action.
+  - A disabled `.button` is muted and shows a not-allowed cursor, in either variant.
+  - The component preview has a Shared styles group that documents the class.
+
+  **To upgrade:** Replace `class="cta-button"` with `class="button"`.
+
 ## 0.8.0
 
 📅 _Released 30 November 2026_
