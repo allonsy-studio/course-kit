@@ -20,7 +20,7 @@
         color: var(--color-text-muted);
         margin-block: 0;
       }
-      .wia-u-dzd {
+      .wmibziya_ {
         .drag-hint {
           color: var(--color-text-muted);
           font-size: 0.9em;
@@ -43,7 +43,7 @@
         button {
           background: var(--color-surface);
           border: var(--thin-border-width) solid transparent;
-          border-radius: var(--pill-border-radius);
+          border-radius: var(--radius-pill);
           color: inherit;
           cursor: pointer;
           font: inherit;
@@ -100,7 +100,7 @@
           }
         }
       }
-      .wpbhrol4s {
+      .w-zlhrsbk {
         align-items: center;
         display: flex;
         flex-wrap: wrap;
@@ -118,18 +118,33 @@
           border-radius: var(--radius-pill);
           font-weight: var(--font-weight--semi-bold);
           cursor: pointer;
+
+          @media (prefers-reduced-motion: no-preference) {
+            transition:
+              background-color 150ms ease-out,
+              border-color 150ms ease-out;
+          }
         }
 
         [data-check] {
           border: var(--border-width) solid var(--color-accent);
           background-color: var(--color-accent);
           color: var(--color-on-accent);
+
+          &:hover {
+            border-color: var(--color-accent-fill-hover);
+            background-color: var(--color-accent-fill-hover);
+          }
         }
 
         [data-reset] {
           border: var(--border-width) solid var(--color-border-strong);
           background-color: transparent;
           color: var(--color-text);
+
+          &:hover {
+            background-color: var(--color-surface-accent);
+          }
         }
       }
       .weowl7-ac {
@@ -671,7 +686,7 @@
           font-family: var(--mono-font);
         }
       }
-      .wcumc5k3_ {
+      .w_j71a8mr {
         .question {
           background: var(--color-surface-subtle);
           border-inline-start: var(--thick-border-width) solid var(--color-border);
@@ -686,25 +701,35 @@
               color: var(--color-success);
 
               &::before {
-                content: "✓ ";
+                content: "✓ " / "";
               }
             }
           }
 
-          &:is([data-state="wrong"], [data-state="partial"]) {
+          &[data-state="wrong"] {
             border-inline-start-color: var(--color-error);
 
             .feedback {
               color: var(--color-error);
 
               &::before {
-                content: "✕ ";
+                content: "✕ " / "";
               }
             }
           }
 
+          /* Partial: blanks left, nothing wrong. */
           &[data-state="partial"] {
+            border-inline-start-color: var(--color-warning-edge);
             border-inline-start-style: dashed;
+
+            .feedback {
+              color: var(--color-warning-edge);
+
+              &::before {
+                content: "– " / "";
+              }
+            }
           }
         }
 
@@ -759,6 +784,14 @@
           color: var(--color-text);
           font-weight: var(--font-weight--semi-bold);
           cursor: pointer;
+
+          @media (prefers-reduced-motion: no-preference) {
+            transition: background-color 150ms ease-out;
+          }
+
+          &:hover {
+            background-color: var(--color-surface-accent);
+          }
         }
 
         .feedback {
@@ -777,7 +810,7 @@
           }
         }
       }
-      .w55lopffu {
+      .woagxtqtj {
         --practice-gap: 1.5em;
         --color-drop-target: color-mix(in srgb, var(--color-accent) 12%, var(--color-page));
         .practice-section {
@@ -825,7 +858,7 @@
           margin-block: 0;
           padding: 0.1em 0.75em;
           border: var(--thin-border-width) solid var(--color-border);
-          border-radius: 999px;
+          border-radius: var(--radius-pill);
           color: var(--color-text-muted);
           font-size: max(var(--base-font-size), 0.875em);
         }
@@ -878,7 +911,7 @@
             min-inline-size: 2em;
             block-size: 2em;
             padding-inline: 0.3em;
-            border-radius: 999px;
+            border-radius: var(--radius-pill);
             background: var(--color-surface);
             font-family: var(--mono-font);
             font-size: 0.875em;
@@ -898,7 +931,7 @@
             }
 
             .nav-status::before {
-              content: "✓ ";
+              content: "✓ " / "";
             }
           }
 
@@ -910,16 +943,20 @@
             }
 
             .nav-status::before {
-              content: "✕ ";
+              content: "✕ " / "";
             }
           }
 
           [data-state="partial"] a {
-            border-color: var(--color-border-strong);
+            border-color: var(--color-warning-edge);
             border-style: dashed;
 
+            .nav-badge {
+              background: color-mix(in oklab, var(--color-warning-edge) 14%, var(--color-page));
+            }
+
             .nav-status::before {
-              content: "✕ ";
+              content: "– " / "";
             }
           }
 
@@ -1025,7 +1062,8 @@
 
           [data-status="partial"] {
             border-style: dashed;
-            border-color: var(--color-border-strong);
+            border-color: var(--color-warning-edge);
+            color: var(--color-warning-edge);
           }
 
           [data-status="unattempted"] {
@@ -1043,6 +1081,17 @@
             color: var(--color-on-accent);
             font-weight: var(--font-weight--semi-bold);
             cursor: pointer;
+
+            @media (prefers-reduced-motion: no-preference) {
+              transition:
+                background-color 150ms ease-out,
+                border-color 150ms ease-out;
+            }
+
+            &:hover {
+              border-color: var(--color-accent-fill-hover);
+              background-color: var(--color-accent-fill-hover);
+            }
           }
         }
 
@@ -1092,7 +1141,7 @@
   <body>
     <main id="main-content" tabindex="-1" style="margin: 0; padding: 1rem; min-block-size: 0">
       <h1 class="sr-only">practice-worksheet: Sample worksheet</h1>
-      <practice-worksheet class="w55lopffu">
+      <practice-worksheet class="woagxtqtj">
         <article id="worksheet" data-worksheet="" data-storage-id="cs101/frame" class="content-column practice">
           <header class="practice-head">
             <eyebrow class="eyebrow">
@@ -1108,7 +1157,7 @@
             </div>
 
             <h2 id="terms">Terms to know</h2>
-            <practice-terms class="wia-u-dzd">
+            <practice-terms class="wmibziya_">
               <p class="drag-hint">Select a term for its definition, and a link to the source it comes from.</p>
               <ul class="term-bank">
                 <li>
@@ -1122,7 +1171,7 @@
               </ul>
             </practice-terms>
 
-            <check-controls class="wpbhrol4s">
+            <check-controls class="w-zlhrsbk">
               <button type="button" data-check="#worksheet">See results</button>
               <button type="button" data-reset="#worksheet" data-confirm="Clear every answer on this worksheet? This can't be undone.">Clear my answers</button>
               <p data-tally="#worksheet" role="status"></p>
@@ -1143,7 +1192,7 @@
               <p class="blurb"></p>
             </header>
 
-            <practice-question class="wcumc5k3_">
+            <practice-question class="w_j71a8mr">
               <div id="q-1.1" data-question="1.1" data-kind="choice" data-answers='{"answer":1}' class="question">
                 <div class="question-head">
                   <p class="question-prompt"><span class="q-number">1.1</span> <span>Which element holds the page's main content?</span></p>
@@ -1192,7 +1241,7 @@
                 </div>
               </div>
             </practice-question>
-            <practice-question class="wcumc5k3_">
+            <practice-question class="w_j71a8mr">
               <div id="q-1.2" data-question="1.2" data-kind="match" data-answers='{"items":["A","B"]}' class="question">
                 <div class="question-head">
                   <p class="question-prompt"><span class="q-number">1.2</span> <span>Match each element to what it is.</span></p>
@@ -1259,7 +1308,7 @@
               </div>
             </practice-question>
 
-            <check-controls class="wpbhrol4s">
+            <check-controls class="w-zlhrsbk">
               <button type="button" data-check="#section-1">Check section 1</button>
               <button type="button" data-reset="#section-1" data-confirm="Clear every answer in this section? This can't be undone.">Clear section</button>
               <p data-tally="#section-1" role="status"></p>
@@ -1271,7 +1320,7 @@
               <p class="blurb"></p>
             </header>
 
-            <practice-question class="wcumc5k3_">
+            <practice-question class="w_j71a8mr">
               <div id="q-2.1" data-question="2.1" data-kind="fill" data-answers='{"blanks":[["ul"],["li"]]}' class="question">
                 <div class="question-head">
                   <p class="question-prompt"><span class="q-number">2.1</span> <span>Complete the markup.</span></p>
@@ -1324,7 +1373,7 @@
                 </div>
               </div>
             </practice-question>
-            <practice-question class="wcumc5k3_">
+            <practice-question class="w_j71a8mr">
               <div id="q-2.2" data-question="2.2" data-kind="grid" data-answers='{"rows":[0,1]}' class="question">
                 <div class="question-head">
                   <p class="question-prompt"><span class="q-number">2.2</span> <span>Which column does each element belong in?</span></p>
@@ -1397,7 +1446,7 @@
                 </div>
               </div>
             </practice-question>
-            <practice-question class="wcumc5k3_">
+            <practice-question class="w_j71a8mr">
               <div id="q-2.3" data-question="2.3" data-kind="tree" data-answers='{"blanks":[["li"]]}' class="question">
                 <div class="question-head">
                   <p class="question-prompt"><span class="q-number">2.3</span> <span>Fill in the tree for this markup.</span></p>
@@ -1439,7 +1488,7 @@
               </div>
             </practice-question>
 
-            <check-controls class="wpbhrol4s">
+            <check-controls class="w-zlhrsbk">
               <button type="button" data-check="#section-2">Check section 2</button>
               <button type="button" data-reset="#section-2" data-confirm="Clear every answer in this section? This can't be undone.">Clear section</button>
               <p data-tally="#section-2" role="status"></p>
@@ -1455,7 +1504,7 @@
               </ul>
             </header>
 
-            <practice-question class="wcumc5k3_">
+            <practice-question class="w_j71a8mr">
               <div id="q-3.1" data-question="3.1" data-kind="judge" data-answers='{"answer":1,"lines":[1]}' class="question">
                 <div class="question-head">
                   <p class="question-prompt"><span class="q-number">3.1</span> <span>Is this markup valid and correct?</span></p>
@@ -1510,7 +1559,7 @@
                 </div>
               </div>
             </practice-question>
-            <practice-question class="wcumc5k3_">
+            <practice-question class="w_j71a8mr">
               <div id="q-3.2" data-question="3.2" data-kind="selfcheck" data-answers="{}" class="question">
                 <div class="question-head">
                   <p class="question-prompt"><span class="q-number">3.2</span> <span>Explain why a heading level should not be chosen for its size.</span></p>
@@ -1551,7 +1600,7 @@
               </div>
             </practice-question>
 
-            <check-controls class="wpbhrol4s">
+            <check-controls class="w-zlhrsbk">
               <button type="button" data-check="#section-3">Check section 3</button>
               <button type="button" data-reset="#section-3" data-confirm="Clear every answer in this section? This can't be undone.">Clear section</button>
               <p data-tally="#section-3" role="status"></p>

@@ -137,7 +137,7 @@
           }
         }
       }
-      .wcumc5k3_ {
+      .w_j71a8mr {
         .question {
           background: var(--color-surface-subtle);
           border-inline-start: var(--thick-border-width) solid var(--color-border);
@@ -152,25 +152,35 @@
               color: var(--color-success);
 
               &::before {
-                content: "✓ ";
+                content: "✓ " / "";
               }
             }
           }
 
-          &:is([data-state="wrong"], [data-state="partial"]) {
+          &[data-state="wrong"] {
             border-inline-start-color: var(--color-error);
 
             .feedback {
               color: var(--color-error);
 
               &::before {
-                content: "✕ ";
+                content: "✕ " / "";
               }
             }
           }
 
+          /* Partial: blanks left, nothing wrong. */
           &[data-state="partial"] {
+            border-inline-start-color: var(--color-warning-edge);
             border-inline-start-style: dashed;
+
+            .feedback {
+              color: var(--color-warning-edge);
+
+              &::before {
+                content: "– " / "";
+              }
+            }
           }
         }
 
@@ -225,6 +235,14 @@
           color: var(--color-text);
           font-weight: var(--font-weight--semi-bold);
           cursor: pointer;
+
+          @media (prefers-reduced-motion: no-preference) {
+            transition: background-color 150ms ease-out;
+          }
+
+          &:hover {
+            background-color: var(--color-surface-accent);
+          }
         }
 
         .feedback {
@@ -249,7 +267,7 @@
   <body>
     <main id="main-content" tabindex="-1" style="margin: 0; padding: 1rem; min-block-size: 0">
       <h1 class="sr-only">practice-question: Choice question</h1>
-      <practice-question class="wcumc5k3_">
+      <practice-question class="w_j71a8mr">
         <div id="q-1.1" data-question="1.1" data-kind="choice" data-answers='{"answer":1}' class="question">
           <div class="question-head">
             <p class="question-prompt"><span class="q-number">1.1</span> <span>Which element holds the page's main content?</span></p>
