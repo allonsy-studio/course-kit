@@ -1976,11 +1976,18 @@ blockquote {
 		background-color: transparent;
 		color: var(--color-text);
 
-		&:is(:hover, :focus-visible) {
+		&:is(:hover, :focus-visible):not(:disabled) {
 			border-color: var(--color-accent);
 			background-color: var(--color-surface-accent);
 			color: var(--color-text);
 		}
+	}
+
+	&:disabled {
+		border-color: var(--color-border);
+		background-color: var(--color-surface);
+		color: var(--color-text-muted);
+		cursor: not-allowed;
 	}
 
 	&[hidden] {
@@ -1994,6 +2001,11 @@ blockquote {
 
 		&:is(:hover, :focus-visible) {
 			border-color: Highlight;
+		}
+
+		&:disabled {
+			border-color: GrayText;
+			color: GrayText;
 		}
 	}
 
