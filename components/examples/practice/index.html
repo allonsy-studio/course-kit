@@ -627,49 +627,40 @@
           font-family: var(--mono-font);
         }
       }
-      .wz-qmgogn {
+      .wco-vgu54 {
         .question {
-          background: var(--color-surface-subtle);
-          border-inline-start: var(--thick-border-width) solid var(--color-border);
-          border-radius: var(--standard-border-radius);
           margin-block: var(--practice-gap);
+        }
+
+        .callout {
           padding: 0.9em 1em;
 
-          &[data-state="right"] {
-            border-inline-start-color: var(--color-success);
-
-            .feedback {
-              color: var(--color-success);
-
-              &::before {
-                content: "✓ " / "";
-              }
-            }
-          }
-
-          &[data-state="wrong"] {
-            border-inline-start-color: var(--color-error);
-
-            .feedback {
-              color: var(--color-error);
-
-              &::before {
-                content: "✕ " / "";
-              }
-            }
-          }
-
-          /* Partial: blanks left, nothing wrong. */
-          &[data-state="partial"] {
-            border-inline-start-color: var(--color-warning-edge);
+          /* Partial: blanks left, nothing wrong. Dashed means not counted. */
+          @container style(--tone: warning) {
             border-inline-start-style: dashed;
+          }
+        }
 
-            .feedback {
-              color: var(--color-warning-edge);
+        .feedback {
+          color: var(--callout-ink);
+          font-weight: var(--font-weight--semi-bold);
+          margin-block: 0.8em 0;
 
-              &::before {
-                content: "– " / "";
-              }
+          @container style(--tone: success) {
+            &::before {
+              content: "✓ " / "";
+            }
+          }
+
+          @container style(--tone: error) {
+            &::before {
+              content: "✕ " / "";
+            }
+          }
+
+          @container style(--tone: warning) {
+            &::before {
+              content: "– " / "";
             }
           }
         }
@@ -717,11 +708,6 @@
 
         .check-one {
           margin-block-start: 0.8em;
-        }
-
-        .feedback {
-          font-weight: var(--font-weight--semi-bold);
-          margin-block: 0.8em 0;
         }
 
         .why {
@@ -1459,118 +1445,122 @@
                 <p class="blurb"></p>
               </header>
 
-              <practice-question class="wz-qmgogn">
-                <div id="q-1.1" data-question="1.1" data-kind="choice" data-answers='{"answer":1}' class="question">
-                  <div class="question-head">
-                    <p class="question-prompt"><span class="q-number">1.1</span> <span>Which element holds the page's main content?</span></p>
-                    <cite-panel class="weowl7-ac">
-                      <details name="cite" class="cite">
-                        <summary aria-label="Where this comes from, question 1.1">
-                          <span aria-hidden="true">?</span>
-                        </summary>
-                        <div class="cite-body">
-                          <p>Where this comes from</p>
-                          <ul>
-                            <li>
-                              <a href="/course-kit/components/slides/week-1-day-1/#s2">Week 1 slide 2</a>
-                            </li>
-                          </ul>
-                        </div>
-                      </details>
-                    </cite-panel>
-                  </div>
+              <practice-question class="wco-vgu54">
+                <div id="q-1.1" data-question="1.1" data-kind="choice" data-answers='{"answer":1}' style="--tone: muted" class="question">
+                  <div class="callout">
+                    <div class="question-head">
+                      <p class="question-prompt"><span class="q-number">1.1</span> <span>Which element holds the page's main content?</span></p>
+                      <cite-panel class="weowl7-ac">
+                        <details name="cite" class="cite">
+                          <summary aria-label="Where this comes from, question 1.1">
+                            <span aria-hidden="true">?</span>
+                          </summary>
+                          <div class="cite-body">
+                            <p>Where this comes from</p>
+                            <ul>
+                              <li>
+                                <a href="/course-kit/components/slides/week-1-day-1/#s2">Week 1 slide 2</a>
+                              </li>
+                            </ul>
+                          </div>
+                        </details>
+                      </cite-panel>
+                    </div>
 
-                  <choice-list class="w68behz15">
-                    <fieldset>
-                      <legend class="sr-only">Choose one answer</legend>
+                    <choice-list class="w68behz15">
+                      <fieldset>
+                        <legend class="sr-only">Choose one answer</legend>
 
-                      <label class="choice">
-                        <input type="radio" name="1.1-choice" value="0" />
-                        <span class="letter">a</span>
-                        <span>`div`</span>
-                      </label>
-                      <label class="choice">
-                        <input type="radio" name="1.1-choice" value="1" />
-                        <span class="letter">b</span>
-                        <span>`main`</span>
-                      </label>
-                      <label class="choice">
-                        <input type="radio" name="1.1-choice" value="2" />
-                        <span class="letter">c</span>
-                        <span>`section`</span>
-                      </label>
-                    </fieldset>
-                  </choice-list>
+                        <label class="choice">
+                          <input type="radio" name="1.1-choice" value="0" />
+                          <span class="letter">a</span>
+                          <span>`div`</span>
+                        </label>
+                        <label class="choice">
+                          <input type="radio" name="1.1-choice" value="1" />
+                          <span class="letter">b</span>
+                          <span>`main`</span>
+                        </label>
+                        <label class="choice">
+                          <input type="radio" name="1.1-choice" value="2" />
+                          <span class="letter">c</span>
+                          <span>`section`</span>
+                        </label>
+                      </fieldset>
+                    </choice-list>
 
-                  <p role="status" hidden="" class="feedback"></p>
-                  <div hidden="" class="why">
-                    <p>`main` is the landmark for the content that is unique to the page.</p>
+                    <p role="status" hidden="" class="feedback"></p>
+                    <div hidden="" class="why">
+                      <p>`main` is the landmark for the content that is unique to the page.</p>
+                    </div>
                   </div>
                 </div>
               </practice-question>
-              <practice-question class="wz-qmgogn">
-                <div id="q-1.2" data-question="1.2" data-kind="match" data-answers='{"items":["A","B"]}' class="question">
-                  <div class="question-head">
-                    <p class="question-prompt"><span class="q-number">1.2</span> <span>Match each element to what it is.</span></p>
-                    <cite-panel class="weowl7-ac">
-                      <details name="cite" class="cite">
-                        <summary aria-label="Where this comes from, question 1.2">
-                          <span aria-hidden="true">?</span>
-                        </summary>
-                        <div class="cite-body">
-                          <p>Where this comes from</p>
-                          <ul></ul>
-                        </div>
-                      </details>
-                    </cite-panel>
-                  </div>
-
-                  <practice-match class="w_fbopmkp">
-                    <div class="matching">
-                      <ol class="bank">
-                        <li draggable="true" data-letter="A">
-                          <span class="letter">A</span>
-                          <span>A list of links</span>
-                        </li>
-                        <li draggable="true" data-letter="B">
-                          <span class="letter">B</span>
-                          <span>The page's footer</span>
-                        </li>
-                      </ol>
-                      <ol class="match-items">
-                        <li data-drop="true">
-                          <label>
-                            <span class="match-text">`nav`</span>
-                            <select name="1.2-match-0" data-blank="0">
-                              <option value="">—</option>
-                              <option value="A">A</option>
-                              <option value="B">B</option>
-                            </select>
-                          </label>
-                          <span hidden="" data-answer="A" class="answer-key">
-                            <span>Answer: A</span>
-                          </span>
-                        </li>
-                        <li data-drop="true">
-                          <label>
-                            <span class="match-text">`footer`</span>
-                            <select name="1.2-match-1" data-blank="1">
-                              <option value="">—</option>
-                              <option value="A">A</option>
-                              <option value="B">B</option>
-                            </select>
-                          </label>
-                          <span hidden="" data-answer="B" class="answer-key">
-                            <span>Answer: B</span>
-                          </span>
-                        </li>
-                      </ol>
+              <practice-question class="wco-vgu54">
+                <div id="q-1.2" data-question="1.2" data-kind="match" data-answers='{"items":["A","B"]}' style="--tone: muted" class="question">
+                  <div class="callout">
+                    <div class="question-head">
+                      <p class="question-prompt"><span class="q-number">1.2</span> <span>Match each element to what it is.</span></p>
+                      <cite-panel class="weowl7-ac">
+                        <details name="cite" class="cite">
+                          <summary aria-label="Where this comes from, question 1.2">
+                            <span aria-hidden="true">?</span>
+                          </summary>
+                          <div class="cite-body">
+                            <p>Where this comes from</p>
+                            <ul></ul>
+                          </div>
+                        </details>
+                      </cite-panel>
                     </div>
-                  </practice-match>
 
-                  <p role="status" hidden="" class="feedback"></p>
-                  <div hidden="" class="why">
-                    <p>Each element names one kind of content.</p>
+                    <practice-match class="w_fbopmkp">
+                      <div class="matching">
+                        <ol class="bank">
+                          <li draggable="true" data-letter="A">
+                            <span class="letter">A</span>
+                            <span>A list of links</span>
+                          </li>
+                          <li draggable="true" data-letter="B">
+                            <span class="letter">B</span>
+                            <span>The page's footer</span>
+                          </li>
+                        </ol>
+                        <ol class="match-items">
+                          <li data-drop="true">
+                            <label>
+                              <span class="match-text">`nav`</span>
+                              <select name="1.2-match-0" data-blank="0">
+                                <option value="">—</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                              </select>
+                            </label>
+                            <span hidden="" data-answer="A" class="answer-key">
+                              <span>Answer: A</span>
+                            </span>
+                          </li>
+                          <li data-drop="true">
+                            <label>
+                              <span class="match-text">`footer`</span>
+                              <select name="1.2-match-1" data-blank="1">
+                                <option value="">—</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                              </select>
+                            </label>
+                            <span hidden="" data-answer="B" class="answer-key">
+                              <span>Answer: B</span>
+                            </span>
+                          </li>
+                        </ol>
+                      </div>
+                    </practice-match>
+
+                    <p role="status" hidden="" class="feedback"></p>
+                    <div hidden="" class="why">
+                      <p>Each element names one kind of content.</p>
+                    </div>
                   </div>
                 </div>
               </practice-question>
@@ -1587,170 +1577,176 @@
                 <p class="blurb"></p>
               </header>
 
-              <practice-question class="wz-qmgogn">
-                <div id="q-2.1" data-question="2.1" data-kind="fill" data-answers='{"blanks":[["ul"],["li"]]}' class="question">
-                  <div class="question-head">
-                    <p class="question-prompt"><span class="q-number">2.1</span> <span>Complete the markup.</span></p>
-                    <cite-panel class="weowl7-ac">
-                      <details name="cite" class="cite">
-                        <summary aria-label="Where this comes from, question 2.1">
-                          <span aria-hidden="true">?</span>
-                        </summary>
-                        <div class="cite-body">
-                          <p>Where this comes from</p>
-                          <ul></ul>
-                        </div>
-                      </details>
-                    </cite-panel>
-                  </div>
+              <practice-question class="wco-vgu54">
+                <div id="q-2.1" data-question="2.1" data-kind="fill" data-answers='{"blanks":[["ul"],["li"]]}' style="--tone: muted" class="question">
+                  <div class="callout">
+                    <div class="question-head">
+                      <p class="question-prompt"><span class="q-number">2.1</span> <span>Complete the markup.</span></p>
+                      <cite-panel class="weowl7-ac">
+                        <details name="cite" class="cite">
+                          <summary aria-label="Where this comes from, question 2.1">
+                            <span aria-hidden="true">?</span>
+                          </summary>
+                          <div class="cite-body">
+                            <p>Where this comes from</p>
+                            <ul></ul>
+                          </div>
+                        </details>
+                      </cite-panel>
+                    </div>
 
-                  <pre tabindex="0" role="region" aria-label="Code for question 2.1" class="snippet"><code><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ul</span><span class="token punctuation">></span></span>
+                    <pre tabindex="0" role="region" aria-label="Code for question 2.1" class="snippet"><code><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ul</span><span class="token punctuation">></span></span>
   <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">></span></span>One<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">></span></span>
 <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ul</span><span class="token punctuation">></span></span></code></pre>
 
-                  <practice-fill class="wypkyb7lq">
-                    <div class="filling">
-                      <p class="word-bank">
-                        <span class="word-bank-label eyebrow">Word bank</span>
-                        <span draggable="true" data-word="ul" class="word">ul</span>
-                        <span draggable="true" data-word="li" class="word">li</span>
-                      </p>
-                      <ol class="blanks">
-                        <li data-drop="true">
-                          <label>
-                            <span class="blank-label">The list's tag</span>
-                            <input type="text" autocomplete="off" spellcheck="false" name="2.1-blank-0" data-blank="0" placeholder="" />
-                          </label>
-                          <span hidden="" data-answer="ul" class="answer-key">Answer: ul</span>
-                        </li>
-                        <li data-drop="true">
-                          <label>
-                            <span class="blank-label">The child's tag</span>
-                            <input type="text" autocomplete="off" spellcheck="false" name="2.1-blank-1" data-blank="1" placeholder="" />
-                          </label>
-                          <span hidden="" data-answer="li" class="answer-key">Answer: li</span>
-                        </li>
-                      </ol>
-                    </div>
-                  </practice-fill>
+                    <practice-fill class="wypkyb7lq">
+                      <div class="filling">
+                        <p class="word-bank">
+                          <span class="word-bank-label eyebrow">Word bank</span>
+                          <span draggable="true" data-word="ul" class="word">ul</span>
+                          <span draggable="true" data-word="li" class="word">li</span>
+                        </p>
+                        <ol class="blanks">
+                          <li data-drop="true">
+                            <label>
+                              <span class="blank-label">The list's tag</span>
+                              <input type="text" autocomplete="off" spellcheck="false" name="2.1-blank-0" data-blank="0" placeholder="" />
+                            </label>
+                            <span hidden="" data-answer="ul" class="answer-key">Answer: ul</span>
+                          </li>
+                          <li data-drop="true">
+                            <label>
+                              <span class="blank-label">The child's tag</span>
+                              <input type="text" autocomplete="off" spellcheck="false" name="2.1-blank-1" data-blank="1" placeholder="" />
+                            </label>
+                            <span hidden="" data-answer="li" class="answer-key">Answer: li</span>
+                          </li>
+                        </ol>
+                      </div>
+                    </practice-fill>
 
-                  <p role="status" hidden="" class="feedback"></p>
-                  <div hidden="" class="why">
-                    <p>A list's only valid child is `li`.</p>
+                    <p role="status" hidden="" class="feedback"></p>
+                    <div hidden="" class="why">
+                      <p>A list's only valid child is `li`.</p>
+                    </div>
                   </div>
                 </div>
               </practice-question>
-              <practice-question class="wz-qmgogn">
-                <div id="q-2.2" data-question="2.2" data-kind="grid" data-answers='{"rows":[0,1]}' class="question">
-                  <div class="question-head">
-                    <p class="question-prompt"><span class="q-number">2.2</span> <span>Which column does each element belong in?</span></p>
-                    <cite-panel class="weowl7-ac">
-                      <details name="cite" class="cite">
-                        <summary aria-label="Where this comes from, question 2.2">
-                          <span aria-hidden="true">?</span>
-                        </summary>
-                        <div class="cite-body">
-                          <p>Where this comes from</p>
-                          <ul></ul>
-                        </div>
-                      </details>
-                    </cite-panel>
-                  </div>
+              <practice-question class="wco-vgu54">
+                <div id="q-2.2" data-question="2.2" data-kind="grid" data-answers='{"rows":[0,1]}' style="--tone: muted" class="question">
+                  <div class="callout">
+                    <div class="question-head">
+                      <p class="question-prompt"><span class="q-number">2.2</span> <span>Which column does each element belong in?</span></p>
+                      <cite-panel class="weowl7-ac">
+                        <details name="cite" class="cite">
+                          <summary aria-label="Where this comes from, question 2.2">
+                            <span aria-hidden="true">?</span>
+                          </summary>
+                          <div class="cite-body">
+                            <p>Where this comes from</p>
+                            <ul></ul>
+                          </div>
+                        </details>
+                      </cite-panel>
+                    </div>
 
-                  <practice-grid class="wkj77wpsu">
-                    <table class="grid">
-                      <thead>
-                        <tr>
-                          <th scope="col">Element</th>
-                          <th scope="col">Block</th>
-                          <th scope="col">Inline</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr data-row="0">
-                          <th scope="row">
-                            <span>`p`</span>
-                            <span hidden="" data-answer="Block" class="answer-key">Answer: Block</span>
-                          </th>
-                          <td>
-                            <label>
-                              <span class="sr-only">Block</span>
-                              <input type="radio" name="2.2-row-0" value="0" />
-                            </label>
-                          </td>
-                          <td>
-                            <label>
-                              <span class="sr-only">Inline</span>
-                              <input type="radio" name="2.2-row-0" value="1" />
-                            </label>
-                          </td>
-                        </tr>
-                        <tr data-row="1">
-                          <th scope="row">
-                            <span>`span`</span>
-                            <span hidden="" data-answer="Inline" class="answer-key">Answer: Inline</span>
-                          </th>
-                          <td>
-                            <label>
-                              <span class="sr-only">Block</span>
-                              <input type="radio" name="2.2-row-1" value="0" />
-                            </label>
-                          </td>
-                          <td>
-                            <label>
-                              <span class="sr-only">Inline</span>
-                              <input type="radio" name="2.2-row-1" value="1" />
-                            </label>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </practice-grid>
+                    <practice-grid class="wkj77wpsu">
+                      <table class="grid">
+                        <thead>
+                          <tr>
+                            <th scope="col">Element</th>
+                            <th scope="col">Block</th>
+                            <th scope="col">Inline</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr data-row="0">
+                            <th scope="row">
+                              <span>`p`</span>
+                              <span hidden="" data-answer="Block" class="answer-key">Answer: Block</span>
+                            </th>
+                            <td>
+                              <label>
+                                <span class="sr-only">Block</span>
+                                <input type="radio" name="2.2-row-0" value="0" />
+                              </label>
+                            </td>
+                            <td>
+                              <label>
+                                <span class="sr-only">Inline</span>
+                                <input type="radio" name="2.2-row-0" value="1" />
+                              </label>
+                            </td>
+                          </tr>
+                          <tr data-row="1">
+                            <th scope="row">
+                              <span>`span`</span>
+                              <span hidden="" data-answer="Inline" class="answer-key">Answer: Inline</span>
+                            </th>
+                            <td>
+                              <label>
+                                <span class="sr-only">Block</span>
+                                <input type="radio" name="2.2-row-1" value="0" />
+                              </label>
+                            </td>
+                            <td>
+                              <label>
+                                <span class="sr-only">Inline</span>
+                                <input type="radio" name="2.2-row-1" value="1" />
+                              </label>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </practice-grid>
 
-                  <p role="status" hidden="" class="feedback"></p>
-                  <div hidden="" class="why">
-                    <p>Block elements start a new line.</p>
+                    <p role="status" hidden="" class="feedback"></p>
+                    <div hidden="" class="why">
+                      <p>Block elements start a new line.</p>
+                    </div>
                   </div>
                 </div>
               </practice-question>
-              <practice-question class="wz-qmgogn">
-                <div id="q-2.3" data-question="2.3" data-kind="tree" data-answers='{"blanks":[["li"]]}' class="question">
-                  <div class="question-head">
-                    <p class="question-prompt"><span class="q-number">2.3</span> <span>Fill in the tree for this markup.</span></p>
-                    <cite-panel class="weowl7-ac">
-                      <details name="cite" class="cite">
-                        <summary aria-label="Where this comes from, question 2.3">
-                          <span aria-hidden="true">?</span>
-                        </summary>
-                        <div class="cite-body">
-                          <p>Where this comes from</p>
-                          <ul></ul>
-                        </div>
-                      </details>
-                    </cite-panel>
-                  </div>
-
-                  <practice-tree class="wz9o12pan">
-                    <div class="tree-question">
-                      <pre tabindex="0" role="region" aria-label="Code for question 2.3" class="snippet"><code>&lt;ul&gt;&lt;li&gt;One&lt;/li&gt;&lt;/ul&gt;</code></pre>
-                      <ul class="dom-tree">
-                        <li style="--depth: 0">
-                          <span class="node">ul</span>
-                        </li>
-                        <li style="--depth: 1">
-                          <label class="node node-blank">
-                            <span class="sr-only">Blank 1 — the list item</span>
-                            <input type="text" autocomplete="off" spellcheck="false" size="8" name="2.3-blank-0" data-blank="0" />
-                          </label>
-                          <span hidden="" data-answer="li" class="answer-key">Answer: li</span>
-                        </li>
-                      </ul>
+              <practice-question class="wco-vgu54">
+                <div id="q-2.3" data-question="2.3" data-kind="tree" data-answers='{"blanks":[["li"]]}' style="--tone: muted" class="question">
+                  <div class="callout">
+                    <div class="question-head">
+                      <p class="question-prompt"><span class="q-number">2.3</span> <span>Fill in the tree for this markup.</span></p>
+                      <cite-panel class="weowl7-ac">
+                        <details name="cite" class="cite">
+                          <summary aria-label="Where this comes from, question 2.3">
+                            <span aria-hidden="true">?</span>
+                          </summary>
+                          <div class="cite-body">
+                            <p>Where this comes from</p>
+                            <ul></ul>
+                          </div>
+                        </details>
+                      </cite-panel>
                     </div>
-                  </practice-tree>
 
-                  <p role="status" hidden="" class="feedback"></p>
-                  <div hidden="" class="why">
-                    <p>A tree shows each element inside its parent.</p>
+                    <practice-tree class="wz9o12pan">
+                      <div class="tree-question">
+                        <pre tabindex="0" role="region" aria-label="Code for question 2.3" class="snippet"><code>&lt;ul&gt;&lt;li&gt;One&lt;/li&gt;&lt;/ul&gt;</code></pre>
+                        <ul class="dom-tree">
+                          <li style="--depth: 0">
+                            <span class="node">ul</span>
+                          </li>
+                          <li style="--depth: 1">
+                            <label class="node node-blank">
+                              <span class="sr-only">Blank 1 — the list item</span>
+                              <input type="text" autocomplete="off" spellcheck="false" size="8" name="2.3-blank-0" data-blank="0" />
+                            </label>
+                            <span hidden="" data-answer="li" class="answer-key">Answer: li</span>
+                          </li>
+                        </ul>
+                      </div>
+                    </practice-tree>
+
+                    <p role="status" hidden="" class="feedback"></p>
+                    <div hidden="" class="why">
+                      <p>A tree shows each element inside its parent.</p>
+                    </div>
                   </div>
                 </div>
               </practice-question>
@@ -1771,98 +1767,102 @@
                 </ul>
               </header>
 
-              <practice-question class="wz-qmgogn">
-                <div id="q-3.1" data-question="3.1" data-kind="judge" data-answers='{"answer":1,"lines":[1]}' class="question">
-                  <div class="question-head">
-                    <p class="question-prompt"><span class="q-number">3.1</span> <span>Is this markup valid and correct?</span></p>
-                    <cite-panel class="weowl7-ac">
-                      <details name="cite" class="cite">
-                        <summary aria-label="Where this comes from, question 3.1">
-                          <span aria-hidden="true">?</span>
-                        </summary>
-                        <div class="cite-body">
-                          <p>Where this comes from</p>
-                          <ul></ul>
-                        </div>
-                      </details>
-                    </cite-panel>
-                  </div>
+              <practice-question class="wco-vgu54">
+                <div id="q-3.1" data-question="3.1" data-kind="judge" data-answers='{"answer":1,"lines":[1]}' style="--tone: muted" class="question">
+                  <div class="callout">
+                    <div class="question-head">
+                      <p class="question-prompt"><span class="q-number">3.1</span> <span>Is this markup valid and correct?</span></p>
+                      <cite-panel class="weowl7-ac">
+                        <details name="cite" class="cite">
+                          <summary aria-label="Where this comes from, question 3.1">
+                            <span aria-hidden="true">?</span>
+                          </summary>
+                          <div class="cite-body">
+                            <p>Where this comes from</p>
+                            <ul></ul>
+                          </div>
+                        </details>
+                      </cite-panel>
+                    </div>
 
-                  <practice-judge class="wet2iuc-o">
-                    <div class="judging">
-                      <div class="verdicts">
-                        <choice-list class="w68behz15">
-                          <fieldset>
-                            <legend>Verdict</legend>
-                            <label class="choice">
-                              <input type="radio" name="3.1-choice" value="0" />
-                              <span class="letter">A</span>
-                              <span>Valid and correct</span>
-                            </label>
-                            <label class="choice">
-                              <input type="radio" name="3.1-choice" value="1" />
-                              <span class="letter">B</span>
-                              <span>Invalid</span>
-                            </label>
-                          </fieldset>
-                        </choice-list>
-                      </div>
-                      <fieldset class="code-lines">
-                        <legend class="eyebrow">Select the line that causes the problem</legend>
-                        <pre class="lines"><code><label class="code-line"><input type="radio" name="3.1-line" value="0"><span class="line-code"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ul</span><span class="token punctuation">></span></span></span></label>
+                    <practice-judge class="wet2iuc-o">
+                      <div class="judging">
+                        <div class="verdicts">
+                          <choice-list class="w68behz15">
+                            <fieldset>
+                              <legend>Verdict</legend>
+                              <label class="choice">
+                                <input type="radio" name="3.1-choice" value="0" />
+                                <span class="letter">A</span>
+                                <span>Valid and correct</span>
+                              </label>
+                              <label class="choice">
+                                <input type="radio" name="3.1-choice" value="1" />
+                                <span class="letter">B</span>
+                                <span>Invalid</span>
+                              </label>
+                            </fieldset>
+                          </choice-list>
+                        </div>
+                        <fieldset class="code-lines">
+                          <legend class="eyebrow">Select the line that causes the problem</legend>
+                          <pre class="lines"><code><label class="code-line"><input type="radio" name="3.1-line" value="0"><span class="line-code"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ul</span><span class="token punctuation">></span></span></span></label>
 <label class="code-line"><input type="radio" name="3.1-line" value="1"><span class="line-code"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">></span></span>One<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span></span></label>
 <label class="code-line"><input type="radio" name="3.1-line" value="2"><span class="line-code"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ul</span><span class="token punctuation">></span></span></span></label></code></pre>
-                        <label class="code-line no-line">
-                          <input type="radio" name="3.1-line" value="none" />
-                          <span>No line — it is fine as written</span>
-                        </label>
-                      </fieldset>
-                    </div>
-                  </practice-judge>
+                          <label class="code-line no-line">
+                            <input type="radio" name="3.1-line" value="none" />
+                            <span>No line — it is fine as written</span>
+                          </label>
+                        </fieldset>
+                      </div>
+                    </practice-judge>
 
-                  <p role="status" hidden="" class="feedback"></p>
-                  <div hidden="" class="why">
-                    <p>A list may only hold `li` elements.</p>
+                    <p role="status" hidden="" class="feedback"></p>
+                    <div hidden="" class="why">
+                      <p>A list may only hold `li` elements.</p>
+                    </div>
                   </div>
                 </div>
               </practice-question>
-              <practice-question class="wz-qmgogn">
-                <div id="q-3.2" data-question="3.2" data-kind="selfcheck" data-answers="{}" class="question">
-                  <div class="question-head">
-                    <p class="question-prompt"><span class="q-number">3.2</span> <span>Explain why a heading level should not be chosen for its size.</span></p>
-                    <cite-panel class="weowl7-ac">
-                      <details name="cite" class="cite">
-                        <summary aria-label="Where this comes from, question 3.2">
-                          <span aria-hidden="true">?</span>
-                        </summary>
-                        <div class="cite-body">
-                          <p>Where this comes from</p>
-                          <ul></ul>
-                        </div>
-                      </details>
-                    </cite-panel>
-                  </div>
-
-                  <practice-selfcheck class="wqdsu6hdd">
-                    <div class="selfcheck">
-                      <div class="disclosures">
-                        <details data-reveal="">
-                          <summary>Show the answer</summary>
-                          <ul class="reveal">
-                            <li>Headings are an outline; the level says where the section sits in it.</li>
-                          </ul>
-                          <p class="check-title">Check yourself</p>
-                          <ul class="checklist">
-                            <li>I mentioned the outline.</li>
-                          </ul>
+              <practice-question class="wco-vgu54">
+                <div id="q-3.2" data-question="3.2" data-kind="selfcheck" data-answers="{}" style="--tone: muted" class="question">
+                  <div class="callout">
+                    <div class="question-head">
+                      <p class="question-prompt"><span class="q-number">3.2</span> <span>Explain why a heading level should not be chosen for its size.</span></p>
+                      <cite-panel class="weowl7-ac">
+                        <details name="cite" class="cite">
+                          <summary aria-label="Where this comes from, question 3.2">
+                            <span aria-hidden="true">?</span>
+                          </summary>
+                          <div class="cite-body">
+                            <p>Where this comes from</p>
+                            <ul></ul>
+                          </div>
                         </details>
-                      </div>
+                      </cite-panel>
                     </div>
-                  </practice-selfcheck>
 
-                  <p role="status" hidden="" class="feedback"></p>
-                  <div hidden="" class="why">
-                    <p></p>
+                    <practice-selfcheck class="wqdsu6hdd">
+                      <div class="selfcheck">
+                        <div class="disclosures">
+                          <details data-reveal="">
+                            <summary>Show the answer</summary>
+                            <ul class="reveal">
+                              <li>Headings are an outline; the level says where the section sits in it.</li>
+                            </ul>
+                            <p class="check-title">Check yourself</p>
+                            <ul class="checklist">
+                              <li>I mentioned the outline.</li>
+                            </ul>
+                          </details>
+                        </div>
+                      </div>
+                    </practice-selfcheck>
+
+                    <p role="status" hidden="" class="feedback"></p>
+                    <div hidden="" class="why">
+                      <p></p>
+                    </div>
                   </div>
                 </div>
               </practice-question>
