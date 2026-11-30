@@ -81,6 +81,7 @@ Your files win over the kit's, by name. You replace a whole file; there is no pa
 | A component | `_includes/<name>.webc` | Copy the kit's file from `components/` and edit it. |
 | A style, script or font | `content/styles/`, `content/scripts/` or `content/fonts/`, with the same file name | For colors, use `theme.json` instead; you rarely need to replace a stylesheet. |
 | A generated page (`lesson-day`, `deck-notes`, `lesson-plans`) | `content/lessons/<name>.webc` | Your page is used instead of the kit's. |
+| The 404 page | `content/utilities/404.webc` | Your page is used instead of the kit's. The kit's page lists the site menu's pages and sits on a topographic background, `topography.svg`; put your own at `content/assets/images/topography.svg` to change it. |
 | A layout | not possible | Layouts are not replaceable one at a time. If you need a different frame, ask for an option. |
 | A data global | `_data/<name>.js` or `.json` | See below. |
 
@@ -159,7 +160,7 @@ import { componentFiles, assetPath, registerAssets, registerGlue } from "@allons
 
 - `componentFiles(localDir)`: the list for the WebC plugin's `components` option. A component you define wins by file name, because WebC throws on a duplicate name.
 - `assetPath(rel, inputDir)`: a path to an asset, your copy first, then the kit's.
-- `registerAssets(config, { inputDir, exclude })`: publish the kit's styles and scripts as virtual templates and its fonts as passthrough copies, skipping anything you have your own copy of.
+- `registerAssets(config, { inputDir, exclude })`: publish the kit's styles and scripts as virtual templates and its fonts and images as passthrough copies, skipping anything you have your own copy of.
 - `registerGlue(config, { inputDir, pages })`: register generated pages as virtual templates, skipping any page you define. Pages that must stay out of the student build carry `instructorOnly: true`, because path-based ignores do not apply to virtual templates.
 
 Subpath exports, for the code in your own data files: `/filters` (date and schedule filters), `/theme` (the token table and renderer), `/markdown` (the markdown instance, `deckNotes`, `SLIDE_LINE_BUDGET`), `/worksheets` (`parseWorksheet`, `prepareWorksheet`, `worksheetData`), `/postcss` (the PostCSS configuration) and `/data` (the factories behind the globals: `resolveTerm`, `buildLessons`, `buildGlossary`, `projectMilestones`, `resolveSite`, `resolveAudience`, `resolvePdf`, `readCourseData`).
