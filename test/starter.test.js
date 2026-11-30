@@ -160,11 +160,11 @@ test("the schedule gives a test a chip, a key above the weeks and a Hide past we
 	for (const gone of ["data-week-tools", "data-past-toggle", "past-toggle", "due-kind"]) assert.ok(!html.includes(gone), `still has ${gone}`);
 });
 
-test("the top menu starts with Home and Syllabus, and the footer lists the instructor's lesson plans", () => {
+test("the top menu starts with Syllabus, and the footer lists the instructor's lesson plans", () => {
 	const html = pages["/"];
 	const header = /<header id="header"[\s\S]*?<\/header>/.exec(html)[0];
 	const labels = [...header.matchAll(/<a href="[^"]*"[^>]*>([^<]+)<\/a>/g)].map((match) => match[1]).filter((text) => !text.includes(":"));
-	assert.deepEqual(labels.slice(0, 3), ["Home", "Syllabus", "Schedule"]);
+	assert.deepEqual(labels.slice(0, 2), ["Syllabus", "Schedule"]);
 	assert.ok(!header.includes("Lesson Plans"));
 	assert.ok(/<footer>[\s\S]*Lesson Plans/.test(html));
 	assert.match(header, /aria-label="Site"/);

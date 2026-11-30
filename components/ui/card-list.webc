@@ -13,7 +13,7 @@
     <li webc:for="item of items">
         <a :href="item.page.url" webc:if="item.page.url" :aria-labelledby="slugify(item.data.name)"></a>
         <slot :@item="item">
-            <eyebrow @text="item.data.code"></eyebrow>
+            <eyebrow webc:if="item.data.code" @text="item.data.code"></eyebrow>
             <h3 @text="item.data.name" :id="slugify(item.data.name)"></h3>
             <p @text="item.data.description" webc:if="item.data.description"></p>
         </slot>

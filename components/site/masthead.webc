@@ -1,7 +1,7 @@
 <script webc:setup>
 	/**
 	 * The page header: institution, term, course title and the navigation. Reads `site`, `term` and `course`.
-	 * The menu is Home, Syllabus, then every page of the site menu that has not set `menu: false`. A page other pages name as their `eleventyNavigation.parent` is a group: its link, then theirs.
+	 * The menu is Syllabus, which is the home page, then every page of the site menu that has not set `menu: false`. A page other pages name as their `eleventyNavigation.parent` is a group: its link, then theirs.
 	 * When the instructor has a `booking` link, it is shown under the meeting line on every page, and the menu leaves Contact to the footer.
 	 * @prop {'auto' | 1 | 2} [navColumns] how many columns the menu is set in: `auto` (the default) sets it in two columns when it has more than 3 links, so a long menu keeps the header short, and in one stack otherwise; `1` and `2` fix it either way. The same as `"navColumns"` in `course.json`, and wins over it
 	 */
@@ -19,7 +19,7 @@
 		const items = eleventyNavigation($data.collections.all);
 		const home = items.find((item) => item.url === "/");
 		const rest = items.filter((item) => item.url !== "/");
-		return [...(home ? [home] : []), { url: "/#syllabus", title: $data.copy.nav.syllabus }, ...rest.filter((item) => item.menu !== false).map(inMenu)];
+		return [{ ...(home ?? { url: "/" }), title: $data.copy.nav.syllabus }, ...rest.filter((item) => item.menu !== false).map(inMenu)];
 	})();
 	/** Every link the menu shows, a group's children included. */
 	const linkCount = navItems.reduce((count, item) => count + 1 + (item.children?.length ?? 0), 0);

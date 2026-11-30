@@ -242,7 +242,7 @@ The instructor's details: photo, office, contact and hours, then the booking but
 
 ### `<masthead>`
 
-The page header: institution, term, course title and the navigation. Reads `site`, `term` and `course`. The menu is Home, Syllabus, then every page of the site menu that has not set `menu: false`. A page other pages name as their `eleventyNavigation.parent` is a group: its link, then theirs. When the instructor has a `booking` link, it is shown under the meeting line on every page, and the menu leaves Contact to the footer.
+The page header: institution, term, course title and the navigation. Reads `site`, `term` and `course`. The menu is Syllabus, which is the home page, then every page of the site menu that has not set `menu: false`. A page other pages name as their `eleventyNavigation.parent` is a group: its link, then theirs. When the instructor has a `booking` link, it is shown under the meeting line on every page, and the menu leaves Contact to the footer.
 
 | Prop | Type | |
 |---|---|---|

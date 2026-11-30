@@ -27,8 +27,10 @@
         JSON.stringify({ meetings: flatMeetings(weeks), deadlines: courseDeadlines(weeks, schedule, copy) }).replaceAll("<", "\\u003c");
     /** Every class date in a week, for the progress track. */
     const datesOf = (week) => (week?.meetings ?? []).map((meeting) => meeting.iso).filter(Boolean).join(" ");
+    /** The site's path prefix ("/", or the project-site path): the script's links are built from JSON, which the build does not prefix. */
+    const pathPrefix = url("/");
 </script>
-<section webc:root="override" class="course-now screen-only" aria-labelledby="course-now-heading" data-course-now webc:if="(weeks ?? defaultWeeks)?.length" hidden>
+<section webc:root="override" class="course-now screen-only" aria-labelledby="course-now-heading" data-course-now :data-path-prefix="pathPrefix" webc:if="(weeks ?? defaultWeeks)?.length" hidden>
     <h2 id="course-now-heading" class="sr-only" @text="$data.copy.home.heading"></h2>
     <div class="now-card on-accent" data-now-card hidden>
         <p class="label" data-now-label></p>
@@ -76,6 +78,8 @@
                         const { t } = window.ckCopy;
             const today = campusToday();
             const { meetings, deadlines } = JSON.parse(root.querySelector("[data-course-now-data]").textContent);
+            /** Prefixes a root-relative path (not a protocol-relative one) with the site's path prefix. */
+            const withPrefix = (path) => (/^\/(?!\/)/.test(path ?? "") ? root.dataset.pathPrefix + path.slice(1) : path);
             const DAY_MS = 86_400_000;
             const day = (iso) => Date.parse(`${iso}T00:00:00Z`);
             const inDays = (iso) => Math.round((day(iso) - day(today)) / DAY_MS);
@@ -119,7 +123,7 @@
                 soon.textContent = relative;
                 when.append(date, t("common", "sep"), soon);
                 const name = document.createElement(item.href ? "a" : "span");
-                if (item.href) name.href = item.href;
+                if (item.href) name.href = withPrefix(item.href);
                 name.className = "what";
                 name.textContent = item.title;
                 row.append(when, " ", name);
