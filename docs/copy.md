@@ -216,6 +216,17 @@ A page's `#copy-data` block carries only the namespaces its scripts read: `code`
 | `thisDocumentOmitsTheWeekbyweek` | `This document omits the week-by-week schedule, which may be adjusted during the term{live}.` |
 | `theLiveScheduleIsPublished` | `; the live schedule is published at {url}` |
 
+## `notFound`
+
+| Key | Default |
+|---|---|
+| `description` | `Error 404: the page you requested has wandered off the map.` |
+| `error404` | `Error 404` |
+| `pageNotFound` | `Page not found` |
+| `thePageYouRequested` | `The page you requested has wandered off the map.` |
+| `theAddressMayHaveA` | `The address may have a typo, or the page may have moved. Try one of these instead:` |
+| `suggestedPages` | `Suggested pages` |
+
 ## `worksheet`
 
 | Key | Default |

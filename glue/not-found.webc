@@ -1,0 +1,14 @@
+---
+---
+<script webc:setup>
+	const copy = $data.copy.notFound;
+</script>
+<div class="content-column error-page">
+	<header>
+		<eyebrow @text="copy.error404"></eyebrow>
+		<h1 @text="copy.pageNotFound"></h1>
+		<p class="lede" @text="copy.thePageYouRequested"></p>
+	</header>
+	<p @text="copy.theAddressMayHaveA"></p>
+	<nav-links stacked :aria-label="$data.copy.notFound.suggestedPages" :@navigation="eleventyNavigation($data.collections.all).filter((item) => item.url !== '/' && item.menu !== false)"></nav-links>
+</div>

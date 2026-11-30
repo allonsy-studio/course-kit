@@ -48,9 +48,16 @@ before(async () => {
 after(() => process.chdir(cwd));
 
 test("the starter builds the pages a course needs", () => {
-	for (const url of ["/", "/schedule/", "/slides/", "/slides/week-1-day-1/", "/lessons/", "/lessons/week-1/day-1/", "/lessons/week-1/day-1/notes/"]) {
+	for (const url of ["/", "/schedule/", "/slides/", "/slides/week-1-day-1/", "/lessons/", "/lessons/week-1/day-1/", "/lessons/week-1/day-1/notes/", "/404.html"]) {
 		assert.ok(url in pages, `${url} was not built; got ${Object.keys(pages).join(", ")}`);
 	}
+});
+
+test("the 404 page says the page is missing, links to the site's pages and stays out of search", () => {
+	const html = pages["/404.html"];
+	assert.match(html, /<h1[^>]*>Page not found<\/h1>/);
+	assert.match(html, /<a href="\/schedule\/"/);
+	assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
 });
 
 test("the home page shows the course, the instructor, the syllabus and the policies", () => {
