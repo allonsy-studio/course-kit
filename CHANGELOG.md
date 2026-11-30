@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.7.0
+
+📅 _Released 30 November 2026_
+
+### Minor Changes
+
+- 🐛 Label the home page Syllabus in the header menu, drop the empty eyebrow from a card with no code, and keep the site's path prefix on the home band's Coming up links. (📝 [#60](https://github.com/allonsy-studio/course-kit/pull/60))
+
+  - The header menu has one link for the home page, labeled Syllabus (`copy.nav.syllabus`), instead of Home plus a Syllabus link into the middle of the page. A course that wants a different label overrides `nav.syllabus` in `strings.json`.
+  - `<card-list>` draws an eyebrow only when a card has a `code`.
+  - `<course-now>` prefixes the Coming up links the script builds from JSON, so they work on a project site such as `/<repo>/`.
+
+  **To upgrade:** A course that overrides `masthead.webc` only to drop the Syllabus link deletes the override. A course that wants the first link to read Home sets `"nav": { "syllabus": "Home" }` in `strings.json`.
+
+- ✨ Give worksheets the site header and footer, results by topic, a Hide results button and an `?embed` download for an LMS. (📝 [#61](https://github.com/allonsy-studio/course-kit/pull/61))
+
+  - The `worksheet` layout has the site's masthead, skip link and footer, as the base layout does. A course page that set `layout: "base"` on a worksheet to get them can drop it.
+  - The question list sits after the last section instead of before the first.
+  - The Results panel is compact (the score is a pill beside the heading) and lists the correct count for each section, linked to it.
+  - See results reads Hide results while the panel shows.
+  - `?embed` hides the masthead, navigation and footer and adds a Download for your LMS button. It saves the page as one self-contained HTML file, made in the browser.
+  - A term's definition also opens on hover after a short delay: with `interestfor` where the browser supports interest invokers, and with a script timer elsewhere. Click, tap, keyboard and Escape work as before.
+  - Code boxes that scroll are reachable by keyboard and named by question. Terms are 44px tall on touch screens, and a worksheet's reading text is at least 16px.
+  - New copy keys in `worksheet`: `hideResults`, `resultsByTopic`, `topicScore`, `codeForQuestion`, `embedDownload`, `embedHint`, `embedPreparing`, `embedFailed`.
+
+  **To upgrade:** A worksheet page now shows the site header and footer. A course that supplied its own page script for any of these features removes it.
+
+### Patch Changes
+
+- ✨ Publish a 404 page at `/404.html`, with its topographic background. (📝 [#63](https://github.com/allonsy-studio/course-kit/pull/63))
+
+  - The page says the address was not found and lists the pages in the site menu. Hosts such as GitHub Pages and Netlify serve `404.html` for a missing address.
+  - The page text is the new `notFound` copy namespace. A course changes it in `strings.json`.
+  - A course that has its own `content/utilities/404.webc` keeps it, and one at `content/assets/images/topography.svg` keeps its image. A course whose own 404 page is elsewhere and also writes `/404.html` gets a duplicate-address build error, and moves its page to `content/utilities/404.webc` or deletes it.
+
+- 📝 Note the `notFound` copy namespace is now the kit's. (📝 [#64](https://github.com/allonsy-studio/course-kit/pull/64))
+
+  **To upgrade:** A course whose own copy file defines a `notFound` namespace deletes it, or the build fails with "notFound is a shared namespace". The kit's wording is the same; override single keys in `strings.json`.
+
 ## 0.6.0
 
 📅 _Released 26 November 2026_
