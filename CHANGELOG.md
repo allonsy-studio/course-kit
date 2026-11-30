@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.11.2
+
+📅 _Released 30 November 2026_
+
+### Patch Changes
+
+- ✨ A class brief skill, `skills/class-brief`, briefs the instructor on tomorrow's class: what the lesson covers, how to teach its hard parts, what carried over from the taught log, and what students have due. It is written to be heard, and runs unattended from a scheduled task. (📝 [#82](https://github.com/allonsy-studio/course-kit/pull/82))
+
+  - `schedule.json` takes an optional `meetings.room`, and each lesson in the calendar carries it as `room`.
+  - The package now ships `skills/`, so a course can run a skill from `node_modules/@allons-y/course-kit/skills/` after a normal install.
+
 ## 0.11.1
 
 📅 _Released 30 November 2026_
