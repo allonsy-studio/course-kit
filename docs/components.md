@@ -81,6 +81,19 @@ A component that lists meetings renders `<today-marker>` once, puts `data-today-
 
 The schedule's due chips, `<assigned-list chips>`, the glossary's tags and filter chips, the worksheet's results and its "not graded" note use it.
 
+### Status card
+
+`.callout` is the status card, styled in the base stylesheet: a 4px edge on the inline-start side and a 10% wash of the edge color, square on the edge side and rounded (`--radius-card`, 12px) on the others. Its parent sets the color with `--tone`, which the card reads with a style query:
+
+- `success`, `warning` or `error` colors the edge and wash, and sets `--callout-ink`, a 7:1 color for status text inside.
+- `muted` is the neutral card. With no tone, it's the accent color.
+
+```html
+<div class="callout-tone" style="--tone: warning"><div class="callout">…</div></div>
+```
+
+`.callout-tone` has `display: contents`, so the wrapper adds no box. `<callout>` renders one from its `type`. Each worksheet question sets `--tone` on itself around its card: muted until it's checked, and dashed when partial. Slides keep their own callout in the deck stylesheet.
+
 ### Navigation
 
 The top menu is Syllabus (the home page, labeled `copy.nav.syllabus`), then every page with an `eleventyNavigation` that has not set `menu: false`, in `order`: Schedule 3, Slides 4, Practice 5, Glossary 6, Projects 7, Demos 8. A page that other pages name as their `eleventyNavigation.parent` is a group: the menu shows its link as a small label with its children under it, in the second column of the header, and the page itself is where the label goes. The footer lists every page, `menu: false` ones and the instructor's Lesson Plans (9) included, with a group's children after it in one flat list. `<practice-index>` lists `collections.practice` for the Practice page.

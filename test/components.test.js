@@ -145,11 +145,11 @@ test("callout colors itself from the type prop or the type attribute, opens a ty
 		page.setContent(markup);
 		return (await page.compile({ data: {} })).html;
 	};
-	assert.match(await render('<callout @type="warn">x</callout>'), /class="callout warn"/);
-	assert.match(await render("<callout :type=\"'error'\">x</callout>"), /class="callout error"/);
-	assert.match(await render("<callout :type=\"'success'\">x</callout>"), /type="success"/);
-	assert.match(await render('<callout @type="bogus">x</callout>'), /class="callout"/);
-	assert.match(await render("<callout>x</callout>"), /class="callout"/);
+	assert.match(await render('<callout @type="warn">x</callout>'), /style="--tone: warning" class="callout-tone">\s*<div class="callout">/);
+	assert.match(await render("<callout :type=\"'error'\">x</callout>"), /style="--tone: error"/);
+	assert.match(await render("<callout :type=\"'success'\">x</callout>"), /style="--tone: success"/);
+	assert.doesNotMatch(await render('<callout @type="bogus">x</callout>'), /--tone/);
+	assert.doesNotMatch(await render("<callout>x</callout>"), /--tone/);
 	// Every type has a word by default, as real text inside the callout.
 	for (const [type, word] of [["success", "Success"], ["warn", "Warning"], ["error", "Error"]]) assert.match(await render(`<callout @type="${type}">x</callout>`), new RegExp(`<p class="callout-label">${word}</p>`));
 	assert.match(await render('<callout @type="warn" @label="Heads up">x</callout>'), /<p class="callout-label">Heads up<\/p>/);

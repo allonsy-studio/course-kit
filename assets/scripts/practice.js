@@ -89,9 +89,10 @@ const hasValue = (question) =>
 	[...question.querySelectorAll("input[type='radio']")].some((input) => input.checked) ||
 	[...question.querySelectorAll("input[type='text'], select")].some((control) => control.value.trim() !== "");
 
-/** @param {HTMLElement} question @param {string} state */
+/** Sets the status, and the card's `--tone`: muted until it is checked. @param {HTMLElement} question @param {string} state */
 const setState = (question, state) => {
 	question.dataset.state = state;
+	question.style.setProperty("--tone", STATUS_TONE[state] ?? "muted");
 };
 
 /** Remove the feedback line, marks and revealed reasoning of a question. */

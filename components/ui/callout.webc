@@ -5,7 +5,9 @@
 	 * @prop {string} [label] the opening word in place of the default for the type; `label=""` (or a bare `@label`) shows none; a callout with no type shows none either way
 	 */
 </script>
-<div webc:root="override" :class="`callout${['success', 'warn', 'error'].includes(type) ? ` ${type}` : ''}`">
-    <p class="callout-label" webc:if="label ?? calloutLabel(type)" @text="label ?? calloutLabel(type)"></p>
-    <slot></slot>
+<div webc:root="override" class="callout-tone" :style="({ success: '--tone: success', warn: '--tone: warning', error: '--tone: error' })[type] ?? ''">
+    <div class="callout">
+        <p class="callout-label" webc:if="label ?? calloutLabel(type)" @text="label ?? calloutLabel(type)"></p>
+        <slot></slot>
+    </div>
 </div>
