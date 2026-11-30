@@ -313,29 +313,29 @@
       html:has(.schedule-bar) {
         scroll-padding-block-start: calc(var(--schedule-bar-height, 0px) + 1rem);
       }
-      .wicizeath {
+      .whhmjzmvt {
         --week-grid: 8.5em minmax(0, 7fr) minmax(0, 5fr);
         --for-class-inset: 1.5rem;
         display: grid;
         gap: var(--content-space);
       }
-      .wicizeath ul,
-      .wicizeath ol {
+      .whhmjzmvt ul,
+      .whhmjzmvt ol {
         list-style: none;
         margin: 0;
         padding: 0;
       }
-      .wicizeath .label {
+      .whhmjzmvt .label {
         margin: 0 0 0.3em;
       }
-      .wicizeath .week {
+      .whhmjzmvt .week {
         margin: 0;
         padding: 0;
         border: var(--thin-border-width) solid var(--color-border);
         border-radius: var(--standard-border-radius);
         overflow: hidden;
       }
-      .wicizeath .week-head {
+      .whhmjzmvt .week-head {
         display: flex;
         flex-wrap: wrap;
         align-items: baseline;
@@ -349,15 +349,15 @@
           font-weight: var(--font-weight--medium);
         }
       }
-      .wicizeath .week-of {
+      .whhmjzmvt .week-of {
         margin: 0;
         color: var(--color-text-muted);
         font-size: max(var(--base-font-size), 0.9em);
       }
-      .wicizeath .week-head .week-of {
+      .whhmjzmvt .week-head .week-of {
         margin-inline-start: auto;
       }
-      .wicizeath .week-cols {
+      .whhmjzmvt .week-cols {
         display: grid;
         grid-template-columns: var(--week-grid);
         gap: 0 1.5em;
@@ -372,13 +372,13 @@
           display: none;
         }
       }
-      .wicizeath .meeting {
+      .whhmjzmvt .meeting {
         display: grid;
         grid-template-columns: var(--week-grid);
         gap: 0.6em 1.5em;
         align-items: start;
         padding: 0.9em 1em;
-        .wicizeath & + .meeting {
+        .whhmjzmvt & + .meeting {
           border-block-start: var(--thin-border-width) solid var(--color-border);
         }
         @media (width <= 860px) {
@@ -394,7 +394,7 @@
           }
         }
       }
-      .wicizeath .when {
+      .whhmjzmvt .when {
         display: flex;
         flex-direction: column;
         margin: 0;
@@ -405,26 +405,26 @@
           align-items: baseline;
         }
       }
-      .wicizeath .weekday {
+      .whhmjzmvt .weekday {
         font-weight: var(--font-weight--semi-bold);
       }
-      .wicizeath .date,
-      .wicizeath .note,
-      .wicizeath .no-class,
-      .wicizeath .check {
+      .whhmjzmvt .date,
+      .whhmjzmvt .note,
+      .whhmjzmvt .no-class,
+      .whhmjzmvt .check {
         color: var(--color-text-muted);
         font-size: max(var(--base-font-size), 0.9em);
       }
-      .wicizeath .note {
+      .whhmjzmvt .note {
         font-style: italic;
       }
-      .wicizeath .no-class {
+      .whhmjzmvt .no-class {
         margin: 0;
       }
-      .wicizeath .topics li + li {
+      .whhmjzmvt .topics li + li {
         margin-block-start: 0.3em;
       }
-      .wicizeath .for-class {
+      .whhmjzmvt .for-class {
         display: grid;
         gap: 0.8em;
         font-size: max(var(--base-font-size), 0.94em);
@@ -438,22 +438,22 @@
           min-block-size: var(--target-min);
         }
       }
-      .wicizeath .check {
+      .whhmjzmvt .check {
         display: block;
       }
-      .wicizeath .due-item {
+      .whhmjzmvt .due-item {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
         column-gap: 0.75em;
         flex-basis: 100%;
-        > .due-chip {
+        > .chip {
           grid-column: 2;
           grid-row: 1;
           justify-self: end;
         }
 
-        > :not(.due-chip, .check) {
+        > :not(.chip, .check) {
           grid-column: 1;
           grid-row: 1;
         }
@@ -462,15 +462,15 @@
           grid-column: 1 / -1;
         }
       }
-      .wicizeath .arrow {
+      .whhmjzmvt .arrow {
         color: var(--color-accent-text);
         text-decoration: none;
         font-weight: var(--font-weight--medium);
-        .wicizeath &:is(:hover, :focus-visible) {
+        .whhmjzmvt &:is(:hover, :focus-visible) {
           text-decoration: underline;
         }
       }
-      .wicizeath .week-resources {
+      .whhmjzmvt .week-resources {
         padding: 0.8em 1em;
         border-block-start: var(--thin-border-width) solid var(--color-border);
         background-color: var(--color-surface);
@@ -488,14 +488,14 @@
           min-block-size: var(--target-min);
         }
       }
-      .wicizeath .this-week {
+      .whhmjzmvt .this-week {
         display: grid;
         gap: var(--content-space);
         padding: calc(var(--content-space) * 1.4);
         border: var(--border-width) solid var(--color-accent-secondary);
         border-radius: calc(var(--standard-border-radius) * 4);
         background-color: var(--color-surface-accent-secondary);
-        .wicizeath &[hidden] {
+        .whhmjzmvt &[hidden] {
           display: none;
         }
         .this-title {
@@ -518,12 +518,12 @@
           min-block-size: var(--target-min);
         }
       }
-      .wicizeath .this-days {
+      .whhmjzmvt .this-days {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr));
         gap: var(--content-space);
       }
-      .wicizeath .this-day {
+      .whhmjzmvt .this-day {
         display: flex;
         flex-direction: column;
         gap: 0.5em;
@@ -552,7 +552,7 @@
           font-weight: var(--font-weight--semi-bold);
         }
       }
-      .wicizeath .day-flag {
+      .whhmjzmvt .day-flag {
         margin-inline-start: auto;
         padding: 0.05em 0.65em;
         border-radius: var(--radius-pill);
@@ -561,14 +561,14 @@
         font-size: max(var(--base-font-size), 0.85em);
         font-weight: var(--font-weight--semi-bold);
       }
-      .wicizeath .this-groups {
+      .whhmjzmvt .this-groups {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr));
         gap: var(--content-space);
         padding-block-start: var(--content-space);
         border-block-start: var(--thin-border-width) solid var(--color-border-strong);
-        .wicizeath &[hidden],
-        .wicizeath [hidden] {
+        .whhmjzmvt &[hidden],
+        .whhmjzmvt [hidden] {
           display: none;
         }
         li + li {
@@ -582,11 +582,11 @@
           min-block-size: var(--target-min);
         }
       }
-      .wicizeath .week[data-current] {
+      .whhmjzmvt .week[data-current] {
         border-color: var(--color-accent-secondary);
         box-shadow: inset var(--border-width) 0 0 var(--color-accent-secondary);
       }
-      .wicizeath .week[data-past] {
+      .whhmjzmvt .week[data-past] {
         color: var(--color-text-muted);
         .week-head {
           background-color: transparent;
@@ -597,19 +597,19 @@
           }
         }
       }
-      .wicizeath .week-flag {
+      .whhmjzmvt .week-flag {
         padding: 0.1em 0.65em;
         border-radius: var(--radius-pill);
         font-size: max(var(--base-font-size), 0.85em);
         font-weight: var(--font-weight--semi-bold);
-        .wicizeath &.now {
+        .whhmjzmvt &.now {
           background-color: var(--color-accent-secondary);
           color: var(--color-on-accent-secondary);
         }
       }
       @media print {
-        .wicizeath .this-week,
-        .wicizeath .week-cols {
+        .whhmjzmvt .this-week,
+        .whhmjzmvt .week-cols {
           display: none;
         }
       }
@@ -1064,7 +1064,7 @@
           </div>
         </header>
 
-        <div data-today-host="meetings" class="schedule-weeks wicizeath">
+        <div data-today-host="meetings" class="schedule-weeks whhmjzmvt">
           <section data-this-week="" aria-labelledby="this-week-heading" hidden="" class="this-week screen-only">
             <header class="this-head">
               <p data-this-label="" class="label eyebrow">This week</p>
@@ -1086,8 +1086,8 @@
             </div>
           </section>
           <ul aria-label="Key to due items" role="list" class="due-key">
-            <li><span data-kind="test" class="due-chip">Test</span></li>
-            <li><span data-kind="reading" class="due-chip">Reading check</span></li>
+            <li style="--context: test"><span class="chip">Test</span></li>
+            <li style="--context: reading"><span class="chip">Reading check</span></li>
           </ul>
           <section id="week-1" aria-labelledby="week-1-heading" data-week-dates="2026-08-25 2026-08-27" class="week">
             <header class="week-head">
@@ -1173,9 +1173,9 @@
             <footer class="week-resources">
               <p class="label eyebrow">Resources</p>
               <ul role="list">
-                <li data-reading="" class="due-item" data-kind="reading">
+                <li data-reading="" class="due-item" style="--context: reading">
                   <a href="https://developer.mozilla.org/en-US/docs/Learn/Getting_started_with_the_web/HTML_basics">MDN: HTML basics</a>
-                  <span data-kind="reading" class="due-chip">Reading check</span>
+                  <span class="chip">Reading check</span>
                   <span class="check">3 questions, due by the next class, due Thu, Sep 3</span>
                 </li>
               </ul>
@@ -1217,9 +1217,9 @@
                   <div data-group="due" class="group">
                     <p class="label eyebrow">Due</p>
                     <ul role="list">
-                      <li data-kind="test" class="due-item">
+                      <li style="--context: test" class="due-item">
                         <span>Test 1</span>
-                        <span data-kind="test" class="due-chip">Test</span>
+                        <span class="chip">Test</span>
                         <span class="check">Thu, Sep 10, 10:00AM</span>
                       </li>
                     </ul>
