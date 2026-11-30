@@ -32,15 +32,6 @@
     <link rel="stylesheet" href="/course-kit/preview/72/components/styles/base.css" />
 
     <style>
-      .eyebrow {
-        font-size: var(--font-size-6);
-        text-transform: uppercase;
-        text-decoration: none;
-        letter-spacing: 0.08em;
-        font-weight: var(--font-weight--semi-bold);
-        color: var(--color-text-muted);
-        margin-block: 0;
-      }
       .wmibziya_ {
         .drag-hint {
           color: var(--color-text-muted);
@@ -427,7 +418,7 @@
           }
         }
       }
-      .w4i9fw-bp {
+      .wypkyb7lq {
         .drag-hint {
           color: var(--color-text-muted);
           font-size: 0.9em;
@@ -448,13 +439,6 @@
           display: flex;
           flex-wrap: wrap;
           gap: 0.4em;
-
-          .word-bank-label {
-            color: var(--color-text-muted);
-            font-size: 0.85em;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-          }
 
           .word {
             background: var(--color-surface);
@@ -520,13 +504,9 @@
           }
         }
       }
-      .whc6ijbve {
+      .wet2iuc-o {
         legend {
-          color: var(--color-text-muted);
-          font-size: 0.85em;
-          letter-spacing: 0.06em;
           padding-inline: 0;
-          text-transform: uppercase;
         }
 
         .code-lines {
@@ -755,7 +735,7 @@
           }
         }
       }
-      .wc9-eghbx {
+      .wc8_usvzd {
         --practice-gap: 1.5em;
         --color-drop-target: color-mix(in srgb, var(--color-accent) 12%, var(--color-page));
         .practice-section {
@@ -787,13 +767,12 @@
         }
 
         .not-graded {
-          display: inline-block;
           margin-block: 0;
-          padding: 0.1em 0.75em;
-          border: var(--thin-border-width) solid var(--color-border);
-          border-radius: var(--radius-pill);
-          color: var(--color-text-muted);
-          font-size: max(var(--base-font-size), 0.875em);
+
+          .chip {
+            font-size: 1em;
+            font-weight: var(--font-weight);
+          }
         }
 
         /* The question list: one tile per question, its status mirrored from
@@ -804,11 +783,6 @@
 
           h2 {
             margin-block: 0 0.5em;
-            font-size: max(var(--base-font-size), 0.875em);
-            font-weight: var(--font-weight--medium);
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--color-text-muted);
           }
 
           ol {
@@ -968,40 +942,14 @@
             list-style: none;
           }
 
-          li {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35em;
-            padding: 0.15em 0.6em;
-            border-radius: var(--radius-pill);
-            border: var(--thin-border-width) solid var(--color-border);
-            font-size: max(var(--base-font-size), 0.9em);
+          /* One chip per question; practice.js sets `--tone` on its item from the status. */
+          li .chip {
+            font-weight: var(--font-weight);
 
             a {
               font-family: var(--mono-font);
               font-weight: var(--font-weight--bold);
             }
-          }
-
-          [data-status="right"] {
-            border-color: var(--color-success);
-            color: var(--color-success);
-          }
-
-          [data-status="wrong"] {
-            border-color: var(--color-error);
-            color: var(--color-error);
-          }
-
-          [data-status="partial"] {
-            border-style: dashed;
-            border-color: var(--color-warning-edge);
-            color: var(--color-warning-edge);
-          }
-
-          [data-status="unattempted"] {
-            border-style: dashed;
-            color: var(--color-text-muted);
           }
         }
 
@@ -1045,10 +993,10 @@
           }
         }
       }
-      .wvf4elq3a:not(:has(li)) {
+      .wvufr5g41:not(:has(li)) {
         display: none;
       }
-      .wvf4elq3a {
+      .wvufr5g41 {
         display: flex;
         gap: calc(var(--container-space) * 3.5);
         ul {
@@ -1108,7 +1056,7 @@
           }
         }
       }
-      .wvf4elq3a[stacked] ul {
+      .wvufr5g41[stacked] ul {
         display: flex;
         flex-wrap: wrap;
         justify-content: start;
@@ -1116,11 +1064,11 @@
         column-gap: calc(var(--content-space) * 2);
         row-gap: calc(var(--content-space) * 0.35);
       }
-      .wvf4elq3a[column] {
+      .wvufr5g41[column] {
         padding: 0;
         line-height: inherit;
       }
-      .wvf4elq3a[column] ul {
+      .wvufr5g41[column] ul {
         display: flex;
         flex-direction: column;
         align-items: start;
@@ -1135,55 +1083,51 @@
           row-gap: calc(var(--content-space) * 0.25);
         }
       }
-      .wvf4elq3a[column] li {
+      .wvufr5g41[column] li {
         display: block;
       }
       @media screen and (width > 768px) {
-        .wvf4elq3a[column][two-column] ul {
+        .wvufr5g41[column][two-column] ul {
           display: block;
           columns: 2;
           column-gap: calc(var(--content-space) * 2);
         }
-        .wvf4elq3a[column][two-column] li {
+        .wvufr5g41[column][two-column] li {
           break-inside: avoid;
           margin-block-end: calc(var(--content-space) * 0.35);
         }
       }
-      .wvf4elq3a li.group > a[href] {
-        font-size: max(var(--base-font-size), 0.875em);
-        font-weight: var(--font-weight--semi-bold);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+      .wvufr5g41 li.group > a[href] {
         color: var(--color-text-muted);
       }
-      .wvf4elq3a[column] li.group > ul {
+      .wvufr5g41[column] li.group > ul {
         margin-block-start: calc(var(--content-space) * 0.35);
       }
       @media screen and (width > 768px) {
-        .wvf4elq3a[column][two-column] li.group {
+        .wvufr5g41[column][two-column] li.group {
           break-before: column;
         }
-        .wvf4elq3a[column][two-column] li.group > ul {
+        .wvufr5g41[column][two-column] li.group > ul {
           display: block;
           columns: auto;
           margin-block-start: calc(var(--content-space) * 0.35);
         }
       }
       @media screen and (width <= 768px) {
-        .wvf4elq3a[column] li.group {
+        .wvufr5g41[column] li.group {
           display: flex;
           flex-wrap: wrap;
           flex-basis: 100%;
           align-items: baseline;
           column-gap: calc(var(--content-space) * 1.25);
         }
-        .wvf4elq3a[column] li.group > ul {
+        .wvufr5g41[column] li.group > ul {
           inline-size: auto;
           margin-block-start: 0;
         }
       }
-      .wvf4elq3a[column] a,
-      .wvf4elq3a[column] a:visited {
+      .wvufr5g41[column] a,
+      .wvufr5g41[column] a:visited {
         margin: 0;
         padding-inline: var(--link-pad, 0);
         border: none;
@@ -1191,30 +1135,30 @@
         line-height: inherit;
         font-size: max(var(--base-font-size), 1em);
         color: inherit;
-        .wvf4elq3a &[aria-current="page"] {
+        .wvufr5g41 &[aria-current="page"] {
           padding-inline: var(--link-pad, 0);
           background: none;
           color: var(--color-accent-text);
         }
       }
-      .wvf4elq3a[data-context="hero"][column] {
+      .wvufr5g41[data-context="hero"][column] {
         --link-pad: 0.85em;
       }
-      .wvf4elq3a[data-context="hero"][column] a[href] {
+      .wvufr5g41[data-context="hero"][column] a[href] {
         border-radius: var(--radius-pill);
       }
-      .wvf4elq3a[data-context="hero"][column] a[href][aria-current="page"] {
+      .wvufr5g41[data-context="hero"][column] a[href][aria-current="page"] {
         background-color: var(--color-accent-secondary);
         color: var(--color-on-accent-secondary);
         text-decoration: none;
         font-weight: var(--font-weight--semi-bold);
         --color-focus-ring: var(--color-on-accent-secondary);
       }
-      .wvf4elq3a[data-context="hero"][column] a[href]:not([aria-current="page"]):hover {
+      .wvufr5g41[data-context="hero"][column] a[href]:not([aria-current="page"]):hover {
         background-color: color-mix(in oklab, var(--color-accent-secondary) 10%, transparent);
       }
       @media (forced-colors: active) {
-        .wvf4elq3a[data-context="hero"][column] a[href][aria-current="page"] {
+        .wvufr5g41[data-context="hero"][column] a[href][aria-current="page"] {
           forced-color-adjust: none;
           background: SelectedItem;
           color: SelectedItemText;
@@ -1337,7 +1281,7 @@
         font-size: max(var(--base-font-size), 0.85em);
         color: var(--color-text-muted);
       }
-      .wzv-u8sx_ {
+      .wzr6riwzt {
         text-align: start;
         display: grid;
         grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
@@ -1375,11 +1319,6 @@
 
         .label {
           margin: 0 0 calc(var(--content-space) * 0.5);
-          font-size: var(--font-size-6);
-          font-weight: var(--font-weight--semi-bold);
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          color: var(--color-text-muted);
         }
 
         ul {
@@ -1456,7 +1395,7 @@
           </p>
         </div>
         <div class="links">
-          <nav data-context="hero" column="" aria-label="Site" class="wvf4elq3a">
+          <nav data-context="hero" column="" aria-label="Site" class="wvufr5g41">
             <ul role="list">
               <li>
                 <a href="/course-kit/preview/72/components/">Syllabus</a>
@@ -1469,14 +1408,14 @@
 
     <main id="main-content" tabindex="-1">
       <article class="content-column">
-        <practice-worksheet class="wc9-eghbx">
+        <practice-worksheet class="wc8_usvzd">
           <article id="worksheet" data-worksheet="" data-storage-id="cs101/practice" class="content-column practice">
             <header class="practice-head">
               <eyebrow class="eyebrow">
                 <p class="eyebrow">Practice</p>
               </eyebrow>
               <h1>Sample worksheet</h1>
-              <p class="not-graded">Not graded</p>
+              <p style="--tone: muted" class="not-graded"><span class="chip">Not graded</span></p>
               <p class="lede">One question of every kind.</p>
               <p>Every question here is checked in the browser, and nothing is sent anywhere.</p>
 
@@ -1669,10 +1608,10 @@
   <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">></span></span>One<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">></span></span>
 <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ul</span><span class="token punctuation">></span></span></code></pre>
 
-                  <practice-fill class="w4i9fw-bp">
+                  <practice-fill class="wypkyb7lq">
                     <div class="filling">
                       <p class="word-bank">
-                        <span class="word-bank-label">Word bank</span>
+                        <span class="word-bank-label eyebrow">Word bank</span>
                         <span draggable="true" data-word="ul" class="word">ul</span>
                         <span draggable="true" data-word="li" class="word">li</span>
                       </p>
@@ -1849,7 +1788,7 @@
                     </cite-panel>
                   </div>
 
-                  <practice-judge class="whc6ijbve">
+                  <practice-judge class="wet2iuc-o">
                     <div class="judging">
                       <div class="verdicts">
                         <choice-list class="w68behz15">
@@ -1869,7 +1808,7 @@
                         </choice-list>
                       </div>
                       <fieldset class="code-lines">
-                        <legend>Select the line that causes the problem</legend>
+                        <legend class="eyebrow">Select the line that causes the problem</legend>
                         <pre class="lines"><code><label class="code-line"><input type="radio" name="3.1-line" value="0"><span class="line-code"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ul</span><span class="token punctuation">></span></span></span></label>
 <label class="code-line"><input type="radio" name="3.1-line" value="1"><span class="line-code"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">></span></span>One<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span></span></label>
 <label class="code-line"><input type="radio" name="3.1-line" value="2"><span class="line-code"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ul</span><span class="token punctuation">></span></span></span></label></code></pre>
@@ -1936,7 +1875,7 @@
             </section>
 
             <nav aria-labelledby="question-nav-heading" data-question-nav="" class="question-nav">
-              <h2 id="question-nav-heading">Questions</h2>
+              <h2 id="question-nav-heading" class="eyebrow">Questions</h2>
               <ol role="list">
                 <li data-nav-for="1.1" data-state="unattempted">
                   <a href="#q-1.1">
@@ -1990,7 +1929,7 @@
     </main>
 
     <footer>
-      <div class="wzv-u8sx_">
+      <div class="wzr6riwzt">
         <div class="brand">
           <p class="course">
             <a href="/course-kit/preview/72/components/"><span>CS101</span>: <span>Introduction to Web Publishing</span></a>
@@ -2003,9 +1942,9 @@
           <span class="wwkwz-tyb">©&nbsp;<span>2026</span> <span class="no-wrap">Cassondra Roberts</span></span>
         </div>
         <div class="group">
-          <p id="footer-pages" class="label">Pages</p>
+          <p id="footer-pages" class="label eyebrow">Pages</p>
 
-          <nav data-context="footer" column="" aria-labelledby="footer-pages" class="wvf4elq3a">
+          <nav data-context="footer" column="" aria-labelledby="footer-pages" class="wvufr5g41">
             <ul role="list">
               <li>
                 <a href="/course-kit/preview/72/components/lessons/">Lesson Plans</a>
@@ -2014,7 +1953,7 @@
           </nav>
         </div>
         <nav aria-labelledby="footer-policies" class="group">
-          <p id="footer-policies" class="label">Policies</p>
+          <p id="footer-policies" class="label eyebrow">Policies</p>
           <ul role="list">
             <li>
               <a href="/course-kit/preview/72/components/#policy-attendance">Attendance</a>
@@ -2213,8 +2152,6 @@
             "dark": "Dark",
             "everyColor": "Every color",
             "allTokens": "All tokens",
-            "gradient": "Gradient",
-            "addAColor": "Add a color",
             "undo": "Undo",
             "reset": "Reset",
             "save": "Save",
@@ -2228,8 +2165,6 @@
             "passes": "passes",
             "below": "below {minimum} : 1",
             "contrast": "{ratio} : 1 on {ground}, {verdict}",
-            "color": "Color {n}",
-            "removeColor": "Remove color {n}",
             "saving": "Saving…",
             "savedToThe": "Saved to {file}. The site is rebuilding.",
             "notSaved": "Not saved: {message}",
