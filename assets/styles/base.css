@@ -2023,6 +2023,20 @@ blockquote {
 	}
 }
 
+/* ---- Letter badge ----
+   `.letter`: a choice's or bank entry's letter, in a small mono tile. */
+.letter {
+	display: inline-block;
+	min-inline-size: 1.7em;
+	padding: 0.05em 0.35em;
+	border-radius: var(--standard-border-radius);
+	background: var(--color-surface);
+	font-family: var(--mono-font);
+	font-weight: var(--font-weight--semi-bold);
+	text-align: center;
+	text-transform: uppercase;
+}
+
 /* ---- The switch ----
    One pill track holding two to four options: native radios for a choice that
    filters (Group by), tabs for one that swaps a panel (Review / Flashcards).
