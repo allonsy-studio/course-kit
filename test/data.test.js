@@ -72,6 +72,13 @@ test("buildLessons falls back to the default meeting days and tolerates no weeks
 	assert.deepEqual(buildLessons({ course, dates, schedule: {}, term }), []);
 });
 
+test("buildLessons carries the meeting room, or null without one", () => {
+	const term = resolveTerm({ course, dates });
+	const withRoom = { ...schedule, meetings: { ...schedule.meetings, room: "Room 262" } };
+	assert.ok(buildLessons({ course, dates, schedule: withRoom, term }).every((lesson) => lesson.room === "Room 262"));
+	assert.equal(buildLessons({ course, dates, schedule, term })[0].room, null);
+});
+
 test("buildLessons reads per-meeting readings and deadlines, and places project milestones", () => {
 	const term = resolveTerm({ course, dates });
 	const week = { topics: ["Intro"], days: [{ day: 2, readings: [{ title: "Ch 1" }], due: [{ title: "Quiz", due: "2026-08-24" }] }] };
