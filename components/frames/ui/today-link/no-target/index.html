@@ -11,35 +11,19 @@
     <link rel="stylesheet" href="/course-kit/components/styles/prism-dark.css" media="(prefers-color-scheme: dark)" data-prism-theme="dark" />
     <link rel="stylesheet" href="/course-kit/components/styles/base.css" />
     <style>
-      /* The primary action, shown only once a #today exists. The :not(:has())
-	   form outranks a host's own `a` rules; without :has() the plain rule
-	   hides it. */
-      .today-link,
-      :root:not(:has(#today)) .today-link {
+      /* Shown only once a #today exists. The pill is `.button` in the base stylesheet. */
+      :root:not(:has(#today)) .today-link.button,
+      .today-link.button {
         display: none;
       }
 
-      :root:has(#today) .today-link {
-        display: grid;
-        place-items: center;
-        min-inline-size: var(--target-min);
-        min-block-size: var(--target-min);
+      :root:has(#today) .today-link.button {
+        display: inline-flex;
         padding-inline: 1em;
-        border: var(--thin-border-width) solid var(--color-accent);
-        border-radius: var(--standard-border-radius);
-        background-color: var(--color-accent);
-        color: var(--color-on-accent);
-        font-weight: var(--font-weight--semi-bold);
-        text-decoration: none;
-
-        &:is(:hover, :focus-visible) {
-          border-color: var(--color-text);
-          text-decoration: underline;
-        }
       }
 
       @media print {
-        :root:has(#today) .today-link {
+        :root:has(#today) .today-link.button {
           display: none;
         }
       }
@@ -51,7 +35,7 @@
       <h1 class="sr-only">today-link: No target</h1>
       <p style="margin: 0 0 1rem; padding: 0.5rem 0.75rem; border-inline-start: 3px solid var(--color-accent); font-size: 0.9em" class="story-note">No <code>#today</code> element on this page, so the Today link is hidden on purpose.</p>
 
-      <a href="#today" class="today-link">Today</a>
+      <a href="#today" class="button today-link">Today</a>
     </main>
     <script type="application/json" id="copy-data">
       {

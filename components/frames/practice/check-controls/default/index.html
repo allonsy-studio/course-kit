@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/course-kit/components/styles/prism-dark.css" media="(prefers-color-scheme: dark)" data-prism-theme="dark" />
     <link rel="stylesheet" href="/course-kit/components/styles/base.css" />
     <style>
-      .w-zlhrsbk {
+      .wt6_pntz5 {
         align-items: center;
         display: flex;
         flex-wrap: wrap;
@@ -21,42 +21,6 @@
           color: var(--color-text-muted);
           margin-block: 0;
         }
-
-        button {
-          min-block-size: var(--target-min);
-          padding-inline: 1.2em;
-          margin: 0;
-          border-radius: var(--radius-pill);
-          font-weight: var(--font-weight--semi-bold);
-          cursor: pointer;
-
-          @media (prefers-reduced-motion: no-preference) {
-            transition:
-              background-color 150ms ease-out,
-              border-color 150ms ease-out;
-          }
-        }
-
-        [data-check] {
-          border: var(--border-width) solid var(--color-accent);
-          background-color: var(--color-accent);
-          color: var(--color-on-accent);
-
-          &:hover {
-            border-color: var(--color-accent-fill-hover);
-            background-color: var(--color-accent-fill-hover);
-          }
-        }
-
-        [data-reset] {
-          border: var(--border-width) solid var(--color-border-strong);
-          background-color: transparent;
-          color: var(--color-text);
-
-          &:hover {
-            background-color: var(--color-surface-accent);
-          }
-        }
       }
     </style>
     <script src="/course-kit/components/preview-assets/tokens.js"></script>
@@ -64,9 +28,9 @@
   <body>
     <main id="main-content" tabindex="-1" style="margin: 0; padding: 1rem; min-block-size: 0">
       <h1 class="sr-only">check-controls: Default</h1>
-      <check-controls class="w-zlhrsbk">
-        <button type="button" data-check="#worksheet">See results</button>
-        <button type="button" data-reset="#worksheet" data-confirm="Clear every answer on this worksheet? This can't be undone.">Clear my answers</button>
+      <check-controls class="wt6_pntz5">
+        <button type="button" data-check="#worksheet" class="button">See results</button>
+        <button type="button" data-variant="secondary" data-reset="#worksheet" data-confirm="Clear every answer on this worksheet? This can't be undone." class="button">Clear my answers</button>
         <p data-tally="#worksheet" role="status"></p>
       </check-controls>
     </main>

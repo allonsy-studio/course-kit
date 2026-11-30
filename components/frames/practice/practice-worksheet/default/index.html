@@ -100,7 +100,7 @@
           }
         }
       }
-      .w-zlhrsbk {
+      .wt6_pntz5 {
         align-items: center;
         display: flex;
         flex-wrap: wrap;
@@ -109,42 +109,6 @@
         p {
           color: var(--color-text-muted);
           margin-block: 0;
-        }
-
-        button {
-          min-block-size: var(--target-min);
-          padding-inline: 1.2em;
-          margin: 0;
-          border-radius: var(--radius-pill);
-          font-weight: var(--font-weight--semi-bold);
-          cursor: pointer;
-
-          @media (prefers-reduced-motion: no-preference) {
-            transition:
-              background-color 150ms ease-out,
-              border-color 150ms ease-out;
-          }
-        }
-
-        [data-check] {
-          border: var(--border-width) solid var(--color-accent);
-          background-color: var(--color-accent);
-          color: var(--color-on-accent);
-
-          &:hover {
-            border-color: var(--color-accent-fill-hover);
-            background-color: var(--color-accent-fill-hover);
-          }
-        }
-
-        [data-reset] {
-          border: var(--border-width) solid var(--color-border-strong);
-          background-color: transparent;
-          color: var(--color-text);
-
-          &:hover {
-            background-color: var(--color-surface-accent);
-          }
         }
       }
       .weowl7-ac {
@@ -686,7 +650,7 @@
           font-family: var(--mono-font);
         }
       }
-      .w_j71a8mr {
+      .wz-qmgogn {
         .question {
           background: var(--color-surface-subtle);
           border-inline-start: var(--thick-border-width) solid var(--color-border);
@@ -775,23 +739,7 @@
         }
 
         .check-one {
-          min-block-size: var(--target-min);
           margin-block-start: 0.8em;
-          padding-inline: 1.2em;
-          border: var(--thin-border-width) solid var(--color-border-strong);
-          border-radius: var(--radius-pill);
-          background: transparent;
-          color: var(--color-text);
-          font-weight: var(--font-weight--semi-bold);
-          cursor: pointer;
-
-          @media (prefers-reduced-motion: no-preference) {
-            transition: background-color 150ms ease-out;
-          }
-
-          &:hover {
-            background-color: var(--color-surface-accent);
-          }
         }
 
         .feedback {
@@ -810,7 +758,7 @@
           }
         }
       }
-      .woagxtqtj {
+      .wysgk8hjf {
         --practice-gap: 1.5em;
         --color-drop-target: color-mix(in srgb, var(--color-accent) 12%, var(--color-page));
         .practice-section {
@@ -1070,29 +1018,6 @@
             border-style: dashed;
             color: var(--color-text-muted);
           }
-
-          button {
-            min-block-size: var(--target-min);
-            padding-inline: 1.2em;
-            margin: 0;
-            border: var(--border-width) solid var(--color-accent);
-            border-radius: var(--radius-pill);
-            background-color: var(--color-accent);
-            color: var(--color-on-accent);
-            font-weight: var(--font-weight--semi-bold);
-            cursor: pointer;
-
-            @media (prefers-reduced-motion: no-preference) {
-              transition:
-                background-color 150ms ease-out,
-                border-color 150ms ease-out;
-            }
-
-            &:hover {
-              border-color: var(--color-accent-fill-hover);
-              background-color: var(--color-accent-fill-hover);
-            }
-          }
         }
 
         .restore-note {
@@ -1141,7 +1066,7 @@
   <body>
     <main id="main-content" tabindex="-1" style="margin: 0; padding: 1rem; min-block-size: 0">
       <h1 class="sr-only">practice-worksheet: Sample worksheet</h1>
-      <practice-worksheet class="woagxtqtj">
+      <practice-worksheet class="wysgk8hjf">
         <article id="worksheet" data-worksheet="" data-storage-id="cs101/frame" class="content-column practice">
           <header class="practice-head">
             <eyebrow class="eyebrow">
@@ -1171,9 +1096,9 @@
               </ul>
             </practice-terms>
 
-            <check-controls class="w-zlhrsbk">
-              <button type="button" data-check="#worksheet">See results</button>
-              <button type="button" data-reset="#worksheet" data-confirm="Clear every answer on this worksheet? This can't be undone.">Clear my answers</button>
+            <check-controls class="wt6_pntz5">
+              <button type="button" data-check="#worksheet" class="button">See results</button>
+              <button type="button" data-variant="secondary" data-reset="#worksheet" data-confirm="Clear every answer on this worksheet? This can't be undone." class="button">Clear my answers</button>
               <p data-tally="#worksheet" role="status"></p>
             </check-controls>
             <p data-restore-note="" role="status" hidden="" class="restore-note"></p>
@@ -1182,7 +1107,7 @@
               <h2 id="practice-summary-heading">Results</h2>
               <p class="score"><strong data-score=""></strong> <span data-score-of=""></span></p>
               <ol role="list" data-summary-list=""></ol>
-              <button type="button" data-retry="#worksheet" hidden="">Try missed questions</button>
+              <button type="button" data-retry="#worksheet" hidden="" class="button">Try missed questions</button>
             </section>
           </header>
 
@@ -1192,7 +1117,7 @@
               <p class="blurb"></p>
             </header>
 
-            <practice-question class="w_j71a8mr">
+            <practice-question class="wz-qmgogn">
               <div id="q-1.1" data-question="1.1" data-kind="choice" data-answers='{"answer":1}' class="question">
                 <div class="question-head">
                   <p class="question-prompt"><span class="q-number">1.1</span> <span>Which element holds the page's main content?</span></p>
@@ -1241,7 +1166,7 @@
                 </div>
               </div>
             </practice-question>
-            <practice-question class="w_j71a8mr">
+            <practice-question class="wz-qmgogn">
               <div id="q-1.2" data-question="1.2" data-kind="match" data-answers='{"items":["A","B"]}' class="question">
                 <div class="question-head">
                   <p class="question-prompt"><span class="q-number">1.2</span> <span>Match each element to what it is.</span></p>
@@ -1308,9 +1233,9 @@
               </div>
             </practice-question>
 
-            <check-controls class="w-zlhrsbk">
-              <button type="button" data-check="#section-1">Check section 1</button>
-              <button type="button" data-reset="#section-1" data-confirm="Clear every answer in this section? This can't be undone.">Clear section</button>
+            <check-controls class="wt6_pntz5">
+              <button type="button" data-check="#section-1" class="button">Check section 1</button>
+              <button type="button" data-variant="secondary" data-reset="#section-1" data-confirm="Clear every answer in this section? This can't be undone." class="button">Clear section</button>
               <p data-tally="#section-1" role="status"></p>
             </check-controls>
           </section>
@@ -1320,7 +1245,7 @@
               <p class="blurb"></p>
             </header>
 
-            <practice-question class="w_j71a8mr">
+            <practice-question class="wz-qmgogn">
               <div id="q-2.1" data-question="2.1" data-kind="fill" data-answers='{"blanks":[["ul"],["li"]]}' class="question">
                 <div class="question-head">
                   <p class="question-prompt"><span class="q-number">2.1</span> <span>Complete the markup.</span></p>
@@ -1373,7 +1298,7 @@
                 </div>
               </div>
             </practice-question>
-            <practice-question class="w_j71a8mr">
+            <practice-question class="wz-qmgogn">
               <div id="q-2.2" data-question="2.2" data-kind="grid" data-answers='{"rows":[0,1]}' class="question">
                 <div class="question-head">
                   <p class="question-prompt"><span class="q-number">2.2</span> <span>Which column does each element belong in?</span></p>
@@ -1446,7 +1371,7 @@
                 </div>
               </div>
             </practice-question>
-            <practice-question class="w_j71a8mr">
+            <practice-question class="wz-qmgogn">
               <div id="q-2.3" data-question="2.3" data-kind="tree" data-answers='{"blanks":[["li"]]}' class="question">
                 <div class="question-head">
                   <p class="question-prompt"><span class="q-number">2.3</span> <span>Fill in the tree for this markup.</span></p>
@@ -1488,9 +1413,9 @@
               </div>
             </practice-question>
 
-            <check-controls class="w-zlhrsbk">
-              <button type="button" data-check="#section-2">Check section 2</button>
-              <button type="button" data-reset="#section-2" data-confirm="Clear every answer in this section? This can't be undone.">Clear section</button>
+            <check-controls class="wt6_pntz5">
+              <button type="button" data-check="#section-2" class="button">Check section 2</button>
+              <button type="button" data-variant="secondary" data-reset="#section-2" data-confirm="Clear every answer in this section? This can't be undone." class="button">Clear section</button>
               <p data-tally="#section-2" role="status"></p>
             </check-controls>
           </section>
@@ -1504,7 +1429,7 @@
               </ul>
             </header>
 
-            <practice-question class="w_j71a8mr">
+            <practice-question class="wz-qmgogn">
               <div id="q-3.1" data-question="3.1" data-kind="judge" data-answers='{"answer":1,"lines":[1]}' class="question">
                 <div class="question-head">
                   <p class="question-prompt"><span class="q-number">3.1</span> <span>Is this markup valid and correct?</span></p>
@@ -1559,7 +1484,7 @@
                 </div>
               </div>
             </practice-question>
-            <practice-question class="w_j71a8mr">
+            <practice-question class="wz-qmgogn">
               <div id="q-3.2" data-question="3.2" data-kind="selfcheck" data-answers="{}" class="question">
                 <div class="question-head">
                   <p class="question-prompt"><span class="q-number">3.2</span> <span>Explain why a heading level should not be chosen for its size.</span></p>
@@ -1600,9 +1525,9 @@
               </div>
             </practice-question>
 
-            <check-controls class="w-zlhrsbk">
-              <button type="button" data-check="#section-3">Check section 3</button>
-              <button type="button" data-reset="#section-3" data-confirm="Clear every answer in this section? This can't be undone.">Clear section</button>
+            <check-controls class="wt6_pntz5">
+              <button type="button" data-check="#section-3" class="button">Check section 3</button>
+              <button type="button" data-variant="secondary" data-reset="#section-3" data-confirm="Clear every answer in this section? This can't be undone." class="button">Clear section</button>
               <p data-tally="#section-3" role="status"></p>
             </check-controls>
           </section>
