@@ -51,7 +51,7 @@
 	</section>
 
 	<nav class="question-nav" aria-labelledby="question-nav-heading" data-question-nav>
-		<h2 id="question-nav-heading" @text="$data.worksheet.copy.navHeading"></h2>
+		<h2 id="question-nav-heading" class="eyebrow" @text="$data.worksheet.copy.navHeading"></h2>
 		<ol role="list">
 			<template webc:nokeep webc:for="section of $data.worksheet.sections">
 				<li webc:for="question of section.questions" :data-nav-for="question.id" data-state="unattempted">
@@ -123,11 +123,6 @@
 
 			h2 {
 				margin-block: 0 0.5em;
-				font-size: max(var(--base-font-size), 0.875em);
-				font-weight: var(--font-weight--medium);
-				letter-spacing: 0.08em;
-				text-transform: uppercase;
-				color: var(--color-text-muted);
 			}
 
 			ol {

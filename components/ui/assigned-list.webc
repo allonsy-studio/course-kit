@@ -18,7 +18,7 @@
 	const detail = (item, dueOn) => [item.check, item.dueLabel && (dueOn ? dueOn.replace("{when}", item.dueLabel) : item.dueLabel)].filter(Boolean).join(", ");
 </script>
 <div webc:root="override" class="assigned">
-	<p class="label" @text="label"></p>
+	<p class="label eyebrow" @text="label"></p>
 	<slot webc:if="!items?.length"></slot>
 	<ul role="list" webc:if="items?.length">
 		<li webc:for="item of items" @attributes="on(chips) && item.kind ? { class: 'due-item', 'data-kind': item.kind } : {}">
@@ -106,10 +106,6 @@
 
 	.label {
 		margin: 0 0 calc(var(--content-space) * 0.5);
-		color: var(--color-text-muted);
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-		font-size: var(--font-size-6);
 	}
 
 	.check {

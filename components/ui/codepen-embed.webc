@@ -23,11 +23,11 @@
 		data-default-tab="html,result"
 		data-editable="true"
 		data-preview="true">
-		<p class="pane-label" webc:if="markup" @text="copy.html"></p>
+		<p class="pane-label eyebrow" webc:if="markup" @text="copy.html"></p>
 		<pre data-lang="html" webc:if="markup" tabindex="0" :aria-label="copy.htmlSource" @text="markup"></pre>
-		<p class="pane-label" webc:if="styles" @text="copy.css"></p>
+		<p class="pane-label eyebrow" webc:if="styles" @text="copy.css"></p>
 		<pre data-lang="css" webc:if="styles" tabindex="0" :aria-label="copy.cssSource" @text="styles"></pre>
-		<p class="pane-label" webc:if="script" @text="copy.javascript"></p>
+		<p class="pane-label eyebrow" webc:if="script" @text="copy.javascript"></p>
 		<pre data-lang="js" webc:if="script" tabindex="0" :aria-label="copy.javascriptSource" @text="script"></pre>
 	</div>
 
@@ -89,11 +89,7 @@
 		margin: 0;
 		padding: calc(var(--content-space) * .4) calc(var(--content-space) * .6);
 		background-color: var(--color-page);
-		color: var(--color-text-muted);
 		font-family: var(--dense-font);
-		font-size: var(--font-size-7);
-		letter-spacing: .06em;
-		text-transform: uppercase;
 	}
 
 	.codepen pre {

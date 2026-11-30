@@ -7,7 +7,7 @@
 <div class="filling">
 	<p class="drag-hint" webc:if="q.dragHint" @text="q.dragHint"></p>
 	<p class="word-bank" webc:if="q.bank">
-		<span class="word-bank-label" @text="$data.worksheet.copy.wordBank"></span>
+		<span class="word-bank-label eyebrow" @text="$data.worksheet.copy.wordBank"></span>
 		<span class="word" webc:for="word of q.bank"
 			:draggable="word.draggable" :data-word="word.text" @text="word.text"></span>
 	</p>
@@ -46,13 +46,6 @@
 			display: flex;
 			flex-wrap: wrap;
 			gap: 0.4em;
-
-			.word-bank-label {
-				color: var(--color-text-muted);
-				font-size: 0.85em;
-				letter-spacing: 0.06em;
-				text-transform: uppercase;
-			}
 
 			.word {
 				background: var(--color-surface);

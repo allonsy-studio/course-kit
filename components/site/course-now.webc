@@ -33,7 +33,7 @@
 <section webc:root="override" class="course-now screen-only" aria-labelledby="course-now-heading" data-course-now :data-path-prefix="pathPrefix" webc:if="(weeks ?? defaultWeeks)?.length" hidden>
     <h2 id="course-now-heading" class="sr-only" @text="$data.copy.home.heading"></h2>
     <div class="now-card on-accent" data-now-card hidden>
-        <p class="label" data-now-label></p>
+        <p class="label eyebrow" data-now-label></p>
         <p class="when" data-now-when></p>
         <p class="topic" data-now-title></p>
         <p class="actions">
@@ -209,10 +209,7 @@
         }
 
         .label {
-            font-size: max(var(--base-font-size), 0.875em);
-            font-weight: var(--font-weight--medium);
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
+            color: inherit;
         }
 
         .topic {
