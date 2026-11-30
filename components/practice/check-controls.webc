@@ -33,18 +33,33 @@
 			border-radius: var(--radius-pill);
 			font-weight: var(--font-weight--semi-bold);
 			cursor: pointer;
+
+			@media (prefers-reduced-motion: no-preference) {
+				transition:
+					background-color 150ms ease-out,
+					border-color 150ms ease-out;
+			}
 		}
 
 		[data-check] {
 			border: var(--border-width) solid var(--color-accent);
 			background-color: var(--color-accent);
 			color: var(--color-on-accent);
+
+			&:hover {
+				border-color: var(--color-accent-fill-hover);
+				background-color: var(--color-accent-fill-hover);
+			}
 		}
 
 		[data-reset] {
 			border: var(--border-width) solid var(--color-border-strong);
 			background-color: transparent;
 			color: var(--color-text);
+
+			&:hover {
+				background-color: var(--color-surface-accent);
+			}
 		}
 	}
 </style>

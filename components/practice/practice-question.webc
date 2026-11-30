@@ -48,25 +48,35 @@
 					color: var(--color-success);
 
 					&::before {
-						content: "✓ ";
+						content: "✓ " / "";
 					}
 				}
 			}
 
-			&:is([data-state="wrong"], [data-state="partial"]) {
+			&[data-state="wrong"] {
 				border-inline-start-color: var(--color-error);
 
 				.feedback {
 					color: var(--color-error);
 
 					&::before {
-						content: "✕ ";
+						content: "✕ " / "";
 					}
 				}
 			}
 
+			/* Partial: blanks left, nothing wrong. */
 			&[data-state="partial"] {
+				border-inline-start-color: var(--color-warning-edge);
 				border-inline-start-style: dashed;
+
+				.feedback {
+					color: var(--color-warning-edge);
+
+					&::before {
+						content: "– " / "";
+					}
+				}
 			}
 		}
 
@@ -121,6 +131,14 @@
 			color: var(--color-text);
 			font-weight: var(--font-weight--semi-bold);
 			cursor: pointer;
+
+			@media (prefers-reduced-motion: no-preference) {
+				transition: background-color 150ms ease-out;
+			}
+
+			&:hover {
+				background-color: var(--color-surface-accent);
+			}
 		}
 
 		.feedback {

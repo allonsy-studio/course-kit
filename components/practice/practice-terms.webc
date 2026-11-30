@@ -45,7 +45,7 @@
 		button {
 			background: var(--color-surface);
 			border: var(--thin-border-width) solid transparent;
-			border-radius: var(--pill-border-radius);
+			border-radius: var(--radius-pill);
 			color: inherit;
 			cursor: pointer;
 			font: inherit;
