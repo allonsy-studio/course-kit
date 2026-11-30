@@ -1,0 +1,16 @@
+{
+	"timezone": "America/New_York",
+	"courses": [
+		{
+			"code": "CS-101",
+			"aliases": ["CS 101", "CS101"],
+			"repo": "example-college/cs101-curriculum",
+			"folder": "~/courses/cs101",
+			"deckUrl": "https://example-college.github.io/cs101-curriculum/slides/week-{week}-day-{day}/",
+			"taughtLog": {
+				"priorCourses": "AP CSP",
+				"commitAuthor": "Your Name <you@users.noreply.github.com>"
+			}
+		}
+	]
+}
