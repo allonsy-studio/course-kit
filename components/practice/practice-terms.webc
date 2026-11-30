@@ -10,7 +10,7 @@
 	<p class="drag-hint" webc:if="hint" @text="hint"></p>
 	<ul class="term-bank">
 		<li webc:for="entry of terms">
-			<button type="button" class="term" :popovertarget="entry.id" @text="entry.term"></button>
+			<button type="button" class="term" :popovertarget="entry.id" :interestfor="entry.id" @text="entry.term"></button>
 			<div class="term-def" :id="entry.id" popover>
 				<p class="term-name" @text="entry.term"></p>
 				<p @text="entry.definition"></p>
@@ -50,6 +50,13 @@
 			cursor: pointer;
 			font: inherit;
 			padding: 0.25em 0.8em;
+			/* Hover opens the definition after a beat, and closes it after a longer one so the pointer can reach its link. */
+			interest-delay: 400ms 250ms;
+
+			/* Touch screens: a term is a full-size tap target. */
+			@media (pointer: coarse) {
+				min-block-size: var(--target-min);
+			}
 
 			&:is(:hover, :focus-visible) {
 				border-color: var(--color-accent);

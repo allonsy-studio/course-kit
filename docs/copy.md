@@ -267,6 +267,14 @@ A page's `#copy-data` block carries only the namespaces its scripts read: `code`
 | `confirmClearSection` | `Clear every answer in this section? This can't be undone.` |
 | `checkOne` | `Check answer` |
 | `restored` | `Restored your answers from {when}.` |
+| `hideResults` | `Hide results` |
+| `resultsByTopic` | `By topic` |
+| `topicScore` | `{right} of {total} correct` |
+| `codeForQuestion` | `Code for question {id}` |
+| `embedDownload` | `Download for your LMS` |
+| `embedHint` | `One HTML file: upload it as is.` |
+| `embedPreparing` | `Preparing…` |
+| `embedFailed` | `Could not prepare the file` |
 
 ## `siteFooter`
 

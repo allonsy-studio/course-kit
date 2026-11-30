@@ -5,7 +5,8 @@
 	 */
 </script>
 <div class="tree-question">
-	<pre class="snippet"><code @text="q.code"></code></pre>
+	<pre class="snippet" tabindex="0" role="region"
+		:aria-label="fill($data.worksheet.copy.codeForQuestion, { id: q.id })"><code @text="q.code"></code></pre>
 	<ul class="dom-tree">
 		<li webc:for="node of q.nodes" :style="`--depth: ${node.depth}`">
 			<span class="node" webc:if="node.label" @text="node.label"></span>

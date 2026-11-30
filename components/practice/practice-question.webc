@@ -12,7 +12,8 @@
 			:@label="`${$data.worksheet.copy.citeLabel} ${q.id}`"></cite-panel>
 	</div>
 
-	<pre webc:if="q.code && q.kind !== 'tree'" class="snippet"><code @raw="q.codeHtml"></code></pre>
+	<pre webc:if="q.code && q.kind !== 'tree'" class="snippet" tabindex="0" role="region"
+		:aria-label="fill($data.worksheet.copy.codeForQuestion, { id: q.id })"><code @raw="q.codeHtml"></code></pre>
 	<practice-figure webc:if="q.figure" :@q="q"></practice-figure>
 
 	<choice-list webc:if="q.kind === 'choice'" :@choices="q.choices"
