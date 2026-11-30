@@ -4,13 +4,15 @@ name: File diff
 
 on:
     pull_request:
+        # closed removes the PR's report from gh-pages.
+        types: [opened, synchronize, reopened, closed]
 
 concurrency:
     group: file-diff-${{ github.ref }}
     cancel-in-progress: true
 
 permissions:
-    contents: read
+    contents: write # publish the visual diff to gh-pages/file-diff/
     pull-requests: write # post and update the sticky comment
 
 jobs:
@@ -25,6 +27,7 @@ jobs:
                   persist-credentials: false
 
             - name: Check out the base branch
+              if: github.event.action != 'closed'
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
                   ref: ${{ github.base_ref }}
@@ -32,9 +35,11 @@ jobs:
                   persist-credentials: false
 
             - name: Enable Corepack
+              if: github.event.action != 'closed'
               run: corepack enable
 
             - name: Use Node LTS version
+              if: github.event.action != 'closed'
               uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
               with:
                   cache: yarn
@@ -42,14 +47,16 @@ jobs:
 
             # The landing page and the component preview, as Pages serves them.
             - name: Build the pull request
+              if: github.event.action != 'closed'
               run: yarn install --immutable --mode=skip-build && yarn pages:build
 
             - name: Build the base branch
+              if: github.event.action != 'closed'
               working-directory: base
               run: yarn install --immutable --mode=skip-build && yarn pages:build
 
             - name: Compare the site
-              uses: allonsy-studio/actions-file-diff@f09c525023a6ce60e680a9513a51885ea88aae12 # v0.3.0
+              uses: allonsy-studio/actions-file-diff@a1c3f2c8d07cb341a69c7c37ca2bed2fb12e665f # v0.4.0
               with:
                   head-path: ${{ github.workspace }}
                   base-path: ${{ github.workspace }}/base
@@ -58,6 +65,8 @@ jobs:
                   main-file: index.html
                   read-package-json: "false"
                   file-glob-pattern: website/_site/**
+                  report-branch: gh-pages
+                  report-path: file-diff
                   # WebC ids and inline source maps change on every build.
                   ignore-patterns: |
                       (?<=-webc-)[A-Za-z0-9_-]{5}
