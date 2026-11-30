@@ -8,7 +8,7 @@
 	<header class="practice-head">
 		<eyebrow webc:if="$data.worksheet.eyebrow" @text="$data.worksheet.eyebrow"></eyebrow>
 		<h1 @text="$data.worksheet.heading"></h1>
-		<p class="not-graded" @text="$data.worksheet.copy.notGraded"></p>
+		<p class="not-graded" style="--tone: muted"><span class="chip" @text="$data.worksheet.copy.notGraded"></span></p>
 		<p class="lede" @text="$data.worksheet.lede"></p>
 		<p webc:for="paragraph of $data.worksheet.intro" @text="paragraph"></p>
 
@@ -106,13 +106,12 @@
 		}
 
 		.not-graded {
-			display: inline-block;
 			margin-block: 0;
-			padding: 0.1em 0.75em;
-			border: var(--thin-border-width) solid var(--color-border);
-			border-radius: var(--radius-pill);
-			color: var(--color-text-muted);
-			font-size: max(var(--base-font-size), 0.875em);
+
+			.chip {
+				font-size: 1em;
+				font-weight: var(--font-weight);
+			}
 		}
 
 		/* The question list: one tile per question, its status mirrored from
@@ -282,40 +281,14 @@
 				list-style: none;
 			}
 
-			li {
-				display: inline-flex;
-				align-items: center;
-				gap: 0.35em;
-				padding: 0.15em 0.6em;
-				border-radius: var(--radius-pill);
-				border: var(--thin-border-width) solid var(--color-border);
-				font-size: max(var(--base-font-size), 0.9em);
+			/* One chip per question; practice.js sets `--tone` on its item from the status. */
+			li .chip {
+				font-weight: var(--font-weight);
 
 				a {
 					font-family: var(--mono-font);
 					font-weight: var(--font-weight--bold);
 				}
-			}
-
-			[data-status="right"] {
-				border-color: var(--color-success);
-				color: var(--color-success);
-			}
-
-			[data-status="wrong"] {
-				border-color: var(--color-error);
-				color: var(--color-error);
-			}
-
-			[data-status="partial"] {
-				border-style: dashed;
-				border-color: var(--color-warning-edge);
-				color: var(--color-warning-edge);
-			}
-
-			[data-status="unattempted"] {
-				border-style: dashed;
-				color: var(--color-text-muted);
 			}
 		}
 

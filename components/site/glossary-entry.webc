@@ -17,10 +17,10 @@
 		<p class="meta" webc:if="entry.meta" @raw="entry.meta"></p>
 		<p class="example" webc:if="entry.example"><span class="label" @text="$data.copy.glossary.example"></span> <span @raw="entry.example"></span></p>
 		<ul class="tags" role="list">
-			<li webc:for="tag of entry.tags.test" data-kind="test" @text="tag.label"></li>
-			<li webc:for="tag of entry.tags.chapter" data-kind="chapter" @text="tag.label"></li>
-			<li webc:for="tag of entry.tags.meeting" data-kind="meeting" @text="tag.label"></li>
-			<li webc:for="tag of entry.tags.topic" data-kind="topic" @text="tag.label"></li>
+			<li webc:for="tag of entry.tags.test" style="--context: test"><span class="chip" @text="tag.label"></span></li>
+			<li webc:for="tag of entry.tags.chapter" style="--context: reading"><span class="chip" @text="tag.label"></span></li>
+			<li webc:for="tag of entry.tags.meeting" style="--context: meeting"><span class="chip" @text="tag.label"></span></li>
+			<li webc:for="tag of entry.tags.topic" style="--context: topic"><span class="chip" @text="tag.label"></span></li>
 		</ul>
 		<p class="links">
 			<span class="label" webc:if="entry.taught?.length || entry.ref" @text="$data.copy.glossary.taughtIn"></span>

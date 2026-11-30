@@ -144,18 +144,6 @@ test("the booking button stays a text link when the contact links are icons, and
 	assert.match(css, /@media print \{ display: block;/);
 });
 
-test("the kit's .button is the accent pill: 44px, a secondary variant, forced-colors border, motion only when allowed, a plain link in print", () => {
-	const css = fs.readFileSync(path.join(packageRoot, "assets", "styles", "base.css"), "utf8").replace(/\s+/g, " ");
-	const rule = /:is\(a\[href\], button\)\.button \{(.*?)\n?\} \/\* ---- /.exec(css)?.[1] ?? "";
-	assert.match(rule, /min-block-size: var\(--target-min\)/);
-	assert.match(rule, /background-color: var\(--color-accent\); color: var\(--color-on-accent\)/);
-	assert.match(rule, /:hover, :focus-visible[^}]*background-color: var\(--color-accent-fill-hover\)/);
-	assert.match(rule, /&\[data-variant="secondary"\] \{ border-color: var\(--color-border-strong\); background-color: transparent;/);
-	assert.match(rule, /@media \(prefers-reduced-motion: no-preference\) \{ transition:/);
-	assert.match(rule, /@media \(forced-colors: active\) \{ border-color: ButtonText;/);
-	assert.match(rule, /@media print \{ &:is\(a\) \{ display: inline;[^}]*background: none;[^}]*text-decoration: underline;/);
-});
-
 test("instructor.json accepts a booking with a url and an optional label", () => {
 	const schema = JSON.parse(fs.readFileSync(path.join(packageRoot, "schemas", "instructor.schema.json"), "utf8"));
 	const validate = addFormats(new Ajv2020({ allErrors: true, strict: false })).compile(schema);

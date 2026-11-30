@@ -30,7 +30,7 @@ Pages compose these instead of repeating their markup.
 | `<week-block number label dates level>` | A bordered week with a tinted header band. The slot is its body. |
 | `<meeting-card :meeting>` | One meeting row: the date beside the slot. Slot `when` adds lines under the date. |
 | `<meeting-decks :meeting slidesLabel addendumLabel>` | A meeting's Slides and Addendum links. |
-| `<assigned-list label items dueOn chips kinds>` | A labelled list of readings or deadlines with their due labels; with `chips`, a `.due-chip` for each item's `kind`. |
+| `<assigned-list label items dueOn chips kinds>` | A labelled list of readings or deadlines with their due labels; with `chips`, a `.chip` for each item's `kind`. |
 | `<link-section title items empty>` | A heading and a list of links, each with an optional note. |
 | `<today-marker>` / `<today-link label>` | Flag today's meeting, and the button that jumps to it. |
 
@@ -50,7 +50,7 @@ A component that lists meetings renders `<today-marker>` once, puts `data-today-
 
 `<course-now>` is the home page's opening band: the next class (labelled "Today's class", "Next class" or, before the term, "First class") with a "See the week" link to its week on the schedule, what is due soon (date first), and one bar per week. It builds its weeks from the page (`:@weeks` and `scheduleUrl` are optional), carries its data as JSON in the page, and stays hidden until its script has judged "today" in the campus zone. The deadlines come from the `courseDeadlines` filter: every dated item of a meeting, every dated reading, every `Test n` meeting and the final exam.
 
-`<schedule-weeks>` renders every week as `section.week`, one `li.meeting` per class, a "This week" card, a key to the chips above the first week and one "Hide past weeks" button, drawn as a switch (`aria-pressed` carries the state; it is not saved). Chips are `.due-chip[data-kind]` (`test`, `graded`, `reading`, `practice`), styled once in the base stylesheet.
+`<schedule-weeks>` renders every week as `section.week`, one `li.meeting` per class, a "This week" card, a key to the chips above the first week and one "Hide past weeks" button, drawn as a switch (`aria-pressed` carries the state; it is not saved). Each item with a kind sets `--context` (`test`, `graded`, `reading`, `practice`) and holds a shared `.chip` (see [Chips](#chips)).
 
 ### The switch
 
@@ -68,6 +68,19 @@ A component that lists meetings renders `<today-marker>` once, puts `data-today-
 
 `.eyebrow` is the small-caps label (semi-bold, `--font-size-6`, 0.08em letter-spacing), styled in the base stylesheet with the other labels it matches. `<eyebrow>` renders one.
 
+### Chips
+
+`.chip` is the small pill that names a kind or a status, styled in the base stylesheet. The chip's parent sets its color with a custom property, which the chip reads with a style query:
+
+- `--context: test`, `reading` or `meeting` tints it with that tag hue; `practice` dashes it (not graded); `graded` and anything else is the neutral outline.
+- `--tone: success`, `error`, `warning` or `muted` colors a status; warning and muted are dashed (not counted).
+
+```html
+<li style="--context: test">Test 1 <span class="chip">Test</span></li>
+```
+
+The schedule's due chips, `<assigned-list chips>`, the glossary's tags and filter chips, the worksheet's results and its "not graded" note use it.
+
 ### Navigation
 
 The top menu is Syllabus (the home page, labeled `copy.nav.syllabus`), then every page with an `eleventyNavigation` that has not set `menu: false`, in `order`: Schedule 3, Slides 4, Practice 5, Glossary 6, Projects 7, Demos 8. A page that other pages name as their `eleventyNavigation.parent` is a group: the menu shows its link as a small label with its children under it, in the second column of the header, and the page itself is where the label goes. The footer lists every page, `menu: false` ones and the instructor's Lesson Plans (9) included, with a group's children after it in one flat list. `<practice-index>` lists `collections.practice` for the Practice page.
@@ -78,4 +91,4 @@ The top menu is Syllabus (the home page, labeled `copy.nav.syllabus`), then ever
 
 ## The glossary
 
-`glossary` is the page. `glossary-panel` wraps the static list and carries the stylesheet, which also styles what the script builds. `glossary-entry` is one term. The script at the foot of `glossary-panel.webc` defines `<glossary-app>`, which mounts on its own element. The tag hues are the `tag-test`, `tag-reading` and `tag-meeting` theme tokens; each kind's tints derive from its hue.
+`glossary` is the page. `glossary-panel` wraps the static list and carries the stylesheet, which also styles what the script builds. `glossary-entry` is one term. The script at the foot of `glossary-panel.webc` defines `<glossary-app>`, which mounts on its own element. The tag hues are the `tag-test`, `tag-reading` and `tag-meeting` theme tokens; each chip's tints derive from its hue (see [Chips](#chips)).

@@ -70,6 +70,9 @@ const kinds = () => registry.kinds;
  * unattempted | answered | right | wrong | partial | self, on `data-state`
  * of the question and of its entry in the question list. */
 
+/** The chip `--tone` for each status in the results; any other status is the neutral chip. */
+const STATUS_TONE = { right: "success", wrong: "error", partial: "warning", unattempted: "muted" };
+
 const STATUS_KEY = {
 	unattempted: "statusUnattempted",
 	answered: "statusAnswered",
@@ -348,12 +351,16 @@ function summarize(root, found, questions) {
 		const status = isGradable(question) ? (question.dataset.state ?? "unattempted") : "self";
 		const item = document.createElement("li");
 		item.dataset.status = status;
+		if (STATUS_TONE[status]) item.style.setProperty("--tone", STATUS_TONE[status]);
+		const chip = document.createElement("span");
+		chip.className = "chip";
 		const link = document.createElement("a");
 		link.href = `#q-${question.dataset.question}`;
 		link.textContent = question.dataset.question;
 		const label = document.createElement("span");
 		label.textContent = t("worksheet", STATUS_KEY[status]);
-		item.append(link, " ", label);
+		chip.append(link, " ", label);
+		item.append(chip);
 		list.append(item);
 	}
 	panel.querySelector("[data-retry]").hidden = !(found.wrong || found.partial || found.unattempted);
