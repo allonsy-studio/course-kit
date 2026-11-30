@@ -41,7 +41,7 @@
         color: var(--color-text-muted);
         margin-block: 0;
       }
-      .wqbs6of9x {
+      .wia-u-dzd {
         .drag-hint {
           color: var(--color-text-muted);
           font-size: 0.9em;
@@ -69,6 +69,13 @@
           cursor: pointer;
           font: inherit;
           padding: 0.25em 0.8em;
+          /* Hover opens the definition after a beat, and closes it after a longer one so the pointer can reach its link. */
+          interest-delay: 400ms 250ms;
+
+          /* Touch screens: a term is a full-size tap target. */
+          @media (pointer: coarse) {
+            min-block-size: var(--target-min);
+          }
 
           &:is(:hover, :focus-visible) {
             border-color: var(--color-accent);
@@ -791,7 +798,7 @@
           }
         }
       }
-      .wwmqat2ky {
+      .w55lopffu {
         --practice-gap: 1.5em;
         --color-drop-target: color-mix(in srgb, var(--color-accent) 12%, var(--color-page));
         .practice-section {
@@ -946,19 +953,15 @@
         .practice-summary {
           .score {
             display: inline-flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            inline-size: 5.5rem;
-            block-size: 5.5rem;
-            box-sizing: border-box;
+            align-items: baseline;
+            gap: 0.3em;
             margin: 0;
-            border: 0.4rem solid var(--color-accent-secondary);
-            border-radius: 50%;
-            line-height: var(--font-height--dense);
+            padding: 0.1em 0.8em;
+            border: 0.15rem solid var(--color-accent-secondary);
+            border-radius: var(--radius-pill);
 
             strong {
-              font-size: var(--font-size-3);
+              font-size: inherit;
             }
 
             span {
@@ -968,9 +971,28 @@
           }
 
           h2 {
-            flex: 1 1 12rem;
+            flex: 0 0 auto;
             margin: 0;
             font-size: var(--font-size-4);
+          }
+
+          .topic-summary {
+            flex-basis: 100%;
+
+            h3 {
+              margin-block: 0 0.25rem;
+              font-size: 1rem;
+            }
+
+            p {
+              margin-block: 0.1rem;
+              font-size: 1rem;
+            }
+
+            a {
+              margin-inline-end: 0.5em;
+              font-weight: var(--font-weight--semi-bold);
+            }
           }
 
           flex-basis: 100%;
@@ -982,8 +1004,8 @@
 
           flex-wrap: wrap;
           align-items: center;
-          gap: var(--content-space);
-          padding: 0.8em 1em;
+          gap: 0.6rem 1rem;
+          padding: 0.5em 1em 0.7em;
           border: var(--thin-border-width) solid var(--color-border);
           border-radius: var(--standard-border-radius);
           background-color: var(--color-surface);
@@ -1052,6 +1074,11 @@
           &[hidden] {
             display: none;
           }
+        }
+
+        /* Reading text is at least 16px: the 14px base is for code and chrome. */
+        :is(.drag-hint, .word-bank-label, .answer-key, .nav-badge, .nav-status, .question-nav h2, .not-graded, button.term, .term-def a, th, legend) {
+          font-size: max(var(--base-font-size), 1rem);
         }
 
         .practice-foot {
@@ -1505,7 +1532,7 @@
 
     <main id="main-content" tabindex="-1">
       <article class="content-column">
-        <practice-worksheet class="wwmqat2ky">
+        <practice-worksheet class="w55lopffu">
           <article id="worksheet" data-worksheet="" data-storage-id="cs101/practice" class="content-column practice">
             <header class="practice-head">
               <eyebrow class="eyebrow">
@@ -1521,11 +1548,11 @@
               </div>
 
               <h2 id="terms">Terms to know</h2>
-              <practice-terms class="wqbs6of9x">
+              <practice-terms class="wia-u-dzd">
                 <p class="drag-hint">Select a term for its definition, and a link to the source it comes from.</p>
                 <ul class="term-bank">
                   <li>
-                    <button type="button" popovertarget="term-1" class="term">landmark</button>
+                    <button type="button" popovertarget="term-1" interestfor="term-1" class="term">landmark</button>
                     <div id="term-1" popover="" class="term-def">
                       <p class="term-name">landmark</p>
                       <p>A page region with a role and a name, such as `header` or `nav`.</p>
@@ -1548,56 +1575,6 @@
                 <ol role="list" data-summary-list=""></ol>
                 <button type="button" data-retry="#worksheet" hidden="">Try missed questions</button>
               </section>
-
-              <nav aria-labelledby="question-nav-heading" data-question-nav="" class="question-nav">
-                <h2 id="question-nav-heading">Questions</h2>
-                <ol role="list">
-                  <li data-nav-for="1.1" data-state="unattempted">
-                    <a href="#q-1.1">
-                      <span class="nav-badge">1.1</span>
-                      <span class="nav-status">Unattempted</span>
-                    </a>
-                  </li>
-                  <li data-nav-for="1.2" data-state="unattempted">
-                    <a href="#q-1.2">
-                      <span class="nav-badge">1.2</span>
-                      <span class="nav-status">Unattempted</span>
-                    </a>
-                  </li>
-
-                  <li data-nav-for="2.1" data-state="unattempted">
-                    <a href="#q-2.1">
-                      <span class="nav-badge">2.1</span>
-                      <span class="nav-status">Unattempted</span>
-                    </a>
-                  </li>
-                  <li data-nav-for="2.2" data-state="unattempted">
-                    <a href="#q-2.2">
-                      <span class="nav-badge">2.2</span>
-                      <span class="nav-status">Unattempted</span>
-                    </a>
-                  </li>
-                  <li data-nav-for="2.3" data-state="unattempted">
-                    <a href="#q-2.3">
-                      <span class="nav-badge">2.3</span>
-                      <span class="nav-status">Unattempted</span>
-                    </a>
-                  </li>
-
-                  <li data-nav-for="3.1" data-state="unattempted">
-                    <a href="#q-3.1">
-                      <span class="nav-badge">3.1</span>
-                      <span class="nav-status">Unattempted</span>
-                    </a>
-                  </li>
-                  <li data-nav-for="3.2" data-state="unattempted">
-                    <a href="#q-3.2">
-                      <span class="nav-badge">3.2</span>
-                      <span class="nav-status">Unattempted</span>
-                    </a>
-                  </li>
-                </ol>
-              </nav>
             </header>
 
             <section id="section-1" class="practice-section">
@@ -1751,7 +1728,7 @@
                     </cite-panel>
                   </div>
 
-                  <pre class="snippet"><code><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ul</span><span class="token punctuation">></span></span>
+                  <pre tabindex="0" role="region" aria-label="Code for question 2.1" class="snippet"><code><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ul</span><span class="token punctuation">></span></span>
   <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">></span></span>One<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">></span></span>
 <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ul</span><span class="token punctuation">></span></span></code></pre>
 
@@ -1879,7 +1856,7 @@
 
                   <practice-tree class="wz9o12pan">
                     <div class="tree-question">
-                      <pre class="snippet"><code>&lt;ul&gt;&lt;li&gt;One&lt;/li&gt;&lt;/ul&gt;</code></pre>
+                      <pre tabindex="0" role="region" aria-label="Code for question 2.3" class="snippet"><code>&lt;ul&gt;&lt;li&gt;One&lt;/li&gt;&lt;/ul&gt;</code></pre>
                       <ul class="dom-tree">
                         <li style="--depth: 0">
                           <span class="node">ul</span>
@@ -2020,6 +1997,56 @@
                 <p data-tally="#section-3" role="status"></p>
               </check-controls>
             </section>
+
+            <nav aria-labelledby="question-nav-heading" data-question-nav="" class="question-nav">
+              <h2 id="question-nav-heading">Questions</h2>
+              <ol role="list">
+                <li data-nav-for="1.1" data-state="unattempted">
+                  <a href="#q-1.1">
+                    <span class="nav-badge">1.1</span>
+                    <span class="nav-status">Unattempted</span>
+                  </a>
+                </li>
+                <li data-nav-for="1.2" data-state="unattempted">
+                  <a href="#q-1.2">
+                    <span class="nav-badge">1.2</span>
+                    <span class="nav-status">Unattempted</span>
+                  </a>
+                </li>
+
+                <li data-nav-for="2.1" data-state="unattempted">
+                  <a href="#q-2.1">
+                    <span class="nav-badge">2.1</span>
+                    <span class="nav-status">Unattempted</span>
+                  </a>
+                </li>
+                <li data-nav-for="2.2" data-state="unattempted">
+                  <a href="#q-2.2">
+                    <span class="nav-badge">2.2</span>
+                    <span class="nav-status">Unattempted</span>
+                  </a>
+                </li>
+                <li data-nav-for="2.3" data-state="unattempted">
+                  <a href="#q-2.3">
+                    <span class="nav-badge">2.3</span>
+                    <span class="nav-status">Unattempted</span>
+                  </a>
+                </li>
+
+                <li data-nav-for="3.1" data-state="unattempted">
+                  <a href="#q-3.1">
+                    <span class="nav-badge">3.1</span>
+                    <span class="nav-status">Unattempted</span>
+                  </a>
+                </li>
+                <li data-nav-for="3.2" data-state="unattempted">
+                  <a href="#q-3.2">
+                    <span class="nav-badge">3.2</span>
+                    <span class="nav-status">Unattempted</span>
+                  </a>
+                </li>
+              </ol>
+            </nav>
           </article>
         </practice-worksheet>
       </article>
@@ -2318,7 +2345,15 @@
             "confirmClearAll": "Clear every answer on this worksheet? This can't be undone.",
             "confirmClearSection": "Clear every answer in this section? This can't be undone.",
             "checkOne": "Check answer",
-            "restored": "Restored your answers from {when}."
+            "restored": "Restored your answers from {when}.",
+            "hideResults": "Hide results",
+            "resultsByTopic": "By topic",
+            "topicScore": "{right} of {total} correct",
+            "codeForQuestion": "Code for question {id}",
+            "embedDownload": "Download for your LMS",
+            "embedHint": "One HTML file: upload it as is.",
+            "embedPreparing": "Preparing…",
+            "embedFailed": "Could not prepare the file"
           }
         }
       </script>
