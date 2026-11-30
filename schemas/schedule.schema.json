@@ -31,6 +31,11 @@
           "type": "string",
           "pattern": "^[0-9]{1,2}:[0-9]{2}(am|AM|pm|PM)[–-][0-9]{1,2}:[0-9]{2}(am|AM|pm|PM)$",
           "description": "Meeting time range, en dash between start and end (e.g. 11:00am–12:20pm)."
+        },
+        "room": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the class meets (e.g. Science Hall 262). Optional; each lesson in the calendar carries it as `room`."
         }
       },
       "required": [

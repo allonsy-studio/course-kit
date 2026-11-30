@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@allons-y/course-kit/schemas/schedule.schema.json",
-  "meetings": { "days": ["Tuesday", "Thursday"], "time": "10:00AM–11:15AM" },
+  "meetings": { "days": ["Tuesday", "Thursday"], "time": "10:00AM–11:15AM", "room": "Science Hall 101" },
   "weeks": [
     {
       "topics": ["Welcome and how the course runs", "How the web works"],

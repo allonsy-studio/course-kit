@@ -76,7 +76,7 @@ The college's calendar, keyed by year and then season. You can keep several term
 
 ```json
 {
-	"meetings": { "days": ["Tuesday", "Thursday"], "time": "10:00AM–11:15AM" },
+	"meetings": { "days": ["Tuesday", "Thursday"], "time": "10:00AM–11:15AM", "room": "Science Hall 101" },
 	"weeks": [
 		{
 			"topics": ["Welcome and how the course runs", "How the web works"],
@@ -87,6 +87,7 @@ The college's calendar, keyed by year and then season. You can keep several term
 }
 ```
 
+- `meetings.room` is optional: where the class meets, such as `"Science Hall 262"`. Each lesson in the calendar carries it as `room`.
 - Each entry in `weeks` is one week, in order. The kit works out the dates from your calendar and skips holidays.
 - A topic that is exactly `Test 1`, `Test 2` and so on is listed as a test on the schedule and syllabus, and gets a Test chip, on the day that meets, at the class's start time.
 - Any item in a `due` list or a `readings` list can carry a `kind`: `test`, `graded`, `practice` or `reading`. It picks the chip beside the item (and the key above the schedule). Leave it out and a due item is `graded`, a reading with a `due` date is `reading`, and a reading without one has no chip. The kit never guesses a kind from a title.
