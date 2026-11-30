@@ -5,6 +5,6 @@ export const Default = {
 	args: {
 		meeting: { iso: "2026-09-01", weekday: "Tuesday", date: "Sep 1" },
 		when: "<span>Room 210</span>",
-		default: "<div><h4>How the web works</h4><p>Requests, responses and the browser.</p></div>",
+		default: "<div><h4>What is a computer?</h4><p>Input, processing and output.</p></div>",
 	},
 };

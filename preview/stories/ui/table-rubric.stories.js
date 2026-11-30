@@ -12,7 +12,7 @@ export const Levels = {
 		caption: "Project rubric",
 		levels,
 		total: 20,
-		criteria: [row("Structure", ["Every page uses landmarks and headings correctly.", "Most pages are structured.", "Structure is missing."], [10, 7, 3]), row("Style", ["Consistent and responsive.", "Mostly consistent.", "Inconsistent."], [10, 7, 3])],
+		criteria: [row("Correctness", ["Every program runs and gives the right answer.", "Most programs run correctly.", "Programs do not run."], [10, 7, 3]), row("Clarity", ["Clear names and comments.", "Mostly clear.", "Hard to follow."], [10, 7, 3])],
 	},
 };
 

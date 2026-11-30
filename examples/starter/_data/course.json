@@ -1,20 +1,20 @@
 {
   "$schema": "../node_modules/@allons-y/course-kit/schemas/course.schema.json",
   "code": "CS101",
-  "name": "Introduction to Web Publishing",
+  "name": "Introduction to Computing",
   "status": "active",
   "term": { "year": 2026, "season": "fall" },
-  "description": "An introduction to publishing on the web: writing pages in HTML, styling them with CSS, and putting them online.",
-  "approach": "Every class mixes a short talk with time to build. You learn by making a small site that grows all term.",
+  "description": "An introduction to how computers work: how they store information, how they follow instructions, and how to write small programs of your own.",
+  "approach": "Every class mixes a short talk with hands-on practice. You solve small problems, first on paper and then in code.",
   "prerequisites": ["None"],
   "outcomes": [
-    "Write well-structured HTML pages.",
-    "Style a page with CSS so it works on a phone and a laptop.",
-    "Publish a small site and keep it up to date."
+    "Explain how a computer stores numbers, text and images as binary.",
+    "Describe a problem as a step-by-step algorithm.",
+    "Write, run and fix short programs."
   ],
   "textbook": {
     "required": "None. Every reading is free and online.",
     "access": ["Each week's readings are linked from the schedule."]
   },
-  "requirements": ["You need a reliable internet connection and a free GitHub account."]
+  "requirements": ["You need a reliable internet connection and a laptop you can install free software on."]
 }

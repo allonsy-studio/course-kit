@@ -8,7 +8,8 @@ import { bonus, checkBank, code, circleTable, fill, how, highlighter, mark, matc
 import { load } from "../lib/render.js";
 
 const Prism = load("prismjs");
-const { pre } = highlighter(Prism, "markup");
+load("prismjs/components/index.js")?.(["python"]);
+const { pre } = highlighter(Prism, "python");
 
 const meta = {
 	slug: "__SLUG__",
@@ -23,8 +24,8 @@ const meta = {
 };
 
 /** Banks: every term is used once, checked before anything is built. */
-const termBank = ["A page region with a role", "An element with no closing tag", "The set of children an element may have"];
-const termRows = [["landmark", 0], ["void element", 1], ["content model", 2]];
+const termBank = ["The part that carries out instructions", "A named place that holds a value", "A list of steps that solves a problem"];
+const termRows = [["processor", 0], ["variable", 1], ["algorithm", 2]];
 
 /** One function per section; each takes `key` (true builds the answer key). */
 const sections = [
@@ -37,26 +38,26 @@ const sections = [
 		blurb: "What the first weeks covered.",
 		body: `
 		${how("Multiple choice · 4 points each · Write the letter of the one best answer in the box.")}
-		${mc(1, "Which element holds the page's main content?", ["The " + code("<div>"), "The " + code("<main>"), "The " + code("<section>"), "The " + code("<body>")], 1, key, { points: 4 })}
-		${mc(2, "What does the browser build from the page's tags?", ["A screenshot", "The DOM tree", "A CSS file", "A server"], 1, key, { aside: pre(["<ul>", "  <li>One</li>", "</ul>"]), points: 4 })}
-		${mark("2 points for naming the tree without the word DOM.", key)}
+		${mc(1, "How many different values can one bit hold?", ["One", "Two", "Eight", "Ten"], 1, key, { points: 4 })}
+		${mc(2, "What does this program print?", ["2", "4", code("x + 2"), "Nothing"], 1, key, { aside: pre(["x = 2", "x = x + 2", "print(x)"]), points: 4 })}
+		${mark("2 points for 4 written outside the box.", key)}
 		`,
 	}),
 	(key) => ({
 		n: 2,
-		title: "What Does It Show?",
+		title: "What Does It Print?",
 		points: 30,
 		minutes: 15,
 		bonus: 1,
-		blurb: "Every snippet here works. Write exactly what the browser shows.",
+		blurb: "Every snippet here runs. Write exactly what Python prints.",
 		body: `
 		${outputGrid([
-			{ n: 1, code: pre(["<p>Hi <b>there</b></p>"]), answer: "Hi there", points: 5 },
-			{ n: 2, code: pre(["<ol>", "  <li>One</li>", "  <li>Two</li>", "</ol>"]), answer: "1. One\n2. Two", points: 5 },
+			{ n: 1, code: pre(['print("Hi " + "there")']), answer: "Hi there", points: 5 },
+			{ n: 2, code: pre(["for n in range(3):", "    print(n)"]), answer: "0\n1\n2", points: 5 },
 		], key)}
-		${fill(3, "Name the one attribute that links a " + code("<label>") + " to its input. <i>10 points</i>", code("for"), key, { lines: 2, points: 10 })}
-		${circleTable([["It works with the keyboard", 0], ["It is announced as a button", 1]], ["Works", "Doesn't work"], key, { start: 4 })}
-		${bonus("In a sentence, why does a page need exactly one " + code("<main>") + "?", "It marks the content unique to this page, so assistive tech can jump straight to it.", key)}
+		${fill(3, "Write the number 5 in binary. <i>10 points</i>", code("101"), key, { lines: 2, points: 10 })}
+		${circleTable([[code("print(2 + 2)"), 0], [code("print(2 +)"), 1]], ["Runs", "Error"], key, { start: 4 })}
+		${bonus("In a sentence, why do computers store everything in binary?", "Their circuits have two states, on and off, so two digits can describe every value.", key)}
 		`,
 	}),
 	(key) => ({
@@ -66,15 +67,15 @@ const sections = [
 		minutes: 10,
 		blurb: "3 points each. Every term in a bank is used once. Write the letter in the box.",
 		body:
-			matching({ key, title: "HTML", bank: termBank, rows: termRows, exact: true }) +
-			termMatch({ key, start: 4, terms: [["DOM", 0], ["ARIA", 1]], defs: ["The browser's tree of the page.", "Attributes that change what a screen reader says."] }),
+			matching({ key, title: "Vocabulary", bank: termBank, rows: termRows, exact: true }) +
+			termMatch({ key, start: 4, terms: [["CPU", 0], ["RAM", 1]], defs: ["The chip that carries out instructions.", "Memory that holds what a running program is using."] }),
 	}),
 ];
 
 const { files } = await buildTest({
 	meta,
 	sections,
-	verify: () => [checkBank("3 · HTML", termBank, termRows.map(([, i]) => termBank[i]))],
+	verify: () => [checkBank("3 · Vocabulary", termBank, termRows.map(([, i]) => termBank[i]))],
 	outDir: import.meta.dirname,
 });
 console.log(files.map((file) => `wrote ${file}`).join("\n"));

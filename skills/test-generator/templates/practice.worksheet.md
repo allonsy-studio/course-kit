@@ -9,20 +9,20 @@ lede: Questions in the same shape as the test, on the same topics. Check yoursel
 <!-- Every question here is new. Reuse no test wording: `node skills/test-generator/lib/guard.js overlap <stems.json> <this file>`. -->
 
 ::: terms
-- **landmark** — A page region with a role and a name, such as `header` or `nav`. [Week 1 slide 2](1/1#s2)
+- **bit** — A single binary digit, 0 or 1. [Week 2 slide 2](2/1#s2)
 :::
 
 ## 1. Multiple choice
 
 ::: choice 1.1
-Which element is the landmark for a page's unique content?
+How many different values can two bits hold together?
 
-source: [Week 1 slide 2](1/1#s2)
-why: `main` marks the content that belongs to this page alone.
+source: [Week 2 slide 2](2/1#s2)
+why: Each bit doubles the count, so two bits give 2 × 2 = 4 values.
 
-- [ ] `header`
-- [x] `main`
-- [ ] `aside`
+- [ ] 2
+- [x] 4
+- [ ] 8
 :::
 
 ## 2. Match and fill
@@ -33,25 +33,24 @@ Match each term to its definition.
 why: Each definition names one term.
 
 ::: bank
-- A. The browser's tree of the page
-- B. Attributes that change what a screen reader says
+- A. The chip that carries out instructions
+- B. Memory that holds what a running program is using
 :::
 
-1. DOM — A
-2. ARIA — B
+1. CPU — A
+2. RAM — B
 :::
 
 ::: fill 2.2
-Complete the markup.
+Complete the program so it prints 0.
 
-```html
-<ul>
-  <li>One</li>
-</ul>
+```python
+count = 0
+print(count)
 ```
 
-why: A list's only valid child is `li`.
+why: A variable holds the value, and `print` shows it.
 
-1. The list's tag — `ul`
-2. The child's tag — `li`
+1. The variable's name — `count`
+2. The function that shows it — `print`
 :::

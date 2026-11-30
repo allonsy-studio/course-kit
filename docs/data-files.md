@@ -79,8 +79,8 @@ The college's calendar, keyed by year and then season. You can keep several term
 	"meetings": { "days": ["Tuesday", "Thursday"], "time": "10:00AM–11:15AM", "room": "Science Hall 101" },
 	"weeks": [
 		{
-			"topics": ["Welcome and how the course runs", "How the web works"],
-			"readings": [{ "title": "MDN: How the web works", "href": "https://…", "check": "3 questions, due by the next class" }],
+			"topics": ["Welcome and how the course runs", "What is a computer?"],
+			"readings": [{ "title": "CS Field Guide: Introduction", "href": "https://…", "check": "3 questions, due by the next class" }],
 			"resources": []
 		}
 	]

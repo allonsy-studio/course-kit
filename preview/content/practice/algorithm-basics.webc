@@ -1,0 +1,13 @@
+---
+layout: base
+title: Algorithm basics
+tags: practice
+permalink: /practice/algorithm-basics/index.html
+worksheet:
+  heading: Algorithm basics
+  lede: Steps, decisions and loops.
+  order: 2
+---
+
+<h1>Algorithm basics</h1>
+<p>A stand-in for a practice worksheet, so the preview's practice index has two sheets to list.</p>

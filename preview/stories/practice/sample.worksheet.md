@@ -9,109 +9,109 @@ lede: One question of every kind.
 Every question here is checked in the browser, and nothing is sent anywhere.
 
 ::: terms
-- **landmark** — A page region with a role and a name, such as `header` or `nav`. [Week 1 slide 2](1/1#s2)
+- **binary** — A number system with only two digits, 0 and 1. [Week 1 slide 2](1/1#s2)
 :::
 
 ## 1. Choice and match
 
 ::: choice 1.1
-Which element holds the page's main content?
+Which part of a computer carries out a program's instructions?
 
 source: [Week 1 slide 2](1/1#s2)
-why: `main` is the landmark for the content that is unique to the page.
+why: The processor runs each instruction in turn; memory only holds them.
 
-- [ ] `div`
-- [x] `main`
-- [ ] `section`
+- [ ] Memory
+- [x] Processor
+- [ ] Keyboard
 :::
 
 ::: match 1.2
-Match each element to what it is.
+Match each part to what it does.
 
-why: Each element names one kind of content.
+why: Each part has one job in the input, processing and output cycle.
 
 ::: bank drag
-- A. A list of links
-- B. The page's footer
+- A. Takes information in
+- B. Shows the result
 :::
 
-1. `nav` — A
-2. `footer` — B
+1. Keyboard — A
+2. Screen — B
 :::
 
 ## 2. Fill, grid and tree
 
 ::: fill 2.1
-Complete the markup.
+Complete the program so it prints 5.
 
-```html
-<ul>
-  <li>One</li>
-</ul>
+```python
+total = 2 + 3
+print(total)
 ```
 
-why: A list's only valid child is `li`.
+why: A variable holds the sum, and `print` shows it.
 
 ::: bank drag
-ul · li
+total · print
 :::
 
-1. The list's tag — `ul`
-2. The child's tag — `li`
+1. The variable's name — `total`
+2. The function that shows it — `print`
 :::
 
 ::: grid 2.2
-Which column does each element belong in?
+Which column does each value belong in?
 
-why: Block elements start a new line.
+why: A whole number has no decimal point.
 
-| Element | Block | Inline |
+| Value | Whole number | Decimal |
 |---|---|---|
-| `p` | x | |
-| `span` | | x |
+| `7` | x | |
+| `2.5` | | x |
 :::
 
 ::: tree 2.3
-Fill in the tree for this markup.
+Fill in the tree for this expression.
 
-```html
-<ul><li>One</li></ul>
+```python
+(2 + 3) * 4
 ```
 
-why: A tree shows each element inside its parent.
+why: A tree shows each operation above the values it combines.
 
-- ul
-  - ?`li` — the list item
+- times
+  - ?`+` — the addition, done first
 :::
 
 ## 3. Judge and self-check
 
 ::: legend
-- A. Valid and correct
-- B. Invalid
+- A. Correct
+- B. Has a bug
 :::
 
 ::: judge 3.1
-Is this markup valid and correct?
+Does this program print 10?
 
 verdict: B
-why: A list may only hold `li` elements.
+why: `range(1, 4)` stops before 4, so it adds only 1, 2 and 3.
 
-```html
-  <ul>
-! <p>One</p>
-  </ul>
+```python
+  total = 0
+! for n in range(1, 4):
+      total = total + n
+  print(total)
 ```
 :::
 
 ::: selfcheck 3.2
-Explain why a heading level should not be chosen for its size.
+Explain why a computer stores everything as binary.
 
 ::: reveal
-- Headings are an outline; the level says where the section sits in it.
+- Its circuits have two states, on and off, so two digits are enough to describe them.
 :::
 
 ::: check
-- I mentioned the outline.
+- I mentioned the two states.
 :::
 :::

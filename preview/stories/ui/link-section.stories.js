@@ -5,9 +5,9 @@ export const Default = {
 	args: {
 		title: "Read before class",
 		items: [
-			{ title: "MDN: How the web works", href: "https://developer.mozilla.org/docs/Learn_web_development/Getting_started/Web_standards/How_the_Web_works" },
+			{ title: "CS Field Guide: Introduction", href: "https://www.csfieldguide.org.nz/en/chapters/introduction/" },
 			{ title: "Chapter 1", note: "pages 1–20" },
-			{ title: "The HTML spec", href: "https://html.spec.whatwg.org/", extra: { text: "section 4", href: "https://html.spec.whatwg.org/#semantics", after: "(skim)" } },
+			{ title: "CS Field Guide: Data representation", href: "https://www.csfieldguide.org.nz/en/chapters/data-representation/", extra: { text: "numbers", href: "https://www.csfieldguide.org.nz/en/chapters/data-representation/numbers/", after: "(skim)" } },
 		],
 	},
 };

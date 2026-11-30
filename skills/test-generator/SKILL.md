@@ -45,7 +45,7 @@ Read the decks in `content/slides/` for the covered weeks, and the glossary entr
 ```sh
 node skills/test-generator/scripts/start.js --course cs101 --name test-2 \
   --title "Test 2: Loops" --date "Friday, October 2" --minutes 50 \
-  --school "Example College · Fall 2026" --label "CS 101 · Introduction to Programming"
+  --school "Example College · Fall 2026" --label "CS 101 · Introduction to Computing"
 ```
 
 This writes `test-2.js`, a draft worksheet and a one-line `package.json` (so the folder's `.js` files are ES modules) into `$COURSE_TESTS_DIR/cs101/` (default `~/course-tests/cs101/`), and stops if the folder is inside a repository. Tell the instructor where the folder is.
