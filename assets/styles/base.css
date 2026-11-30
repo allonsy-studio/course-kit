@@ -300,24 +300,6 @@ html {
 	*, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-:where(ul).tags {
-	list-style: none;
-	padding-inline-start: 0;
-	margin-block-start: 0;
-	margin-block-end: 0;
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 12em), 1fr));
-	gap: var(--gutter);
-
-	li {
-		display: inline-block;
-		margin-inline-end: 0.5em;
-		padding: 0.25em 0.5em;
-		font-size: var(--font-size-6);
-		font-weight: var(--font-weight--medium);
-	}
-}
-
 a {
     text-decoration: none;
     text-underline-offset: .2ex;
@@ -1875,28 +1857,79 @@ blockquote {
 	}
 }
 
-/* ---- Due chips and their key ----
-   A deadline's kind as a pill: tests outlined in the accent, graded work on
-   an accent wash, readings on a strong outline, practice dashed (not graded).
-   The word carries the meaning; the shape only reinforces it. Used by
-   schedule-weeks, assigned-list and course-now. */
-.due-chip {
-	display: inline-block;
-	padding-inline: 0.5em;
-	border: var(--thin-border-width) solid transparent;
+/* ---- Chip ----
+   `.chip`: a small pill naming a kind or a status. Its parent sets the color with a custom property, read by style queries:
+   `--context: test | reading | meeting` tints it with that tag hue, `--context: practice` dashes it (not graded);
+   `--tone: success | error | warning | muted` colors a status, dashed for warning and muted (not counted).
+   Anything else is the neutral outline. The word carries the meaning; the color only reinforces it. */
+.chip {
+	--chip-edge: var(--color-border-strong);
+	--chip-fill: transparent;
+	--chip-ink: var(--color-text);
+
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35em;
+	padding-inline: 0.55em;
+	border: var(--thin-border-width) solid var(--chip-edge);
 	border-radius: var(--radius-pill);
-	color: var(--color-text);
+	background-color: var(--chip-fill);
+	color: var(--chip-ink);
 	font-size: max(var(--base-font-size), 0.875em);
 	font-weight: var(--font-weight--semi-bold);
 	line-height: 1.4;
 	vertical-align: 0.05em;
-
-	&[data-kind="test"] { border: var(--border-width) solid var(--color-accent); }
-	&[data-kind="graded"] { background-color: var(--color-surface-accent); border-color: var(--color-accent); }
-	&[data-kind="reading"] { border-color: var(--color-border-strong); }
-	&[data-kind="practice"] { border: var(--thin-border-width) dashed var(--color-border-strong); font-weight: var(--font-weight); }
 }
 
+@container style(--context: test) {
+	.chip { --chip-hue: var(--color-tag-test); }
+}
+
+@container style(--context: reading) {
+	.chip { --chip-hue: var(--color-tag-reading); }
+}
+
+@container style(--context: meeting) {
+	.chip { --chip-hue: var(--color-tag-meeting); }
+}
+
+/** A hued chip: a tint of the hue with ink close to the text; `--chip-strong` is the filled (pressed) ground. */
+@container style(--context: test) or style(--context: reading) or style(--context: meeting) {
+	.chip {
+		--chip-edge: var(--chip-hue);
+		--chip-fill: color-mix(in oklab, var(--chip-hue) 14%, var(--color-page));
+		--chip-ink: color-mix(in oklab, var(--chip-hue) 25%, var(--color-text));
+		--chip-strong: color-mix(in oklab, var(--chip-hue) 40%, var(--color-text));
+		--chip-on-strong: var(--color-page);
+	}
+}
+
+@container style(--context: practice) or style(--tone: warning) or style(--tone: muted) {
+	.chip { border-style: dashed; }
+}
+
+@container style(--context: practice) {
+	.chip { font-weight: var(--font-weight); }
+}
+
+@container style(--tone: success) {
+	.chip { --chip-edge: var(--color-success); --chip-ink: var(--color-success); }
+}
+
+@container style(--tone: error) {
+	.chip { --chip-edge: var(--color-error); --chip-ink: var(--color-error); }
+}
+
+@container style(--tone: warning) {
+	/* The edge alone is under 7:1 as text, so the ink leans toward the text color. */
+	.chip { --chip-edge: var(--color-warning-edge); --chip-ink: color-mix(in oklab, var(--color-warning-edge) 60%, var(--color-text)); }
+}
+
+@container style(--tone: muted) {
+	.chip { --chip-ink: var(--color-text-muted); }
+}
+
+/* The key to the schedule's chips. */
 .due-key {
 	display: flex;
 	flex-wrap: wrap;
@@ -2199,7 +2232,7 @@ legend.switch-label {
 	.switch::before,
 	.switch-track::before { display: none; }
 
-	.due-chip { border-color: CanvasText; }
+	.chip { border-color: CanvasText; }
 }
 
 /* Prism code outside a `.code-block` (a worksheet figure, a glossary example) wears the same tokens, so every token keeps 7:1 on the same ground. */

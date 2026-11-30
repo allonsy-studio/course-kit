@@ -1,0 +1,56 @@
+import fs from "node:fs";
+import path from "node:path";
+
+import postcss from "postcss";
+
+import { packageRoot } from "../lib/paths.js";
+
+/** The base stylesheet, parsed once. */
+export const baseCss = postcss.parse(fs.readFileSync(path.join(packageRoot, "assets", "styles", "base.css"), "utf8"));
+
+/** @param {string} selector @returns {string} the selector with whitespace collapsed */
+const tidy = (selector) => selector.replace(/\s+/g, " ").trim();
+
+/**
+ * The one top-level rule whose selector is exactly `selector`. Throws when there is none, or more than one.
+ * @param {string} selector
+ * @param {import("postcss").Root} [root]
+ * @returns {import("postcss").Rule}
+ */
+export function topRule(selector, root = baseCss) {
+	const found = root.nodes.filter((node) => node.type === "rule" && tidy(node.selector) === tidy(selector));
+	if (found.length !== 1) throw new Error(`expected one top-level "${selector}" rule, found ${found.length}`);
+	return found[0];
+}
+
+/**
+ * The direct child of `node` that is a rule with `selector`, or an at-rule written `@name params`. Throws when there is none.
+ * @param {import("postcss").Container} node
+ * @param {string} key `&:disabled`, or `@media print`
+ * @returns {import("postcss").Container}
+ */
+export function child(node, key) {
+	const found = node.nodes.find((item) => (item.type === "rule" ? tidy(item.selector) === tidy(key) : item.type === "atrule" && tidy(`@${item.name} ${item.params}`) === tidy(key)));
+	if (!found) throw new Error(`no "${key}" inside "${node.selector ?? `@${node.name} ${node.params}`}"`);
+	return found;
+}
+
+/**
+ * The declarations written directly in `node`, not in its nested rules.
+ * @param {import("postcss").Container} node
+ * @returns {Record<string, string>}
+ */
+export function decls(node) {
+	return Object.fromEntries(node.nodes.filter((item) => item.type === "decl").map((item) => [item.prop, item.value.replace(/\s+/g, " ")]));
+}
+
+/**
+ * The `.chip` rule inside the top-level `@container` block whose condition is exactly `condition`.
+ * @param {string} condition such as `style(--tone: success)`
+ * @returns {Record<string, string>}
+ */
+export function containerDecls(condition) {
+	const block = baseCss.nodes.filter((node) => node.type === "atrule" && node.name === "container" && tidy(node.params) === tidy(condition));
+	if (block.length !== 1) throw new Error(`expected one "@container ${condition}" block, found ${block.length}`);
+	return decls(child(block[0], ".chip"));
+}

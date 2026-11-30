@@ -40,7 +40,7 @@
         </div>
     </section>
     <ul class="due-key" :aria-label="copy.dueKeyLabel" role="list" webc:if="dueKeyItems(weeks ?? defaultWeeks, $data.copy).length">
-        <li webc:for="entry of dueKeyItems(weeks ?? defaultWeeks, $data.copy)"><span class="due-chip" :data-kind="entry.kind" @text="entry.label"></span><template webc:nokeep webc:if="entry.note"> <span @text="entry.note"></span></template></li>
+        <li webc:for="entry of dueKeyItems(weeks ?? defaultWeeks, $data.copy)" :style="`--context: ${entry.kind}`"><span class="chip" @text="entry.label"></span><template webc:nokeep webc:if="entry.note"> <span @text="entry.note"></span></template></li>
     </ul>
     <section class="week" webc:for="week of (weeks ?? defaultWeeks)" :id="`week-${week.week}`" :aria-labelledby="`week-${week.week}-heading`" :data-week-dates="weekDates(week)">
         <header class="week-head">
@@ -69,9 +69,9 @@
                     <div class="group" data-group="read" webc:if="meeting.readings?.length">
                         <p class="label eyebrow" @text="copy.readBefore"></p>
                         <ul role="list">
-                            <li webc:for="reading of meeting.readings" @attributes="reading.kind ? { class: 'due-item', 'data-kind': reading.kind } : {}">
+                            <li webc:for="reading of meeting.readings" @attributes="reading.kind ? { class: 'due-item', style: `--context: ${reading.kind}` } : {}">
                                 <a :href="reading.href" @text="reading.title"></a>
-                                <span class="due-chip" webc:if="reading.kind" :data-kind="reading.kind" @text="dueKindLabel(reading.kind, $data.copy)"></span>
+                                <span class="chip" webc:if="reading.kind" @text="dueKindLabel(reading.kind, $data.copy)"></span>
                                 <span class="check" webc:if="detail(reading)" @text="detail(reading)"></span>
                             </li>
                         </ul>
@@ -79,10 +79,10 @@
                     <div class="group" data-group="due" webc:if="meeting.due?.length">
                         <p class="label eyebrow" @text="copy.due"></p>
                         <ul role="list">
-                            <li webc:for="item of meeting.due" class="due-item" :data-kind="item.kind">
+                            <li webc:for="item of meeting.due" class="due-item" :style="`--context: ${item.kind}`">
                                 <a webc:if="item.href" :href="item.href" @text="item.title"></a>
                                 <span webc:if="!item.href" @text="item.title"></span>
-                                <span class="due-chip" :data-kind="item.kind" @text="dueKindLabel(item.kind, $data.copy)"></span>
+                                <span class="chip" @text="dueKindLabel(item.kind, $data.copy)"></span>
                                 <span class="check" @text="item.dueLabel"></span>
                             </li>
                         </ul>
@@ -101,9 +101,9 @@
         <footer class="week-resources" webc:if="week.readings?.length || week.resources?.length">
             <p class="label eyebrow" @text="copy.resources"></p>
             <ul role="list">
-                <li data-reading webc:for="reading of (week.readings ?? [])" @attributes="reading.kind ? { class: 'due-item', 'data-kind': reading.kind } : {}">
+                <li data-reading webc:for="reading of (week.readings ?? [])" @attributes="reading.kind ? { class: 'due-item', style: `--context: ${reading.kind}` } : {}">
                     <a :href="reading.href" @text="reading.title"></a>
-                    <span class="due-chip" webc:if="reading.kind" :data-kind="reading.kind" @text="dueKindLabel(reading.kind, $data.copy)"></span>
+                    <span class="chip" webc:if="reading.kind" @text="dueKindLabel(reading.kind, $data.copy)"></span>
                     <span class="check" webc:if="detail(reading)" @text="detail(reading)"></span>
                 </li>
                 <li webc:for="resource of (week.resources ?? [])">
@@ -408,13 +408,13 @@
         column-gap: 0.75em;
         flex-basis: 100%;
 
-        > .due-chip {
+        > .chip {
             grid-column: 2;
             grid-row: 1;
             justify-self: end;
         }
 
-        > :not(.due-chip, .check) {
+        > :not(.chip, .check) {
             grid-column: 1;
             grid-row: 1;
         }

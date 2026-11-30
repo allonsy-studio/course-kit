@@ -20,12 +20,7 @@
 		--chip-size: var(--target-min);
 		--count-gap: 0.65rem;
 
-		/* ---- Tag palette: one hue per kind of tag ----
-		   Test is amber, reading (chapter) is blue, class meeting is green; none is
-		   the teal or magenta a course accents with. The three hues are theme tokens
-		   (`tag-test`, `tag-reading`, `tag-meeting`); each kind's tints derive from
-		   its hue: -bg/-fg/-border colour a label or an unpressed chip, -on-bg/-on-fg
-		   a pressed chip, -mark the accent on a group heading. */
+		/* The accent mark on a group heading: one tag hue per kind. Chips take the same hues from `--context` (base.css). */
 		[data-kind="test"] {
 			--k-mark: var(--color-tag-test);
 		}
@@ -36,14 +31,6 @@
 
 		[data-kind="meeting"] {
 			--k-mark: var(--color-tag-meeting);
-		}
-
-		[data-kind] {
-			--k-bg: color-mix(in oklab, var(--k-mark) 14%, var(--color-page));
-			--k-fg: color-mix(in oklab, var(--k-mark) 25%, var(--color-text));
-			--k-border: var(--k-mark);
-			--k-on-bg: color-mix(in oklab, var(--k-mark) 40%, var(--color-text));
-			--k-on-fg: var(--color-page);
 		}
 
 		/* ---- Controls ---- */
@@ -70,7 +57,7 @@
 			gap: calc(var(--gutter) * 2) var(--content-space);
 		}
 
-		button:not(.switch-option) {
+		button:not(.switch-option, .chip) {
 			margin: 0;
 			min-block-size: var(--chip-size);
 			color: var(--color-text);
@@ -144,12 +131,18 @@
 			}
 		}
 
-		.chip {
-			display: inline-flex;
-			align-items: center;
+		/* A filter or study chip: a 44px button with a count. */
+		button.chip {
 			gap: var(--count-gap);
+			min-block-size: var(--chip-size);
+			margin: 0;
 			padding: 0.3em 0.8em;
-			border-radius: var(--radius-pill);
+			cursor: pointer;
+
+			&:disabled {
+				opacity: 0.45;
+				cursor: default;
+			}
 
 			.t {
 				display: inline-flex;
@@ -158,25 +151,20 @@
 			}
 
 			.n {
-				color: var(--color-text-muted);
+				color: color-mix(in srgb, var(--chip-ink) 78%, var(--chip-fill));
 				font-size: 0.85em;
 				font-weight: var(--font-weight);
 				font-variant-numeric: tabular-nums;
 			}
 
-			&[data-kind] {
-				background-color: var(--k-bg);
-				border-color: var(--k-border);
-				color: var(--k-fg);
-
-				.n {
-					color: color-mix(in srgb, var(--k-fg) 78%, var(--k-bg));
-				}
+			/* Pressed, and the removable meeting pill: the filled ground of the row's hue. */
+			&:is([aria-pressed="true"], .pill) {
+				--chip-fill: var(--chip-strong, var(--color-surface-accent));
+				--chip-edge: var(--chip-strong, var(--color-accent-text));
+				--chip-ink: var(--chip-on-strong, var(--color-text));
 			}
 
 			&[aria-pressed="true"] {
-				background-color: var(--color-surface-accent);
-				border-color: var(--color-accent-text);
 				border-width: var(--border-width);
 				font-weight: var(--font-weight--bold);
 
@@ -184,31 +172,11 @@
 					content: "\2713";
 					content: "\2713" / "";
 				}
-
-				.n {
-					color: inherit;
-				}
-
-				&[data-kind] {
-					background-color: var(--k-on-bg);
-					border-color: var(--k-on-bg);
-					color: var(--k-on-fg);
-
-					.n {
-						color: color-mix(in srgb, var(--k-on-fg) 85%, var(--k-on-bg));
-					}
-				}
 			}
 
 			/* The class meeting a link pre-filtered the list to: removable, no row of its own. */
 			&.pill {
 				font-weight: var(--font-weight--medium);
-
-				&[data-kind] {
-					background-color: var(--k-on-bg);
-					border-color: var(--k-on-bg);
-					color: var(--k-on-fg);
-				}
 
 				&::after {
 					content: "\00D7";
@@ -402,19 +370,6 @@
 				padding: 0;
 				list-style: none;
 
-				li {
-					padding: 0.1em 0.55em;
-					border-radius: var(--standard-border-radius);
-					background-color: var(--color-surface);
-					font-size: var(--font-size-6);
-					line-height: var(--font-height);
-
-					&[data-kind] {
-						border: var(--thin-border-width) solid var(--k-border);
-						background-color: var(--k-bg);
-						color: var(--k-fg);
-					}
-				}
 			}
 
 			.links {
@@ -503,18 +458,6 @@
 				gap: var(--content-space);
 				font-size: var(--font-size-6);
 				color: var(--color-text-muted);
-
-				span {
-					padding: 0.1em 0.55em;
-					border-radius: var(--standard-border-radius);
-					line-height: var(--font-height);
-				}
-
-				span[data-kind] {
-					border: var(--thin-border-width) solid var(--k-border);
-					background-color: var(--k-bg);
-					color: var(--k-fg);
-				}
 			}
 
 			.content {
@@ -665,8 +608,7 @@
 				display: none;
 			}
 
-			.tags li,
-			.tags li[data-kind] {
+			.tags .chip {
 				border: var(--thin-border-width) solid var(--color-border);
 				background: none;
 				color: inherit;
@@ -735,6 +677,8 @@ const KINDS = ["test", "chapter", "meeting", "topic"];
 const FILTERS = ["test", "chapter"];
 /** Every kind a link can filter by; `meeting` has a removable pill instead of a row. */
 const FILTERED = ["test", "chapter", "meeting"];
+/** The chip `--context` for a tag kind: a chapter is a reading. @param {string} kind */
+const context = (kind) => (kind === "chapter" ? "reading" : kind);
 const PARAMS = ["mode", "group", "test", "reading", "meeting", "q"];
 
 /** Site root (or the Pages path prefix), taken from where this script is served. */
@@ -883,12 +827,12 @@ function mount(root, signal) {
 				${FILTERS.map(
 					(kind) => `<div class="filter-row">
 					<span class="label eyebrow" id="${prefix}-f-${kind}">${esc(kind === "test" ? t("glossary", "byTest") : label)}</span>
-					<div class="chips" role="group" aria-labelledby="${prefix}-f-${kind}" data-chips="${kind}"></div>
+					<div class="chips" role="group" aria-labelledby="${prefix}-f-${kind}" data-chips="${kind}" style="--context: ${context(kind)}"></div>
 				</div>`,
 				).join("")}
 				<div class="filter-row" data-pills-row hidden>
 					<span class="label eyebrow" id="${prefix}-f-meeting">${esc(t("glossary", "byMeeting"))}</span>
-					<div class="chips" role="group" aria-labelledby="${prefix}-f-meeting" data-pills></div>
+					<div class="chips" role="group" aria-labelledby="${prefix}-f-meeting" data-pills style="--context: meeting"></div>
 				</div>
 			</div>
 		</details>
@@ -1129,7 +1073,6 @@ function mount(root, signal) {
 			const chip = document.createElement("button");
 			chip.type = "button";
 			chip.className = "chip";
-			chip.dataset.kind = kind;
 			chip.dataset.key = tag.key;
 			chip.innerHTML = `<span class="t">${esc(tag.label)}</span><span class="n"></span>`;
 			chips.set(`${kind}:${tag.key}`, chip);
@@ -1201,7 +1144,7 @@ function mount(root, signal) {
 		const pills = [...state.filters.meeting].map((key) => tagsOf.meeting.get(key));
 		els.pillsRow.hidden = !pills.length;
 		els.pills.innerHTML = pills
-			.map((tag) => `<button type="button" class="chip pill" data-kind="meeting" data-key="${esc(tag.key)}" aria-label="${esc(t("glossary", "removeFilter", { kind: t("glossary", "byMeeting").toLowerCase(), label: tag.label }))}">${esc(t("glossary", "meetingChip", { label: tag.label }))}</button>`)
+			.map((tag) => `<button type="button" class="chip pill" data-key="${esc(tag.key)}" aria-label="${esc(t("glossary", "removeFilter", { kind: t("glossary", "byMeeting").toLowerCase(), label: tag.label }))}">${esc(t("glossary", "meetingChip", { label: tag.label }))}</button>`)
 			.join("");
 		els.clearQ.hidden = !state.q;
 		const active = FILTERED.reduce((sum, kind) => sum + state.filters[kind].size, 0);
@@ -1220,7 +1163,7 @@ function mount(root, signal) {
 
 	/** @param {Term} term */
 	const tagList = (term) =>
-		`<ul class="tags" role="list">${KINDS.flatMap((kind) => term.tags[kind].map((tag) => `<li data-kind="${kind}">${esc(tag.label)}</li>`)).join("")}</ul>`;
+		`<ul class="tags" role="list">${KINDS.flatMap((kind) => term.tags[kind].map((tag) => `<li style="--context: ${context(kind)}"><span class="chip">${esc(tag.label)}</span></li>`)).join("")}</ul>`;
 
 	function renderReview() {
 		const list = filtered();
@@ -1310,7 +1253,7 @@ function mount(root, signal) {
 			const chapters = card.tags.chapter.slice(0, 2).map((tag) => esc(tag.label)).join(", ");
 			html = `${top}
 				<div class="card" tabindex="-1">
-					<div class="top"><span data-kind="test">${tests}</span><span data-kind="chapter">${chapters}</span></div>
+					<div class="top"><span style="--context: test">${tests ? `<span class="chip">${tests}</span>` : ""}</span><span style="--context: reading">${chapters ? `<span class="chip">${chapters}</span>` : ""}</span></div>
 					<div class="content">${state.revealed ? front + back + restPart(card) : front}</div>
 					<div class="foot">${state.revealed ? "" : `<button type="button" class="reveal primary" data-act="reveal">${esc(t("glossary", termFirst ? "showDefinition" : "showTerm"))}</button>`}</div>
 				</div>

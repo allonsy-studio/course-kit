@@ -40,9 +40,9 @@ export const DefinitionList = {
 		label: schedule.due,
 		items: undefined,
 		default: `<dl>
-	<dt data-kind="test">Test 1 <span class="due-chip" data-kind="test">${schedule.dueKindTest}</span></dt>
+	<dt style="--context: test">Test 1 <span class="chip">${schedule.dueKindTest}</span></dt>
 	<dd>Tue, Sep 29, 10:00AM</dd>
-	<dt data-kind="graded"><a href="#">Lab 2</a> <span class="due-chip" data-kind="graded">${schedule.dueKindGraded}</span></dt>
+	<dt style="--context: graded"><a href="#">Lab 2</a> <span class="chip">${schedule.dueKindGraded}</span></dt>
 	<dd>Thu, Oct 1, 11:59PM</dd>
 	<dt>Worksheet</dt>
 </dl>`,

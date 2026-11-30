@@ -1,13 +1,13 @@
 <script webc:setup>
 	/**
 	 * A labelled list of readings or deadlines. Renders nothing when empty.
-	 * Give it the `items` array, or write the list as a `<dl>` in the default slot: each `<dt>` holds the title or its link (give it `data-kind` and,
-	 * after the title, `<span class="due-chip" data-kind="test">Test</span>` for a chip, shown at the end of the row), each `<dd>` only the check or due detail. The array wins when
+	 * Give it the `items` array, or write the list as a `<dl>` in the default slot: each `<dt>` holds the title or its link (give it `style="--context: test"` and,
+	 * after the title, `<span class="chip">Test</span>` for a chip, shown at the end of the row), each `<dd>` only the check or due detail. The array wins when
 	 * it has items; when it is missing or empty the slot is rendered instead, so the list still shows if the data does not load.
 	 * @prop {string} label the heading above the list
 	 * @prop {{ title: string, href?: string, check?: string, dueLabel?: string, kind?: string }[]} items the readings or deadlines to list
 	 * @prop {string} [dueOn] how a due date reads after the check, with `{when}`: `copy.schedule.dueOn` ("due {when}"); without it the date stands alone
-	 * @prop {boolean} [chips] put a `.due-chip` for the item's `kind` after its title, at the end of the row; a bare `@chips` turns them on
+	 * @prop {boolean} [chips] put a `.chip` for the item's `kind` after its title, at the end of the row; a bare `@chips` turns them on
 	 * @prop {Record<string, string>} [kinds] the chip words by kind, from `copy.schedule.dueKind*`; needed with `chips`
 	 */
 
@@ -21,10 +21,10 @@
 	<p class="label eyebrow" @text="label"></p>
 	<slot webc:if="!items?.length"></slot>
 	<ul role="list" webc:if="items?.length">
-		<li webc:for="item of items" @attributes="on(chips) && item.kind ? { class: 'due-item', 'data-kind': item.kind } : {}">
+		<li webc:for="item of items" @attributes="on(chips) && item.kind ? { class: 'due-item', style: `--context: ${item.kind}` } : {}">
 			<a webc:if="item.href" :href="item.href" @text="item.title"></a>
 			<span webc:if="!item.href" @text="item.title"></span>
-			<span class="due-chip" webc:if="on(chips) && item.kind" :data-kind="item.kind" @text="kinds?.[item.kind]"></span>
+			<span class="chip" webc:if="on(chips) && item.kind" @text="kinds?.[item.kind]"></span>
 			<span class="check" webc:if="detail(item, dueOn)" @text="detail(item, dueOn)"></span>
 		</li>
 	</ul>
@@ -61,13 +61,13 @@
 			align-items: center;
 			column-gap: 0.75em;
 
-			> .due-chip {
+			> .chip {
 				grid-column: 2;
 				grid-row: 1;
 				justify-self: end;
 			}
 
-			> :not(.due-chip, .check) {
+			> :not(.chip, .check) {
 				grid-column: 1;
 				grid-row: 1;
 			}
