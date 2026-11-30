@@ -592,8 +592,6 @@ A page's `#copy-data` block carries only the namespaces its scripts read: `code`
 | `dark` | `Dark` |
 | `everyColor` | `Every color` |
 | `allTokens` | `All tokens` |
-| `gradient` | `Gradient` |
-| `addAColor` | `Add a color` |
 | `undo` | `Undo` |
 | `reset` | `Reset` |
 | `save` | `Save` |
@@ -607,8 +605,6 @@ A page's `#copy-data` block carries only the namespaces its scripts read: `code`
 | `passes` | `passes` |
 | `below` | `below {minimum} : 1` |
 | `contrast` | `{ratio} : 1 on {ground}, {verdict}` |
-| `color` | `Color {n}` |
-| `removeColor` | `Remove color {n}` |
 | `saving` | `Saving…` |
 | `savedToThe` | `Saved to {file}. The site is rebuilding.` |
 | `notSaved` | `Not saved: {message}` |

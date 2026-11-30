@@ -221,15 +221,6 @@
 			"$ref": "#/$defs/color",
 			"description": "Highlighted code line wash. CSS: --color-highlight-line"
 		},
-		"gradient": {
-			"type": "array",
-			"minItems": 1,
-			"maxItems": 4,
-			"items": {
-				"$ref": "#/$defs/color"
-			},
-			"description": "One to four colors for decorative gradients. CSS: --color-gradient-1 to -4, joined as --gradient-stops"
-		},
 		"site": {
 			"type": "object",
 			"additionalProperties": false,

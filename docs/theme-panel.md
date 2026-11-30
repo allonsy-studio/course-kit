@@ -9,7 +9,7 @@ A color editor that appears on every page while the site runs in development (`y
 3. Change a color with the swatch or by typing a value. The page updates as you go.
 4. Select **Save** to write `_data/theme.json`. The site rebuilds and reloads with the new colors.
 
-The panel opens with the colors most courses change: the brand color, the page and card backgrounds, and the text and link colors. **Every color** lists the rest, plus a decorative gradient.
+The panel opens with the colors most courses change: the brand color, the page and card backgrounds, and the text and link colors. **Every color** lists the rest.
 
 Each color has a light and a dark value. The **Preview** switch chooses which one you are editing and shows the page in that mode. Text colors show their contrast against the background they sit on; anything below 4.5 : 1 is flagged, because some students will not be able to read it.
 

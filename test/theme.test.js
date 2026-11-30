@@ -16,7 +16,7 @@ const dirWith = (theme) => {
 
 test("every token name is --color- plus its key, and no name is a hue", () => {
 	const site = renderColors("site", resolveTheme());
-	for (const name of site.match(/^--[a-z0-9-]+/gm)) assert.match(name, /^--(color-[a-z0-9-]+|gradient-stops)$/);
+	for (const name of site.match(/^--[a-z0-9-]+/gm)) assert.match(name, /^--color-[a-z0-9-]+$/);
 	assert.doesNotMatch(site + renderColors("deck", resolveTheme()), /--color-(magenta|cyan|orange|yellow|purple|ink|slate|paper|cream|latte)\b/);
 });
 
@@ -54,23 +54,12 @@ test("theme.json wins over the config option", () => {
 	assert.ok(site.includes("--color-link: green;"));
 });
 
-test("a gradient of one to four stops, with one stop repeated", () => {
-	const four = renderColors("site", resolveTheme());
-	assert.ok(four.includes("--gradient-stops: var(--color-gradient-1), var(--color-gradient-2), var(--color-gradient-3), var(--color-gradient-4);"));
-	const two = renderColors("site", resolveTheme({ dataDir: dirWith({ gradient: ["#000", "#fff"] }) }));
-	assert.ok(two.includes("--gradient-stops: var(--color-gradient-1), var(--color-gradient-2);"));
-	assert.ok(!two.includes("--color-gradient-3"));
-	const one = renderColors("site", resolveTheme({ dataDir: dirWith({ gradient: ["#000"] }) }));
-	assert.ok(one.includes("--gradient-stops: var(--color-gradient-1), var(--color-gradient-1);"));
-});
-
 test("a bad theme fails in plain language", () => {
 	assert.throws(() => resolveTheme({ dataDir: dirWith({ magenta: "#f0f" }) }), /"magenta" is not a color token/);
 	assert.throws(() => resolveTheme({ dataDir: dirWith({ page: "" }) }), /theme\.page must be a color/);
 	assert.throws(() => resolveTheme({ dataDir: dirWith({ page: "red; }" }) }), /theme\.page must be a color/);
 	assert.throws(() => resolveTheme({ dataDir: dirWith({ page: { light: "#fff" } }) }), /theme\.page must be a color/);
-	assert.throws(() => resolveTheme({ dataDir: dirWith({ gradient: [] }) }), /one to four/);
-	assert.throws(() => resolveTheme({ dataDir: dirWith({ gradient: ["a", "b", "c", "d", "e"] }) }), /one to four/);
+	assert.throws(() => resolveTheme({ dataDir: dirWith({ gradient: ["#000", "#fff"] }) }), /"gradient" is no longer a setting\. Remove it from theme\.json/);
 	assert.throws(() => resolveTheme({ dataDir: dirWith("{ not json") }), /not valid JSON/);
 	assert.throws(() => applyTokens("/* tokens:nope */", resolveTheme()), /unknown theme token block "nope"/);
 });
@@ -93,7 +82,7 @@ test("every color the stylesheets and components use is defined", () => {
 	const files = [...fs.readdirSync(new URL("../assets/styles/", import.meta.url)).map((f) => `assets/styles/${f}`), ...fs.readdirSync(new URL("../components/", import.meta.url)).filter((f) => f.endsWith(".webc")).map((f) => `components/${f}`)];
 	for (const file of files) {
 		const source = fs.readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
-		for (const [, name] of source.matchAll(/var\(--((?:color-[a-z0-9-]+)|gradient-stops)/g)) assert.ok(defined.has(name), `${file} uses undefined --${name}`);
+		for (const [, name] of source.matchAll(/var\(--(color-[a-z0-9-]+)/g)) assert.ok(defined.has(name), `${file} uses undefined --${name}`);
 	}
 });
 

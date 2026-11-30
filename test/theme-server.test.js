@@ -34,7 +34,7 @@ test("GET returns the token table and an empty theme when there is no file", asy
 	assert.deepEqual(data.theme, {});
 	assert.ok(data.tokens.some((token) => token.key === "accent" && token.site && token.deck));
 	assert.ok(data.tokens.some((token) => token.key === "link" && token.site && !token.deck));
-	assert.equal(data.gradient.length, 4);
+	assert.equal(data.gradient, undefined);
 });
 
 test("POST writes a valid theme, schema first", async () => {

@@ -5,7 +5,7 @@
 
 const ENDPOINT = "/.course-kit/theme";
 
-/** `t("color", { n: 2 })`: a `themePanel` string with its `{name}` placeholders filled. */
+/** `t("cssValue", { name: "Page" })`: a `themePanel` string with its `{name}` placeholders filled. */
 const t = (key, vars = {}) => window.ckCopy.t("themePanel", key, vars);
 const STORE = "course-kit:theme-panel";
 
@@ -261,9 +261,6 @@ legend { padding-inline: 0.25rem; font-weight: 600; }
 .advanced[open] > summary { margin-block-end: 0.5rem; }
 .advanced > div { display: grid; gap: 0.75rem; }
 
-.stops { display: grid; gap: 0.5rem; }
-.stop { display: flex; gap: 0.5rem; align-items: center; }
-
 menu {
 	display: flex;
 	flex-wrap: wrap;
@@ -317,7 +314,6 @@ class ThemePanel extends HTMLElement {
 		this.context = this.getAttribute("context") === "deck" ? "deck" : "site";
 		this.tokens = data.tokens.filter((token) => token[this.context]);
 		this.roles = Object.fromEntries(this.tokens.map((token) => [token.key, token.role]));
-		this.defaultGradient = data.gradient;
 		this.file = data.file;
 		this.saved = data.theme;
 		this.draft = read(sessionStorage, "draft", null) ?? clone(this.saved);
@@ -356,7 +352,6 @@ class ThemePanel extends HTMLElement {
 							<summary>${t("everyColor")}</summary>
 							<div>
 								${this.fieldset(t("allTokens"), this.tokens.map((token) => [token.key, token.role]), true)}
-								${this.context === "site" ? `<fieldset><legend>${t("gradient")}</legend><div class="stops"></div><button type="button" data-action="add-stop">${t("addAColor")}</button></fieldset>` : ""}
 							</div>
 						</details>
 						<menu>
@@ -415,7 +410,6 @@ class ThemePanel extends HTMLElement {
 		root.addEventListener("change", (event) => {
 			const input = event.target;
 			if (input.type !== "text") return;
-			if (input.dataset.stop !== undefined) return this.setStop(Number(input.dataset.stop), input.value.trim());
 			if (!input.dataset.key) return;
 			const value = input.value.trim();
 			input.setCustomValidity(CSS.supports("color", value) ? "" : t("notACssColor"));
@@ -424,7 +418,7 @@ class ThemePanel extends HTMLElement {
 		});
 		root.addEventListener("click", (event) => {
 			const action = event.target.closest("[data-action]")?.dataset.action;
-			if (action) this[action === "add-stop" ? "addStop" : action === "remove-stop" ? "removeStop" : action](event.target.closest("[data-action]"));
+			if (action) this[action](event.target.closest("[data-action]"));
 		});
 	}
 
@@ -491,36 +485,6 @@ class ThemePanel extends HTMLElement {
 		this.changed();
 	}
 
-	gradient() {
-		return this.draft.gradient ?? this.defaultGradient;
-	}
-
-	setStop(index, value) {
-		if (!CSS.supports("color", value)) return;
-		this.remember();
-		const stops = clone(this.gradient());
-		stops[index] = value;
-		this.draft.gradient = stops;
-		this.changed();
-	}
-
-	addStop() {
-		const stops = clone(this.gradient());
-		if (stops.length >= 4) return;
-		this.remember();
-		this.draft.gradient = [...stops, stops.at(-1)];
-		this.changed();
-	}
-
-	removeStop(button) {
-		const stops = clone(this.gradient());
-		if (stops.length <= 1) return;
-		this.remember();
-		stops.splice(Number(button.dataset.stop), 1);
-		this.draft.gradient = stops;
-		this.changed();
-	}
-
 	remember() {
 		this.history.push(clone(this.draft));
 	}
@@ -556,16 +520,6 @@ class ThemePanel extends HTMLElement {
 			if (value === undefined) style.removeProperty(`--color-${token.key}`);
 			else style.setProperty(`--color-${token.key}`, toCss(value));
 		}
-		if (this.context === "site") {
-			const stops = this.gradient();
-			for (let index = 0; index < 4; index++) {
-				if (index < stops.length) style.setProperty(`--color-gradient-${index + 1}`, toCss(stops[index]));
-				else style.removeProperty(`--color-gradient-${index + 1}`);
-			}
-			const names = stops.map((_, index) => `var(--color-gradient-${index + 1})`);
-			if (names.length === 1) names.push(names[0]);
-			style.setProperty("--gradient-stops", names.join(", "));
-		}
 	}
 
 	/** Update every input, contrast result and button to match the draft and the previewed mode. */
@@ -595,20 +549,6 @@ class ThemePanel extends HTMLElement {
 			const pass = value >= minimum;
 			output.dataset.pass = String(pass);
 			output.textContent = t("contrast", { ratio: value.toFixed(1), ground: background === "page" ? t("thePage") : t("theBrandColor"), verdict: pass ? t("passes") : t("below", { minimum }) });
-		}
-		const stops = root.querySelector(".stops");
-		if (stops) {
-			const list = this.gradient();
-			stops.innerHTML = list
-				.map(
-					(stop, index) => `<div class="stop">
-						<label for="stop-${index}">${t("color", { n: index + 1 })}</label>
-						<input type="text" id="stop-${index}" data-stop="${index}" value="${toCss(stop)}" spellcheck="false" autocomplete="off">
-						<button type="button" data-action="remove-stop" data-stop="${index}" aria-label="${t("removeColor", { n: index + 1 })}" ${list.length <= 1 ? "disabled" : ""}>&minus;</button>
-					</div>`,
-				)
-				.join("");
-			root.querySelector('[data-action="add-stop"]').disabled = list.length >= 4;
 		}
 		root.querySelector('[data-action="undo"]').disabled = !this.history.length;
 		root.querySelector('[data-action="reset"]').disabled = !this.dirty;

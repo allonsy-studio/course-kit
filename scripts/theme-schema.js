@@ -16,7 +16,6 @@ export function themeSchema() {
 		properties: {
 			$schema: { type: "string" },
 			...tokens,
-			gradient: { type: "array", minItems: 1, maxItems: 4, items: color, description: "One to four colors for decorative gradients. CSS: --color-gradient-1 to -4, joined as --gradient-stops" },
 			site: { type: "object", additionalProperties: false, properties: tokens, description: "Overrides that apply to the site only, not the slide decks" },
 			deck: { type: "object", additionalProperties: false, properties: tokens, description: "Overrides that apply to slide decks only" },
 		},
