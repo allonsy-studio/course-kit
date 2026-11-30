@@ -8,8 +8,8 @@
 	 */
 </script>
 <template webc:nokeep>
-	<button type="button" :data-check="scope" @text="label"></button>
-	<button type="button" :data-reset="scope" :data-confirm="confirm" @text="reset"></button>
+	<button type="button" class="button" :data-check="scope" @text="label"></button>
+	<button type="button" class="button" data-variant="secondary" :data-reset="scope" :data-confirm="confirm" @text="reset"></button>
 	<p :data-tally="scope" role="status"></p>
 </template>
 
@@ -24,42 +24,6 @@
 		p {
 			color: var(--color-text-muted);
 			margin-block: 0;
-		}
-
-		button {
-			min-block-size: var(--target-min);
-			padding-inline: 1.2em;
-			margin: 0;
-			border-radius: var(--radius-pill);
-			font-weight: var(--font-weight--semi-bold);
-			cursor: pointer;
-
-			@media (prefers-reduced-motion: no-preference) {
-				transition:
-					background-color 150ms ease-out,
-					border-color 150ms ease-out;
-			}
-		}
-
-		[data-check] {
-			border: var(--border-width) solid var(--color-accent);
-			background-color: var(--color-accent);
-			color: var(--color-on-accent);
-
-			&:hover {
-				border-color: var(--color-accent-fill-hover);
-				background-color: var(--color-accent-fill-hover);
-			}
-		}
-
-		[data-reset] {
-			border: var(--border-width) solid var(--color-border-strong);
-			background-color: transparent;
-			color: var(--color-text);
-
-			&:hover {
-				background-color: var(--color-surface-accent);
-			}
 		}
 	}
 </style>

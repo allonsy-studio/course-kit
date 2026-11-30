@@ -4,13 +4,13 @@
 	 */
 </script>
 <div webc:root="override" class="book-appointment" webc:if="$data.instructor?.booking?.url">
-    <a class="cta-button" :href="$data.instructor.booking.url" @text="$data.instructor.booking.label || $data.copy.instructor.bookAnAppointment"></a>
+    <a class="button" :href="$data.instructor.booking.url" @text="$data.instructor.booking.label || $data.copy.instructor.bookAnAppointment"></a>
 </div>
 
 <style webc:scoped>
     /* Aligned with the content's start edge, with space above it. In the instructor panel with icon links on, the column is a wrapping
        flex row (the kit orders heading 0, icons 1, facts 2, note 3), and the button takes its own line last; anywhere else the two
-       flex properties do nothing. The pill itself is `.cta-button` in the base stylesheet. */
+       flex properties do nothing. The pill is `.button` in the base stylesheet. */
     :host {
         display: flex;
         justify-content: flex-start;

@@ -5,7 +5,7 @@
 	 */
 </script>
 <div webc:root="override" class="component">
-	<h1><code @text="'<' + entry.tag + '>'"></code></h1>
+	<h1><code @text="entry.style ? entry.tag : '<' + entry.tag + '>'"></code></h1>
 	<p class="lead" @html="entry.summaryHtml"></p>
 	<p class="meta" @text="entry.groupTitle"></p>
 
@@ -22,6 +22,19 @@
 	</template>
 	<p webc:elseif="entry.noStory">This component renders only inside another one, so it has no example of its own.</p>
 	<p webc:else class="missing">No example yet. Add <code @text="'preview/stories/' + entry.group + '/' + entry.tag + '.stories.js'"></code>.</p>
+
+	<template webc:if="entry.attributes?.length" webc:nokeep>
+		<h2>Classes and attributes</h2>
+		<norn-simple-table class="spec" webc:for="list of [entry.attributes]"><table>
+			<thead><tr><th scope="col">Write</th><th scope="col">Description</th></tr></thead>
+			<tbody>
+				<tr webc:for="attribute of list">
+					<th scope="row"><code @text="attribute.name"></code></th>
+					<td @html="attribute.textHtml"></td>
+				</tr>
+			</tbody>
+		</table></norn-simple-table>
+	</template>
 
 	<template webc:if="entry.props.length" webc:nokeep>
 		<h2>Props</h2>
@@ -53,7 +66,7 @@
 
 	<template webc:if="entry.tokens.length" webc:nokeep>
 		<h2>Color tokens</h2>
-		<p>The tokens this component's styles read. Set one in <code>_data/theme.json</code> to change it everywhere.</p>
+		<p>The tokens these styles read. Set one in <code>_data/theme.json</code> to change it everywhere.</p>
 		<p webc:if="entry.stories.length">Pick a color to try it in every example above.</p>
 		<preview-tokens webc:for="list of [entry.tokens]" :@rows="list"></preview-tokens>
 	</template>

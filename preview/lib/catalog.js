@@ -16,7 +16,57 @@ export const GROUPS = [
 	{ id: "ui", title: "Building blocks", description: "Props and slots only; they never read the page's data. Use them anywhere." },
 	{ id: "site", title: "Site sections", description: "Parts of a course site. Most read the course's data files, so they work with no props." },
 	{ id: "practice", title: "Practice worksheets", description: "The widgets a practice worksheet is made of." },
+	{ id: "styles", title: "Shared styles", description: "Classes from the base stylesheet, for markup a script builds or a component renders itself. Write them on plain HTML.", styles: true },
 ];
+
+const baseCss = path.join(root, "assets", "styles", "base.css");
+
+/**
+ * A base stylesheet section's rules: from its `/* ---- Name ----` heading to the next.
+ * @param {string} name
+ * @returns {string}
+ */
+export function baseSection(name) {
+	const css = readFileSync(baseCss, "utf8");
+	const start = css.indexOf(`/* ---- ${name} ----`);
+	if (start < 0) return "";
+	const end = css.indexOf("/* ---- ", start + 8);
+	return css.slice(start, end < 0 ? undefined : end);
+}
+
+/**
+ * One shared-style entry from `preview/stories/styles/<name>.stories.js`: its default export names the class, the base stylesheet section and
+ * the attributes; each story export is `{ markup }`.
+ * @param {string} file
+ * @param {object} group
+ * @param {object[]} frames frames are added here
+ */
+async function styleEntry(file, group, frames) {
+	const name = path.basename(file, ".stories.js");
+	const { meta, stories: list } = await readStories(file);
+	const url = `/components/${group.id}/${name}/`;
+	const stories = list.map((story) => {
+		const frameUrl = `/frames/${group.id}/${name}/${kebabCase(story.exportName)}/`;
+		frames.push({ groupId: group.id, url: frameUrl, title: `${name}: ${story.name ?? startCase(story.exportName)}`, source: framed(story.markup, story) });
+		return { name: story.name ?? startCase(story.exportName), frameUrl, source: story.markup, language: "html", height: story.height ?? meta.height };
+	});
+	return {
+		tag: meta.name ?? `.${name}`,
+		group: group.id,
+		groupTitle: group.title,
+		url,
+		style: true,
+		summary: meta.summary ?? "",
+		summaryHtml: inline(meta.summary ?? ""),
+		props: [],
+		slots: [],
+		attributes: (meta.attributes ?? []).map((attribute) => ({ ...attribute, textHtml: inline(attribute.text) })),
+		tokens: tokensRead(baseSection(meta.section ?? "")),
+		stories,
+		hasStory: stories.length > 0,
+		noStory: false,
+	};
+}
 
 /** Components with nothing to show on their own: they render only inside another. */
 export const NO_STORY = new Set(["today-marker"]);
@@ -100,6 +150,11 @@ export async function buildCatalog() {
 	const components = [];
 	const frames = [];
 	for (const group of GROUPS) {
+		if (group.styles) {
+			const dir = path.join(storiesDir, group.id);
+			for (const file of readdirSync(dir).filter((name) => name.endsWith(".stories.js")).sort()) components.push(await styleEntry(path.join(dir, file), group, frames));
+			continue;
+		}
 		for (const file of readdirSync(path.join(componentsDir, group.id)).filter((name) => name.endsWith(".webc")).sort()) {
 			const tag = path.basename(file, ".webc");
 			const source = readFileSync(path.join(componentsDir, group.id, file), "utf8");
