@@ -41,7 +41,7 @@
         color: var(--color-text-muted);
         margin-block: 0;
       }
-      .w7zw8tgye {
+      .wia-u-dzd {
         .drag-hint {
           color: var(--color-text-muted);
           font-size: 0.9em;
@@ -69,6 +69,8 @@
           cursor: pointer;
           font: inherit;
           padding: 0.25em 0.8em;
+          /* Hover opens the definition after a beat, and closes it after a longer one so the pointer can reach its link. */
+          interest-delay: 400ms 250ms;
 
           /* Touch screens: a term is a full-size tap target. */
           @media (pointer: coarse) {
@@ -1520,7 +1522,7 @@
           <nav data-context="hero" column="" aria-label="Site" class="wvf4elq3a">
             <ul role="list">
               <li>
-                <a href="/course-kit/preview/61/components/#syllabus">Syllabus</a>
+                <a href="/course-kit/preview/61/components/">Syllabus</a>
               </li>
             </ul>
           </nav>
@@ -1546,11 +1548,11 @@
               </div>
 
               <h2 id="terms">Terms to know</h2>
-              <practice-terms class="w7zw8tgye">
+              <practice-terms class="wia-u-dzd">
                 <p class="drag-hint">Select a term for its definition, and a link to the source it comes from.</p>
                 <ul class="term-bank">
                   <li>
-                    <button type="button" popovertarget="term-1" class="term">landmark</button>
+                    <button type="button" popovertarget="term-1" interestfor="term-1" class="term">landmark</button>
                     <div id="term-1" popover="" class="term-def">
                       <p class="term-name">landmark</p>
                       <p>A page region with a role and a name, such as `header` or `nav`.</p>
