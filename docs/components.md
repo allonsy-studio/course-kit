@@ -6,6 +6,8 @@ WebC components in `components/`, in three folders. Component names are global, 
 |---|---|
 | `ui/` | Props and slots only. Never reads `$data`. Reusable on any page. |
 | `practice/` | The worksheet's question widgets. They read the prepared `q` and `$data.worksheet.copy`. A worksheet's answers are graded, saved and restored in the browser by `practice.js`. |
+
+A worksheet page uses the `worksheet` layout, which has the site's masthead and footer like any page. Add `?embed` to its address to hide them and show a Download for your LMS button: it saves the page as one self-contained HTML file, made in the browser, so it needs no build step. The page already carries its styles, fonts and scripts, so the file drops the site chrome and makes links absolute against the address it was opened from. Open the page from the published site to get links to the published site. After See results, the Results panel lists the correct count for each section, and the button reads Hide results while the panel shows.
 | `site/` | Sections of a course site. They read `site`, `term`, `course`, `lessons` and the other globals. |
 
 Every component also needs an example in the [preview](preview.md): `preview/stories/<folder>/<name>.stories.js`.

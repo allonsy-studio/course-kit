@@ -31,19 +31,6 @@
 			<button type="button" data-retry="#worksheet" hidden @text="$data.worksheet.copy.retryMissed"></button>
 		</section>
 
-		<nav class="question-nav" aria-labelledby="question-nav-heading" data-question-nav>
-			<h2 id="question-nav-heading" @text="$data.worksheet.copy.navHeading"></h2>
-			<ol role="list">
-				<template webc:nokeep webc:for="section of $data.worksheet.sections">
-					<li webc:for="question of section.questions" :data-nav-for="question.id" data-state="unattempted">
-						<a :href="`#q-${question.id}`">
-							<span class="nav-badge" @text="question.id"></span>
-							<span class="nav-status" @text="$data.worksheet.copy.statusUnattempted"></span>
-						</a>
-					</li>
-				</template>
-			</ol>
-		</nav>
 	</header>
 
 	<section webc:for="section of $data.worksheet.sections" :id="`section-${section.n}`" class="practice-section">
@@ -62,6 +49,20 @@
 		<check-controls :@scope="`#section-${section.n}`" :@label="`${$data.worksheet.copy.checkSection} ${section.n}`"
 			:@reset="$data.worksheet.copy.resetSection" :@confirm="$data.worksheet.copy.confirmClearSection"></check-controls>
 	</section>
+
+	<nav class="question-nav" aria-labelledby="question-nav-heading" data-question-nav>
+		<h2 id="question-nav-heading" @text="$data.worksheet.copy.navHeading"></h2>
+		<ol role="list">
+			<template webc:nokeep webc:for="section of $data.worksheet.sections">
+				<li webc:for="question of section.questions" :data-nav-for="question.id" data-state="unattempted">
+					<a :href="`#q-${question.id}`">
+						<span class="nav-badge" @text="question.id"></span>
+						<span class="nav-status" @text="$data.worksheet.copy.statusUnattempted"></span>
+					</a>
+				</li>
+			</template>
+		</ol>
+	</nav>
 
 	<footer class="practice-foot" webc:if="$data.worksheet.footer?.length || $data.worksheet.links?.length">
 		<p webc:for="paragraph of $data.worksheet.footer" @text="paragraph"></p>
@@ -228,19 +229,15 @@
 		.practice-summary {
 			.score {
 				display: inline-flex;
-				flex-direction: column;
-				align-items: center;
-				justify-content: center;
-				inline-size: 5.5rem;
-				block-size: 5.5rem;
-				box-sizing: border-box;
+				align-items: baseline;
+				gap: 0.3em;
 				margin: 0;
-				border: 0.4rem solid var(--color-accent-secondary);
-				border-radius: 50%;
-				line-height: var(--font-height--dense);
+				padding: 0.1em 0.8em;
+				border: 0.15rem solid var(--color-accent-secondary);
+				border-radius: var(--radius-pill);
 
 				strong {
-					font-size: var(--font-size-3);
+					font-size: inherit;
 				}
 
 				span {
@@ -250,9 +247,28 @@
 			}
 
 			h2 {
-				flex: 1 1 12rem;
+				flex: 0 0 auto;
 				margin: 0;
 				font-size: var(--font-size-4);
+			}
+
+			.topic-summary {
+				flex-basis: 100%;
+
+				h3 {
+					margin-block: 0 0.25rem;
+					font-size: 1rem;
+				}
+
+				p {
+					margin-block: 0.1rem;
+					font-size: 1rem;
+				}
+
+				a {
+					margin-inline-end: 0.5em;
+					font-weight: var(--font-weight--semi-bold);
+				}
 			}
 
 			flex-basis: 100%;
@@ -264,8 +280,8 @@
 
 			flex-wrap: wrap;
 			align-items: center;
-			gap: var(--content-space);
-			padding: 0.8em 1em;
+			gap: 0.6rem 1rem;
+			padding: 0.5em 1em 0.7em;
 			border: var(--thin-border-width) solid var(--color-border);
 			border-radius: var(--standard-border-radius);
 			background-color: var(--color-surface);
@@ -334,6 +350,11 @@
 			&[hidden] {
 				display: none;
 			}
+		}
+
+		/* Reading text is at least 16px: the 14px base is for code and chrome. */
+		:is(.drag-hint, .word-bank-label, .answer-key, .nav-badge, .nav-status, .question-nav h2, .not-graded, button.term, .term-def a, th, legend) {
+			font-size: max(var(--base-font-size), 1rem);
 		}
 
 		.practice-foot {

@@ -312,6 +312,29 @@ function tallyText(found) {
 	return parts.join(t("common", "sep"));
 }
 
+/** Replace the panel's "By topic" list: each section's correct count, linked to the section. */
+function topicSummary(root, panel, before) {
+	panel.querySelector("[data-topic-summary]")?.remove();
+	const rows = [...root.querySelectorAll(".practice-section")].map((section) => {
+		const graded = [...section.querySelectorAll(".question")].filter(isGradable);
+		const row = document.createElement("p");
+		const link = document.createElement("a");
+		link.href = `#${section.id}`;
+		link.textContent = section.querySelector("h2 span:last-child")?.textContent ?? section.id;
+		const right = graded.filter((question) => question.dataset.state === "right").length;
+		row.append(link, " ", t("worksheet", "topicScore", { right, total: graded.length }));
+		return row;
+	});
+	if (rows.length < 2) return;
+	const wrap = document.createElement("div");
+	wrap.dataset.topicSummary = "";
+	wrap.className = "topic-summary";
+	const heading = document.createElement("h3");
+	heading.textContent = t("worksheet", "resultsByTopic");
+	wrap.append(heading, ...rows);
+	before.before(wrap);
+}
+
 /** Fill and show the results panel with every question. */
 function summarize(root, found, questions) {
 	const panel = root.querySelector("[data-summary]");
@@ -320,6 +343,7 @@ function summarize(root, found, questions) {
 	panel.querySelector("[data-score-of]").textContent = t("worksheet", "scoreOf", { total: found.total });
 	const list = panel.querySelector("[data-summary-list]");
 	list.replaceChildren();
+	topicSummary(root, panel, list);
 	for (const question of questions) {
 		const status = isGradable(question) ? (question.dataset.state ?? "unattempted") : "self";
 		const item = document.createElement("li");
@@ -351,6 +375,11 @@ document.addEventListener("click", (event) => {
 	if (checkButton) {
 		const root = rootOf(checkButton);
 		const scope = checkButton.dataset.check;
+		const resultsPanel = root.querySelector("[data-summary]");
+		if (scope === "#worksheet" && resultsPanel && !resultsPanel.hidden) {
+			resultsPanel.hidden = true;
+			return;
+		}
 		const questions = questionsIn(root, scope);
 		for (const question of questions) {
 			check(question);
@@ -518,6 +547,116 @@ function applyDrop(row, dropped) {
 	return true;
 }
 
+/**
+ * While the results panel shows, See results reads Hide results and hides it. The panel is watched rather than the click, so Clear my answers and Try missed questions restore the label too.
+ * @param {HTMLElement} root a `[data-worksheet]` element
+ */
+function initResultsToggle(root) {
+	const button = root.querySelector('[data-check="#worksheet"]');
+	const panel = root.querySelector("[data-summary]");
+	if (!button || !panel) return;
+	const showLabel = button.textContent;
+	const sync = () => {
+		button.textContent = panel.hidden ? showLabel : t("worksheet", "hideResults");
+		button.setAttribute("aria-expanded", String(!panel.hidden));
+	};
+	new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+	sync();
+}
+
+/**
+ * A term's definition also opens on hover. Browsers with interest invokers do it natively (the button's `interestfor` and the `interest-delay` in practice-terms.webc). Elsewhere this does the same with a beat before opening, so a pointer sweeping across the bank opens nothing, and a grace before closing, so the pointer can reach the slide link. Only a fine hovering pointer; click, tap, keyboard and Escape keep working through the popover, and a definition opened by click stays until dismissed.
+ */
+function initTerms() {
+	if (Object.hasOwn(HTMLButtonElement.prototype, "interestForElement")) return;
+	const OPEN_DELAY = 400;
+	const CLOSE_DELAY = 250;
+	const hovering = matchMedia("(hover: hover) and (pointer: fine)");
+	document.querySelectorAll("[data-worksheet] .term-bank li").forEach((item, index) => {
+		const term = item.querySelector("button.term");
+		const definition = item.querySelector("[popover]");
+		if (!term || !definition) return;
+		// showPopover() has no invoker to anchor to, so the anchor is named.
+		term.style.anchorName = `--term-${index}`;
+		definition.style.positionAnchor = `--term-${index}`;
+		let opening;
+		let closing;
+		let pinned = false;
+		const isOpen = () => definition.matches(":popover-open");
+		const arm = () => {
+			clearTimeout(closing);
+			if (!hovering.matches || isOpen()) return;
+			clearTimeout(opening);
+			opening = setTimeout(() => definition.showPopover(), OPEN_DELAY);
+		};
+		const leave = () => {
+			clearTimeout(opening);
+			if (pinned || !isOpen()) return;
+			clearTimeout(closing);
+			closing = setTimeout(() => definition.hidePopover(), CLOSE_DELAY);
+		};
+		term.addEventListener("pointerenter", arm);
+		term.addEventListener("pointerleave", leave);
+		definition.addEventListener("pointerenter", () => clearTimeout(closing));
+		definition.addEventListener("pointerleave", leave);
+		// The click's own toggle runs after this handler: an open definition is about to close, a closed one to open.
+		term.addEventListener("click", () => {
+			clearTimeout(opening);
+			pinned = !isOpen();
+		});
+		definition.addEventListener("toggle", (event) => {
+			if (event.newState === "closed") pinned = false;
+		});
+	});
+}
+
+/**
+ * Download this page as one self-contained HTML file. The build already inlines the styles, fonts and scripts, so this drops the site chrome and the scripts that load from the site, and makes the remaining links absolute.
+ */
+async function downloadPage() {
+	const doc = new DOMParser().parseFromString(await (await fetch(location.pathname)).text(), "text/html");
+	doc.querySelectorAll("#to-content, body > header, body > footer, script[src]").forEach((element) => element.remove());
+	for (const element of doc.querySelectorAll("[href], [src]")) {
+		for (const name of ["href", "src"]) {
+			const value = element.getAttribute(name);
+			if (value && !/^(?:#|[a-z][a-z0-9+.-]*:)/i.test(value)) element.setAttribute(name, new URL(value, location.href).href);
+		}
+	}
+	const link = document.createElement("a");
+	link.href = URL.createObjectURL(new Blob([`<!doctype html>\n${doc.documentElement.outerHTML}`], { type: "text/html" }));
+	link.download = `${location.pathname.split("/").filter(Boolean).pop()}.html`;
+	link.click();
+	URL.revokeObjectURL(link.href);
+}
+
+/**
+ * `?embed` shows the worksheet without the site chrome (the stylesheet hides it) and adds a button that downloads the page as one file for an LMS. The file is made in the browser, so there is no build step.
+ */
+function initEmbed() {
+	if (!new URLSearchParams(location.search).has("embed")) return;
+	document.documentElement.dataset.embed = "";
+	const bar = document.createElement("p");
+	bar.className = "embed-bar";
+	const button = document.createElement("button");
+	button.type = "button";
+	const label = t("worksheet", "embedDownload");
+	button.textContent = label;
+	button.addEventListener("click", async () => {
+		button.disabled = true;
+		button.textContent = t("worksheet", "embedPreparing");
+		try {
+			await downloadPage();
+			button.textContent = label;
+		} catch {
+			button.textContent = t("worksheet", "embedFailed");
+			setTimeout(() => (button.textContent = label), 4000);
+		}
+		button.disabled = false;
+	});
+	bar.append(button, ` ${t("worksheet", "embedHint")}`);
+	document.querySelector("#main-content")?.prepend(bar);
+}
+
 /** What a kind's script gets to use: the grader's tools and the shared drag and drop. */
 const helpers = { mark, checkedValue, normalize, markUsedWords, dragDrop };
 
@@ -538,7 +677,10 @@ function init() {
 			note.hidden = false;
 		}
 		syncNav(root);
+		initResultsToggle(root);
 	}
+	initTerms();
+	initEmbed();
 }
 
 if (document.readyState === "loading" || document.readyState === "interactive") document.addEventListener("DOMContentLoaded", init, { once: true });

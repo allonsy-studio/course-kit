@@ -19,10 +19,30 @@
 	<template webc:nokeep @raw="bundleFile('css', 'content/styles/base.css', $data, 'site')"></template>
 	<style webc:keep @raw="getBundle('css', 'site')"></style>
 	<style webc:keep @raw="getBundle('css')"></style>
+	<style>
+		/* ?embed: the worksheet alone, with the button that downloads it as one file. */
+		:root[data-embed] #to-content,
+		:root[data-embed] body > header,
+		:root[data-embed] body > footer {
+			display: none;
+		}
+
+		.embed-bar {
+			margin-block: 0 1rem;
+		}
+	</style>
 </head>
 
 <body>
+	<a href="#main-content" id="to-content" class="sr-only" @text="$data.copy.base.skipToContent"></a>
+
+	<masthead></masthead>
+
 	<main id="main-content" tabindex="-1" @raw="content"></main>
+
+	<footer>
+		<site-footer></site-footer>
+	</footer>
 
 	<script>
 		// Print every disclosure expanded, then restore the reader's own state
@@ -45,6 +65,7 @@
 	<script type="application/json" id="copy-data" webc:keep @raw="copyJson($data)"></script>
 	<script webc:keep @raw="copyReader()"></script>
 	<script type="module" webc:keep @raw="getBundle('js')"></script>
+	<script type="module" src="/js/email.js" webc:keep></script>
 	<theme-panel webc:if="$data.themePanel" context="site"></theme-panel>
 	<script type="module" src="/js/theme-panel.js" webc:keep webc:if="$data.themePanel"></script>
 </body>
