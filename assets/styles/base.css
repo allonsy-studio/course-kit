@@ -6,12 +6,9 @@
 
     /* ---- Typography ---- */
     --sans-font: "Instrument Sans", "Instrument Sans Fallback", system-ui, "Helvetica Neue", helvetica, arial, sans-serif;
-    --signature-font: cursive;
     --dense-font: "Instrument Sans", "Instrument Sans Fallback", system-ui, sans-serif;
     --mono-font: "PT Mono", monospace;
-    /* Headings: a book face every system already has (Charter on Mac, iOS and
-       Linux, Sitka on Windows, Cambria as the fallback), so there is nothing
-       to download. */
+    /* Headings: a system book face, nothing to download. */
     --display-font: Charter, "Bitstream Charter", "Sitka Text", Cambria, "Iowan Old Style", Georgia, serif;
 
     --base-font-size: 14px;
@@ -53,8 +50,6 @@
     /* ---- Shape ---- */
     --hairline-border-radius: 0.1em;
     --standard-border-radius: 0.2em;
-    --squircle-border-radius: 40px;
-    --pill-border-radius: 9999px;
     --circle-border-radius: 50%;
 
     --thin-border-width: 1px;
@@ -86,7 +81,7 @@
     }
 }
 
-/* ---- Baseline reset (formerly simple.css) ---- */
+/* ---- Baseline reset ---- */
 :where(*, *::before, *::after) {
     box-sizing: border-box;
 }
@@ -101,29 +96,19 @@
     }
 }
 
-/* Kept at plain tag specificity, not :where(): `:where(section:last-child)`
-   below must keep losing to this rule's `margin-block: 0`, exactly as it
-   already does in production — moving to :where() here would tie their
-   specificity and let source order (not intent) decide which wins. */
+/* Tag specificity, so `:where(section:last-child)` below keeps losing. */
 section {
     border-block: none;
     padding: 0;
     margin-block: 0;
 }
 
-/* Kept as a separate :where()-wrapped rule, not nested as `&:last-child`
-   inside the block above: nesting a bare pseudo-class after `&` does not
-   stay at zero specificity the way wrapping the whole compound in :where()
-   does (`&` expands to `:is(:where(section))`, which is zero, but the
-   trailing `:last-child` outside that :is() still counts). */
+/* Separate rule: nesting `&:last-child` would add specificity. */
 :where(section:last-child) {
 	margin-block-end: 80px;
 }
 
-/* Consolidate box styling; more specific rules below (like
-   `article.content-column` and base.css's own later `details {}`
-   on background-color) win by specificity now that this is zero, not just
-   by coming later in the cascade. */
+/* Shared box styling at zero specificity. */
 :where(aside, details, pre, progress) {
 	background-color: var(--color-surface-accent);
 	border: var(--border-width) solid var(--color-border);
@@ -339,7 +324,7 @@ a {
     font-weight: var(--font-weight);
     color: var(--color-link);
 
-    :where(p, li, dd, blockquote, figcaption) &[href]:not(.cta-link, .header-anchor, .listing-item-more) {
+    :where(p, li, dd, blockquote, figcaption) &[href]:not(.header-anchor) {
         text-decoration: underline;
         text-decoration-color: color-mix(in oklch, currentColor 45%, transparent);
         text-decoration-thickness: 1px;
@@ -390,8 +375,7 @@ a {
 	}
 }
 
-:where(p, li, blockquote) a:not(.cta-button, .cta-link, .navigation-link, :has(img, svg)),
-.header-summary a:not(.cta-button, .cta-link, .navigation-link, :has(img, svg)) {
+:where(p, li, blockquote) a:not(.cta-button, :has(img, svg)) {
     text-decoration: underline;
     text-decoration-color: color-mix(in sRGB, currentColor 45%, transparent);
     text-underline-offset: .2ex;
@@ -783,23 +767,6 @@ main {
 	}
 }
 
-.headline {
-	font-size: max(calc(var(--headline--FontSize, 10px) + 2.5cqi + 1cqb), var(--font-size-5));
-	font-weight: var(--font-weight);
-
-	text-wrap: balance;
-
-	.band:not(.hero) &:not(.company-name) {
-		text-decoration: underline;
-		text-decoration-thickness: calc(var(--border-width) * 4);
-		text-decoration-color: var(--color-accent);
-	}
-
-	@media (prefers-color-scheme: dark) {
-		font-weight: var(--font-weight);
-	}
-}
-
 .lede {
 	text-wrap: balance;
 	font-family: var(--sans-font);
@@ -815,34 +782,9 @@ main {
 		--lede--FontSize: .8em;
 	}
 
-	@container box (width <= 500px) {
-		font-weight: var(--font-weight);
-	}
-
 	&.accent {
 		--lede--FontSize: 1.6em;
 		line-height: var(--font-height--dense);
-	}
-}
-
-.signature {
-	font-family: var(--signature-font);
-	font-size: 1.2em;
-	font-weight: var(--font-weight--medium);
-	line-height: var(--font-height--dense);
-
-	:is(b, strong) {
-		font-weight: var(--font-weight--bold);
-	}
-}
-
-@container style(--context: brand) {
-	.signature {
-		font-size: 2em;
-	}
-
-	.signature .dash {
-		color: var(--color-accent);
 	}
 }
 
@@ -1246,7 +1188,7 @@ body:has(.doc-layout[data-contents="true"], .lesson-layout) {
 	background-color: var(--color-surface-subtle);
 }
 
-/* ---- Table baseline (formerly simple.css) ---- */
+/* ---- Table baseline ---- */
 /* Tables read like a printed table: a heavy rule above and below, a light
    rule under the header and between rows, and no boxes. */
 :where(table) {
@@ -1601,7 +1543,7 @@ blockquote {
 	}
 }
 
-/* ---- Misc baseline elements (formerly simple.css) ---- */
+/* ---- Misc baseline elements ---- */
 :where(p, h1, h2, h3, h4, h5, h6) {
 	overflow-wrap: break-word;
 }
@@ -1823,7 +1765,7 @@ blockquote {
 	inset-block-start: 0.3em;
 }
 
-/* ---- Form controls (formerly simple.css) ---- */
+/* ---- Form controls ---- */
 :where(textarea, select, input, button),
 .button {
 	font-size: inherit;
