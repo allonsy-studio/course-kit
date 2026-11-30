@@ -2454,8 +2454,8 @@
             const { t } = window.ckCopy;
             const today = campusToday();
             const { meetings, deadlines } = JSON.parse(root.querySelector("[data-course-now-data]").textContent);
-            /** Prefixes a root-relative path with the site's path prefix. */
-            const withPrefix = (path) => (path?.startsWith("/") ? root.dataset.pathPrefix + path.slice(1) : path);
+            /** Prefixes a root-relative path (not a protocol-relative one) with the site's path prefix. */
+            const withPrefix = (path) => (/^\/(?!\/)/.test(path ?? "") ? root.dataset.pathPrefix + path.slice(1) : path);
             const DAY_MS = 86_400_000;
             const day = (iso) => Date.parse(`${iso}T00:00:00Z`);
             const inDays = (iso) => Math.round((day(iso) - day(today)) / DAY_MS);
