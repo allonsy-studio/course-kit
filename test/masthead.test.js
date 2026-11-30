@@ -15,7 +15,7 @@ const LINKS = [
 	{ url: "/glossary/", title: "Glossary" },
 ];
 
-/** The pages of the site menu: Home, then `count - 1` more. The masthead adds Syllabus after Home. */
+/** The pages of the site menu: Home, then `count - 1` more. The masthead labels Home as Syllabus. */
 const pages = (count) => LINKS.slice(0, count);
 
 /** Render `<masthead>` with course data and optional attributes, as the base layout would. */
@@ -33,21 +33,20 @@ async function render(course = {}, attrs = "", { count = 2, instructor } = {}) {
 const menu = (html) => html.match(/<nav[^>]*data-context="hero"[^>]*>/)[0];
 
 test("the menu is one column with 3 links or fewer, and two with more", async () => {
-	// The masthead adds Syllabus, so `count` pages make `count + 1` links.
-	assert.doesNotMatch(menu(await render({}, "", { count: 1 })), /two-column/, "2 links");
-	assert.doesNotMatch(menu(await render({}, "", { count: 2 })), /two-column/, "3 links");
-	assert.match(menu(await render({}, "", { count: 3 })), /two-column/, "4 links");
-	assert.match(menu(await render({}, "", { count: 5 })), /two-column/, "6 links");
-	assert.match(menu(await render({}, "", { count: 3 })), /\bcolumn\b/, "still the column variant");
+	assert.doesNotMatch(menu(await render({}, "", { count: 2 })), /two-column/, "2 links");
+	assert.doesNotMatch(menu(await render({}, "", { count: 3 })), /two-column/, "3 links");
+	assert.match(menu(await render({}, "", { count: 4 })), /two-column/, "4 links");
+	assert.match(menu(await render({}, "", { count: 5 })), /two-column/, "5 links");
+	assert.match(menu(await render({}, "", { count: 4 })), /\bcolumn\b/, "still the column variant");
 });
 
 test("the instructor's contact link counts toward the 3", async () => {
-	assert.doesNotMatch(menu(await render({}, "", { count: 2 })), /two-column/);
-	assert.match(menu(await render({}, "", { count: 2, instructor: { contact: "/contact/" } })), /two-column/);
+	assert.doesNotMatch(menu(await render({}, "", { count: 3 })), /two-column/);
+	assert.match(menu(await render({}, "", { count: 3, instructor: { contact: "/contact/" } })), /two-column/);
 });
 
 test("navColumns auto is the same as nothing", async () => {
-	assert.doesNotMatch(menu(await render({ navColumns: "auto" }, "", { count: 2 })), /two-column/);
+	assert.doesNotMatch(menu(await render({ navColumns: "auto" }, "", { count: 3 })), /two-column/);
 	assert.match(menu(await render({ navColumns: "auto" }, "", { count: 4 })), /two-column/);
 	assert.match(menu(await render({}, '@nav-columns="auto"', { count: 4 })), /two-column/);
 });
@@ -66,8 +65,10 @@ test("the tag's nav-columns wins over the data, in either direction", async () =
 test("both layouts list every link", async () => {
 	for (const count of [1, 5]) {
 		const html = await render({}, "", { count });
-		for (const { title } of pages(count)) assert.match(html, new RegExp(`>${title}</a>`));
+		for (const { title } of pages(count).slice(1)) assert.match(html, new RegExp(`>${title}</a>`));
 		assert.match(html, />Syllabus<\/a>/);
+		assert.doesNotMatch(html, />Home<\/a>/, "the home page is labeled Syllabus");
+		assert.doesNotMatch(html, /#syllabus/, "no separate Syllabus link");
 	}
 });
 
