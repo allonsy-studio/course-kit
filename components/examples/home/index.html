@@ -1644,7 +1644,7 @@
           <nav data-context="hero" column="" aria-label="Site" class="wvf4elq3a">
             <ul role="list">
               <li>
-                <a href="/course-kit/components/#syllabus">Syllabus</a>
+                <a href="/course-kit/components/">Syllabus</a>
               </li>
             </ul>
           </nav>
@@ -1655,7 +1655,7 @@
     <main id="main-content" tabindex="-1">
       <h1 class="sr-only">CS101: Introduction to Web Publishing</h1>
 
-      <section aria-labelledby="course-now-heading" data-course-now="" hidden="" class="course-now screen-only w2plsnc8n">
+      <section aria-labelledby="course-now-heading" data-course-now="" data-path-prefix="/course-kit/components/" hidden="" class="course-now screen-only w2plsnc8n">
         <h2 id="course-now-heading" class="sr-only">Where the course is</h2>
         <div data-now-card="" hidden="" class="now-card on-accent">
           <p data-now-label="" class="label"></p>
@@ -2454,6 +2454,8 @@
             const { t } = window.ckCopy;
             const today = campusToday();
             const { meetings, deadlines } = JSON.parse(root.querySelector("[data-course-now-data]").textContent);
+            /** Prefixes a root-relative path (not a protocol-relative one) with the site's path prefix. */
+            const withPrefix = (path) => (/^\/(?!\/)/.test(path ?? "") ? root.dataset.pathPrefix + path.slice(1) : path);
             const DAY_MS = 86_400_000;
             const day = (iso) => Date.parse(`${iso}T00:00:00Z`);
             const inDays = (iso) => Math.round((day(iso) - day(today)) / DAY_MS);
@@ -2497,7 +2499,7 @@
               soon.textContent = relative;
               when.append(date, t("common", "sep"), soon);
               const name = document.createElement(item.href ? "a" : "span");
-              if (item.href) name.href = item.href;
+              if (item.href) name.href = withPrefix(item.href);
               name.className = "what";
               name.textContent = item.title;
               row.append(when, " ", name);
