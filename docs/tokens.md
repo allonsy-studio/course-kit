@@ -59,7 +59,6 @@ Every color in the site and the slide decks comes from one of these. Override an
 | `code-edge-shell` | `--color-code-edge-shell` | Decorative language bar: terminal | `#D6A86A` |  |
 | `code-edge-neutral` | `--color-code-edge-neutral` | Decorative language bar: anything else | `var(--color-border)` |  |
 | `highlight-line` | `--color-highlight-line` | Highlighted code line wash | `color-mix(in oklab, var(--color-accent-secondary) 3%, var(--color-code-surface))` / `color-mix(in oklab, var(--color-accent-secondary) 6%, var(--color-code-surface))` |  |
-| `gradient` | `--color-gradient-1` to `-4`, `--gradient-stops` | Decorative gradient, one to four colors | `#8B1E5E` / `#E573AD`, `#7BD1E6`, `#FFD36C` / `#FFC233`, `#FF9A56` | |
 
 A blank default means that stylesheet does not use the token.
 
@@ -73,7 +72,6 @@ A blank default means that stylesheet does not use the token.
 	"$schema": "../node_modules/@allons-y/course-kit/schemas/theme.schema.json",
 	"accent": "#7BD1E6",
 	"accent-text": { "light": "hsl(193deg 58% 31%)", "dark": "hsl(192deg 68% 72%)" },
-	"site": { "page": { "light": "#FBF9F3", "dark": "hsl(228deg 20% 12%)" } },
-	"gradient": ["#7BD1E6", "#FFC233"]
+	"site": { "page": { "light": "#FBF9F3", "dark": "hsl(228deg 20% 12%)" } }
 }
 ```

@@ -12,6 +12,5 @@
   "on-accent-secondary": { "light": "#FBF9F3", "dark": "#10151F" },
   "success": { "light": "#0B573A", "dark": "#53C696" },
   "error": { "light": "#9F0714", "dark": "#FF9C97" },
-  "link": { "light": "#1F3A5F", "dark": "#A9C1E6" },
-  "gradient": ["#1F3A5F", "#8A6D1D"]
+  "link": { "light": "#1F3A5F", "dark": "#A9C1E6" }
 }

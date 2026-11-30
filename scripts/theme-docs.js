@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 
-import { GRADIENT, TOKENS } from "../lib/theme.js";
+import { TOKENS } from "../lib/theme.js";
 
 const show = (value) => (value === undefined ? "" : typeof value === "string" ? `\`${value}\`` : `\`${value.light}\` / \`${value.dark}\``);
 
@@ -16,7 +16,6 @@ Every color in the site and the slide decks comes from one of these. Override an
 | Key | CSS | Role | Site default | Deck default |
 |---|---|---|---|---|
 ${rows.join("\n")}
-| \`gradient\` | \`--color-gradient-1\` to \`-4\`, \`--gradient-stops\` | Decorative gradient, one to four colors | ${GRADIENT.map(show).join(", ")} | |
 
 A blank default means that stylesheet does not use the token.
 
@@ -30,8 +29,7 @@ A blank default means that stylesheet does not use the token.
 	"$schema": "../node_modules/@allons-y/course-kit/schemas/theme.schema.json",
 	"accent": "#7BD1E6",
 	"accent-text": { "light": "hsl(193deg 58% 31%)", "dark": "hsl(192deg 68% 72%)" },
-	"site": { "page": { "light": "#FBF9F3", "dark": "hsl(228deg 20% 12%)" } },
-	"gradient": ["#7BD1E6", "#FFC233"]
+	"site": { "page": { "light": "#FBF9F3", "dark": "hsl(228deg 20% 12%)" } }
 }
 \`\`\`
 `;
