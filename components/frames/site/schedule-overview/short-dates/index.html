@@ -76,16 +76,16 @@
           outline-offset: calc(var(--border-width) * -1);
         }
       }
-      .wwrqfts7f > :where(.meets) {
+      .wthme4w5k > :where(.meets) {
         max-inline-size: 70ch;
       }
-      .wwrqfts7f .meets {
+      .wthme4w5k .meets {
         display: flex;
         flex-wrap: wrap;
         gap: 0 1em;
         color: var(--color-text-muted);
       }
-      .wwrqfts7f .key-dates {
+      .wthme4w5k .key-dates {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 18em), 1fr));
         gap: var(--content-space) calc(var(--content-space) * 1.5);
@@ -99,11 +99,6 @@
         h3 {
           margin-block: 0 0.25em;
           font-family: var(--sans-font);
-          font-size: var(--font-size-6);
-          font-weight: var(--font-weight--semi-bold);
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
-          color: var(--color-text-muted);
         }
 
         ul {
@@ -129,7 +124,7 @@
           font-style: italic;
         }
       }
-      .wwrqfts7f .schedule-bar {
+      .wthme4w5k .schedule-bar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -147,14 +142,14 @@
         }
       }
       @media screen and (width >= 40em) {
-        .wwrqfts7f {
+        .wthme4w5k {
           display: contents;
         }
-        .wwrqfts7f > .schedule-bar + * {
+        .wthme4w5k > .schedule-bar + * {
           margin-block-start: var(--content-space);
         }
       }
-      .wwrqfts7f .schedule-jump {
+      .wthme4w5k .schedule-jump {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -163,11 +158,6 @@
         h2 {
           margin: 0;
           font-family: var(--sans-font);
-          font-size: var(--font-size-6);
-          font-weight: var(--font-weight--semi-bold);
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          color: var(--color-text-muted);
         }
 
         ul {
@@ -206,16 +196,16 @@
           }
         }
       }
-      .wwrqfts7f .schedule-toggle {
+      .wthme4w5k .schedule-toggle {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 0.25rem var(--content-space);
-        .wwrqfts7f &[hidden] {
+        .wthme4w5k &[hidden] {
           display: none;
         }
       }
-      .wwrqfts7f .schedule-status {
+      .wthme4w5k .schedule-status {
         margin: 0;
         color: var(--color-text-muted);
         @media screen and (width < 48em) {
@@ -227,7 +217,7 @@
           white-space: nowrap;
         }
       }
-      .wwrqfts7f .hide-past {
+      .wthme4w5k .hide-past {
         display: inline-flex;
         align-items: center;
         gap: 0.6em;
@@ -240,7 +230,7 @@
         font: inherit;
         font-size: max(var(--base-font-size), 0.95em);
         cursor: pointer;
-        .wwrqfts7f &::before {
+        .wthme4w5k &::before {
           content: "";
           flex: none;
           inline-size: 2.25em;
@@ -252,12 +242,12 @@
             radial-gradient(circle closest-side, var(--color-text-muted) 70%, transparent 76%) left 0.15em center/0.95em 0.95em no-repeat,
             var(--color-page);
         }
-        .wwrqfts7f &:is(:hover, :focus-visible) {
+        .wthme4w5k &:is(:hover, :focus-visible) {
           color: var(--color-text);
         }
-        .wwrqfts7f &[aria-pressed="true"] {
+        .wthme4w5k &[aria-pressed="true"] {
           color: var(--color-text);
-          .wwrqfts7f &::before {
+          .wthme4w5k &::before {
             border-color: var(--color-accent-secondary);
             background:
               radial-gradient(circle closest-side, var(--color-on-accent-secondary) 70%, transparent 76%) right 0.15em center/0.95em 0.95em no-repeat,
@@ -265,7 +255,7 @@
           }
         }
         @media (prefers-reduced-motion: no-preference) {
-          .wwrqfts7f &::before {
+          .wthme4w5k &::before {
             transition:
               background-position 150ms ease-out,
               background-color 150ms ease-out;
@@ -273,20 +263,20 @@
         }
       }
       @media (forced-colors: active) {
-        .wwrqfts7f .schedule-bar {
+        .wthme4w5k .schedule-bar {
           border-block-end-color: CanvasText;
         }
-        .wwrqfts7f .schedule-jump a[aria-current] {
+        .wthme4w5k .schedule-jump a[aria-current] {
           text-decoration-color: Highlight;
         }
-        .wwrqfts7f .hide-past::before {
+        .wthme4w5k .hide-past::before {
           forced-color-adjust: none;
           border-color: ButtonText;
           background:
             radial-gradient(circle closest-side, ButtonText 70%, transparent 76%) left 0.15em center/0.95em 0.95em no-repeat,
             Canvas;
         }
-        .wwrqfts7f .hide-past[aria-pressed="true"]::before {
+        .wthme4w5k .hide-past[aria-pressed="true"]::before {
           border-color: Highlight;
           background:
             radial-gradient(circle closest-side, HighlightText 70%, transparent 76%) right 0.15em center/0.95em 0.95em no-repeat,
@@ -294,7 +284,7 @@
         }
       }
       @media print {
-        .wwrqfts7f .schedule-bar {
+        .wthme4w5k .schedule-bar {
           display: none;
         }
       }
@@ -309,7 +299,7 @@
     <main id="main-content" tabindex="-1" style="margin: 0; padding: 1rem; min-block-size: 0">
       <h1 class="sr-only">schedule-overview: Key dates, short form</h1>
 
-      <header class="schedule-overview wwrqfts7f">
+      <header class="schedule-overview wthme4w5k">
         <h1>Schedule</h1>
         <p class="meets">
           <span>Tuesday &amp; Thursday</span>
@@ -320,7 +310,7 @@
         <section aria-labelledby="schedule-key-dates" class="key-dates">
           <h2 id="schedule-key-dates">Key dates</h2>
           <div class="group">
-            <h3>Tests</h3>
+            <h3 class="eyebrow">Tests</h3>
             <ul role="list">
               <li>
                 <strong>Test 1</strong>
@@ -332,7 +322,7 @@
 
         <div data-schedule-bar="" class="schedule-bar">
           <nav aria-label="Jump to" class="schedule-jump">
-            <h2>Jump to</h2>
+            <h2 class="eyebrow">Jump to</h2>
             <ul role="list">
               <li><a href="#week-1" data-first-week="1" data-last-week="1">August</a></li>
               <li><a href="#week-2" data-first-week="2" data-last-week="3">September</a></li>

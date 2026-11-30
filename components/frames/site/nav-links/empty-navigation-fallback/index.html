@@ -11,10 +11,10 @@
     <link rel="stylesheet" href="/course-kit/components/styles/prism-dark.css" media="(prefers-color-scheme: dark)" data-prism-theme="dark" />
     <link rel="stylesheet" href="/course-kit/components/styles/base.css" />
     <style>
-      .wvf4elq3a:not(:has(li)) {
+      .wvufr5g41:not(:has(li)) {
         display: none;
       }
-      .wvf4elq3a {
+      .wvufr5g41 {
         display: flex;
         gap: calc(var(--container-space) * 3.5);
         ul {
@@ -74,7 +74,7 @@
           }
         }
       }
-      .wvf4elq3a[stacked] ul {
+      .wvufr5g41[stacked] ul {
         display: flex;
         flex-wrap: wrap;
         justify-content: start;
@@ -82,11 +82,11 @@
         column-gap: calc(var(--content-space) * 2);
         row-gap: calc(var(--content-space) * 0.35);
       }
-      .wvf4elq3a[column] {
+      .wvufr5g41[column] {
         padding: 0;
         line-height: inherit;
       }
-      .wvf4elq3a[column] ul {
+      .wvufr5g41[column] ul {
         display: flex;
         flex-direction: column;
         align-items: start;
@@ -101,55 +101,51 @@
           row-gap: calc(var(--content-space) * 0.25);
         }
       }
-      .wvf4elq3a[column] li {
+      .wvufr5g41[column] li {
         display: block;
       }
       @media screen and (width > 768px) {
-        .wvf4elq3a[column][two-column] ul {
+        .wvufr5g41[column][two-column] ul {
           display: block;
           columns: 2;
           column-gap: calc(var(--content-space) * 2);
         }
-        .wvf4elq3a[column][two-column] li {
+        .wvufr5g41[column][two-column] li {
           break-inside: avoid;
           margin-block-end: calc(var(--content-space) * 0.35);
         }
       }
-      .wvf4elq3a li.group > a[href] {
-        font-size: max(var(--base-font-size), 0.875em);
-        font-weight: var(--font-weight--semi-bold);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+      .wvufr5g41 li.group > a[href] {
         color: var(--color-text-muted);
       }
-      .wvf4elq3a[column] li.group > ul {
+      .wvufr5g41[column] li.group > ul {
         margin-block-start: calc(var(--content-space) * 0.35);
       }
       @media screen and (width > 768px) {
-        .wvf4elq3a[column][two-column] li.group {
+        .wvufr5g41[column][two-column] li.group {
           break-before: column;
         }
-        .wvf4elq3a[column][two-column] li.group > ul {
+        .wvufr5g41[column][two-column] li.group > ul {
           display: block;
           columns: auto;
           margin-block-start: calc(var(--content-space) * 0.35);
         }
       }
       @media screen and (width <= 768px) {
-        .wvf4elq3a[column] li.group {
+        .wvufr5g41[column] li.group {
           display: flex;
           flex-wrap: wrap;
           flex-basis: 100%;
           align-items: baseline;
           column-gap: calc(var(--content-space) * 1.25);
         }
-        .wvf4elq3a[column] li.group > ul {
+        .wvufr5g41[column] li.group > ul {
           inline-size: auto;
           margin-block-start: 0;
         }
       }
-      .wvf4elq3a[column] a,
-      .wvf4elq3a[column] a:visited {
+      .wvufr5g41[column] a,
+      .wvufr5g41[column] a:visited {
         margin: 0;
         padding-inline: var(--link-pad, 0);
         border: none;
@@ -157,30 +153,30 @@
         line-height: inherit;
         font-size: max(var(--base-font-size), 1em);
         color: inherit;
-        .wvf4elq3a &[aria-current="page"] {
+        .wvufr5g41 &[aria-current="page"] {
           padding-inline: var(--link-pad, 0);
           background: none;
           color: var(--color-accent-text);
         }
       }
-      .wvf4elq3a[data-context="hero"][column] {
+      .wvufr5g41[data-context="hero"][column] {
         --link-pad: 0.85em;
       }
-      .wvf4elq3a[data-context="hero"][column] a[href] {
+      .wvufr5g41[data-context="hero"][column] a[href] {
         border-radius: var(--radius-pill);
       }
-      .wvf4elq3a[data-context="hero"][column] a[href][aria-current="page"] {
+      .wvufr5g41[data-context="hero"][column] a[href][aria-current="page"] {
         background-color: var(--color-accent-secondary);
         color: var(--color-on-accent-secondary);
         text-decoration: none;
         font-weight: var(--font-weight--semi-bold);
         --color-focus-ring: var(--color-on-accent-secondary);
       }
-      .wvf4elq3a[data-context="hero"][column] a[href]:not([aria-current="page"]):hover {
+      .wvufr5g41[data-context="hero"][column] a[href]:not([aria-current="page"]):hover {
         background-color: color-mix(in oklab, var(--color-accent-secondary) 10%, transparent);
       }
       @media (forced-colors: active) {
-        .wvf4elq3a[data-context="hero"][column] a[href][aria-current="page"] {
+        .wvufr5g41[data-context="hero"][column] a[href][aria-current="page"] {
           forced-color-adjust: none;
           background: SelectedItem;
           color: SelectedItemText;
@@ -193,7 +189,7 @@
     <main id="main-content" tabindex="-1" style="margin: 0; padding: 1rem; min-block-size: 0">
       <h1 class="sr-only">nav-links: Empty navigation falls back to the slot</h1>
 
-      <nav class="wvf4elq3a">
+      <nav class="wvufr5g41">
         <ul>
           <li><a href="#">From the slot</a></li>
         </ul>

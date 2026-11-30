@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/course-kit/components/styles/prism-dark.css" media="(prefers-color-scheme: dark)" data-prism-theme="dark" />
     <link rel="stylesheet" href="/course-kit/components/styles/base.css" />
     <style>
-      .wmppw2vhp {
+      .wdrwfb9f9 {
         display: block;
         --chip-size: var(--target-min);
         --count-gap: 0.65rem;
@@ -57,14 +57,6 @@
           flex-wrap: wrap;
           align-items: center;
           gap: calc(var(--gutter) * 2) var(--content-space);
-        }
-
-        .label {
-          font-size: var(--font-size-6);
-          font-weight: var(--font-weight--semi-bold);
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          color: var(--color-text-muted);
         }
 
         button:not(.switch-option) {
@@ -388,9 +380,6 @@
 
           .label {
             margin-inline-end: 0.3em;
-            font-size: var(--font-size-6);
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
           }
 
           .tags {
@@ -568,9 +557,6 @@
 
             .label {
               margin-inline-end: 0.3em;
-              font-size: var(--font-size-6);
-              letter-spacing: 0.08em;
-              text-transform: uppercase;
             }
 
             .links {
@@ -704,7 +690,7 @@
             </p>
           </header>
 
-          <glossary-app class="wmppw2vhp">
+          <glossary-app class="wdrwfb9f9">
             <div data-static="">
               <section id="g-az-a" aria-labelledby="g-az-a-h" class="group">
                 <h2 id="g-az-a-h" class="heading">
@@ -1271,7 +1257,7 @@
 			</div>
 		</div>
 		<div class="search">
-			<label class="label" for="${prefix}-q">${esc(t("glossary", "search"))}</label>
+			<label class="label eyebrow" for="${prefix}-q">${esc(t("glossary", "search"))}</label>
 			<div class="field">
 				<input type="search" id="${prefix}-q" name="q" autocomplete="off" spellcheck="false" data-q>
 				<button type="button" class="clear-search" data-clear-q aria-label="${esc(t("glossary", "clearSearch"))}" hidden>${esc(t("glossary", "clear"))}</button>
@@ -1282,12 +1268,12 @@
 			<div class="filter-rows">
 				${FILTERS.map(
           (kind) => `<div class="filter-row">
-					<span class="label" id="${prefix}-f-${kind}">${esc(kind === "test" ? t("glossary", "byTest") : label)}</span>
+					<span class="label eyebrow" id="${prefix}-f-${kind}">${esc(kind === "test" ? t("glossary", "byTest") : label)}</span>
 					<div class="chips" role="group" aria-labelledby="${prefix}-f-${kind}" data-chips="${kind}"></div>
 				</div>`,
         ).join("")}
 				<div class="filter-row" data-pills-row hidden>
-					<span class="label" id="${prefix}-f-meeting">${esc(t("glossary", "byMeeting"))}</span>
+					<span class="label eyebrow" id="${prefix}-f-meeting">${esc(t("glossary", "byMeeting"))}</span>
 					<div class="chips" role="group" aria-labelledby="${prefix}-f-meeting" data-pills></div>
 				</div>
 			</div>
@@ -1637,7 +1623,7 @@
           .map(
             (term) => `<div class="entry">
 					<dt><span class="term">${highlight(term, hits?.get(term.id)?.marks)}</span>${term.group ? `<span class="api-group">${esc(term.group)}</span>` : ""}${state.known.has(term.id) ? `<span class="known">${esc(t("glossary", "known"))}</span>` : ""}</dt>
-					<dd>${term.sig ? `<p class="sig">${term.sig}</p>` : ""}<p class="definition">${term.definition}</p>${term.meta ? `<p class="meta">${term.meta}</p>` : ""}${term.example ? `<p class="example"><span class="label">${esc(t("glossary", "example"))}</span> ${term.example}</p>` : ""}${tagList(term)}<p class="links">${term.taught.length || term.ref ? `<span class="label">${esc(t("glossary", "taughtIn"))}</span>` : ""}${slideLinks(term)}</p></dd>
+					<dd>${term.sig ? `<p class="sig">${term.sig}</p>` : ""}<p class="definition">${term.definition}</p>${term.meta ? `<p class="meta">${term.meta}</p>` : ""}${term.example ? `<p class="example"><span class="label eyebrow">${esc(t("glossary", "example"))}</span> ${term.example}</p>` : ""}${tagList(term)}<p class="links">${term.taught.length || term.ref ? `<span class="label eyebrow">${esc(t("glossary", "taughtIn"))}</span>` : ""}${slideLinks(term)}</p></dd>
 				</div>`,
           )
           .join("")}</dl>
@@ -1653,7 +1639,7 @@
           /** @param {Term} term */
           const definitionPart = (term) => `<div class="back"><p class="definition">${term.definition}</p></div>`;
           /** @param {Term} term */
-          const restPart = (term) => `<div class="back">${term.meta ? `<p class="meta">${term.meta}</p>` : ""}${term.example ? `<p class="example"><span class="label">${esc(t("glossary", "example"))}</span> ${term.example}</p>` : ""}<p class="links">${slideLinks(term)}</p></div>`;
+          const restPart = (term) => `<div class="back">${term.meta ? `<p class="meta">${term.meta}</p>` : ""}${term.example ? `<p class="example"><span class="label eyebrow">${esc(t("glossary", "example"))}</span> ${term.example}</p>` : ""}<p class="links">${slideLinks(term)}</p></div>`;
 
           /** Visible, in Review order, one card per term, minus the ones known. */
           function startStudy() {
