@@ -1,0 +1,60 @@
+name: File diff
+
+# Builds the site on the pull request and on its base, and comments with the pages and assets that changed.
+
+on:
+    pull_request:
+
+concurrency:
+    group: file-diff-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+    pull-requests: write # post and update the sticky comment
+
+jobs:
+    file-diff:
+        name: File diff
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - name: Check out the pull request
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+
+            - name: Check out the base branch
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  ref: ${{ github.base_ref }}
+                  path: base
+                  persist-credentials: false
+
+            - name: Enable Corepack
+              run: corepack enable
+
+            - name: Use Node LTS version
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+              with:
+                  cache: yarn
+                  node-version-file: .nvmrc
+
+            # The landing page and the component preview, as Pages serves them.
+            - name: Build the pull request
+              run: yarn install --immutable --mode=skip-build && yarn pages:build
+
+            - name: Build the base branch
+              working-directory: base
+              run: yarn install --immutable --mode=skip-build && yarn pages:build
+
+            - name: Compare the site
+              uses: allonsy-studio/actions-file-diff@6fa762638bbf3ef7d8ea72f5eaab68c351926224 # v0.2.0
+              with:
+                  head-path: ${{ github.workspace }}
+                  base-path: ${{ github.workspace }}/base
+                  comment-header: "## Site output"
+                  build-dir: _site
+                  main-file: index.html
+                  read-package-json: "false"
+                  file-glob-pattern: website/_site/**

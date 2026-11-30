@@ -64,6 +64,7 @@ The preview is not part of the published package: `package.json`'s `files` leave
 
 - Each push to `main` publishes at the site root: the landing site at <https://allonsy-studio.github.io/course-kit/> and the preview at <https://allonsy-studio.github.io/course-kit/components/>.
 - Each pull request from this repository publishes the same two to `preview/<number>/`, gets a comment with the URL, and loses its preview when it closes.
+- Each pull request also gets a File diff comment (`.github/workflows/file-diff.yml`). It builds the site on the pull request and on its base with [`actions-file-diff`](https://github.com/allonsy-studio/actions-file-diff), then lists the pages and assets that changed, with their size changes and a link to the line diffs.
 
 The workflow builds with `PATH_PREFIX` set to the path it serves from. `preview/eleventy.config.js` passes it to Eleventy as `pathPrefix`, and `HtmlBasePlugin` adds it to every link and asset URL in the output, so the layouts and components keep writing root-relative URLs (`/styles/`). The preview's prefix is the site's with `components/` added. A URL built in a script or passed as a prop needs Eleventy's `url` filter. `test/pages.test.js` builds both under a prefix and checks that no link escapes it.
 
