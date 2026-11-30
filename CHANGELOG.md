@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.11.0
+
+📅 _Released 30 November 2026_
+
+### Minor Changes
+
+- ✨ The page callout and the worksheet question card share one `.callout` status card. (📝 [#77](https://github.com/allonsy-studio/course-kit/pull/77))
+
+  - Its parent sets the color with `--tone` (`success`, `warning`, `error` or `muted`), read by style queries. `<callout type>` still takes `success`, `warn` and `error`, and now renders a `.callout-tone` wrapper that carries the tone.
+  - The card is square on its edge side and rounded 12px on the others (`--radius-card`), with a 4px edge.
+  - A checked question's feedback text, including the partial "–", reaches 7:1 on the card.
+  - The component preview's Shared styles group documents the class.
+
+  **To upgrade:** Replace `<div class="callout warn">` (or `success`, `error`) with `<div class="callout-tone" style="--tone: warning"><div class="callout">`, or set `--tone` on an existing parent. Styles aimed at `.question` borders or backgrounds now go on `.question .callout`.
+
 ## 0.10.0
 
 📅 _Released 30 November 2026_
