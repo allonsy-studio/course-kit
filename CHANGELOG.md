@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.1
+
+📅 _Released 30 November 2026_
+
+### Patch Changes
+
+- The test generator takes the final-exam layouts and checks: a scan key, a marking guide, bonus boxes, bank checks, Python error and wrong-choice checks, and new item helpers (`completeLine`, `partMatch`, `outputGrid`, `traceTable`, `resultGrid`, `dataTable`, file figures). (📝 [#81](https://github.com/allonsy-studio/course-kit/pull/81))
+
 ## 0.11.0
 
 📅 _Released 30 November 2026_
