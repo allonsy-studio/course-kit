@@ -23,7 +23,7 @@ Anything that changes what a course gets: files under `lib/`, `layouts/`, `compo
 
 1. Run `yarn changeset`. Pick the bump from the table above and write the summary.
 2. Commit the new file in `.changeset/` with the change.
-3. Merge the pull request. A bot keeps one pull request open, "chore(release): version packages", that collects every pending changeset, bumps `package.json` and writes `CHANGELOG.md`.
+3. Merge the pull request. A bot keeps one pull request open, "chore(release): version packages", that collects every pending changeset, bumps `package.json` and writes `CHANGELOG.md`. The org's GitHub App opens it (from the `APP_CLIENT_ID` and `APP_PRIVATE_KEY` org secrets), so CI runs on it like any other pull request.
 4. Merge that pull request when you want to release. The workflow publishes to npm, tags `vX.Y.Z` and creates the GitHub release.
 
 ### Writing a changeset
@@ -51,7 +51,7 @@ npm can add a trusted publisher only to a package that already exists, so the fi
 | # | When | Where | What |
 | --- | --- | --- | --- |
 | 1 | Before anything | npmjs.com | Check that the `@allons-y` scope exists and you can publish to it. |
-| 2 | Before the first release pull request is merged | GitHub: Settings, Actions, General | Turn on "Allow GitHub Actions to create and approve pull requests". |
+| 2 | Before the first release pull request is merged | GitHub: org Settings, Secrets and variables, Actions | Check that `APP_CLIENT_ID` and `APP_PRIVATE_KEY` are shared with `course-kit`. The release workflow opens its pull request with that App, because a pull request opened with `GITHUB_TOKEN` runs no CI. |
 | 3 | After this pull request is on `main` | Terminal, on a clean `main` | `npm login`, then `npm publish --tag alpha --access public --provenance=false`. This publishes `0.1.0-alpha.0` so the package exists. Provenance needs CI, so it is off here. |
 | 4 | Right after step 3 | npmjs.com: `@allons-y/course-kit`, Settings, Trusted publisher | Choose GitHub Actions. Organization `allonsy-studio`, repository `course-kit`, workflow `release.yml`, environment blank. |
 | 5 | When the bot opens "chore(release): version packages" | GitHub | Merge it. CI publishes `0.1.0` with provenance. |
