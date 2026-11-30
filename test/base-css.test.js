@@ -80,3 +80,19 @@ test("a .chip takes its color from the parent's --context or --tone, and dashes 
 	assert.deepEqual(containerDecls("style(--tone: warning)"), { "--chip-edge": "var(--color-warning-edge)", "--chip-ink": "color-mix(in oklab, var(--color-warning-edge) 60%, var(--color-text))" }, "the warning edge is under 7:1 as text");
 	assert.deepEqual(containerDecls("style(--tone: muted)"), { "--chip-ink": "var(--color-text-muted)" });
 });
+
+test("the .callout status card is square on its edge side, and the parent's --tone sets its edge and ink", () => {
+	const card = decls(topRule(".callout"));
+	assert.deepEqual(
+		[card["border-inline-start"], card["border-start-start-radius"], card["border-end-start-radius"], card["border-start-end-radius"], card["border-end-end-radius"]],
+		["var(--thick-border-width) solid var(--color-callout)", "0", "0", "var(--radius-card)", "var(--radius-card)"],
+	);
+	assert.equal(decls(topRule(".callout-tone"))["display"], "contents", "the wrapper that carries --tone adds no box");
+	// Each edge alone is under 7:1 as text on its wash, so the ink leans toward the text color.
+	for (const [tone, edge, share] of [["success", "success", 70], ["error", "error", 70], ["warning", "warning-edge", 60]]) {
+		const rule = containerDecls(`style(--tone: ${tone})`, ".callout");
+		assert.equal(rule["--color-callout"], `var(--color-${edge})`, tone);
+		assert.equal(rule["--callout-ink"], `color-mix(in oklab, var(--color-${edge}) ${share}%, var(--color-text))`, tone);
+	}
+	assert.deepEqual(containerDecls("style(--tone: muted)", ".callout"), { "--color-callout": "var(--color-border)", "background-color": "var(--color-surface-subtle)" });
+});

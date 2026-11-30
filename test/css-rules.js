@@ -45,12 +45,15 @@ export function decls(node) {
 }
 
 /**
- * The `.chip` rule inside the top-level `@container` block whose condition is exactly `condition`.
+ * The declarations of the `selector` rule inside the top-level `@container` blocks whose condition is exactly `condition`.
  * @param {string} condition such as `style(--tone: success)`
+ * @param {string} [selector]
  * @returns {Record<string, string>}
  */
-export function containerDecls(condition) {
-	const block = baseCss.nodes.filter((node) => node.type === "atrule" && node.name === "container" && tidy(node.params) === tidy(condition));
-	if (block.length !== 1) throw new Error(`expected one "@container ${condition}" block, found ${block.length}`);
-	return decls(child(block[0], ".chip"));
+export function containerDecls(condition, selector = ".chip") {
+	const found = baseCss.nodes
+		.filter((node) => node.type === "atrule" && node.name === "container" && tidy(node.params) === tidy(condition))
+		.flatMap((node) => node.nodes.filter((item) => item.type === "rule" && tidy(item.selector) === tidy(selector)));
+	if (found.length !== 1) throw new Error(`expected one "${selector}" in "@container ${condition}", found ${found.length}`);
+	return decls(found[0]);
 }

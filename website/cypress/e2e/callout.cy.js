@@ -26,9 +26,9 @@ const DEFAULT = "/components/frames/ui/callout/default/";
 				};
 				const looks = {
 					default: undefined,
-					success: look(".callout.success"),
-					warn: look(".callout.warn"),
-					error: look(".callout.error"),
+					success: look(".callout-tone[style*=success] .callout"),
+					warn: look(".callout-tone[style*=warning] .callout"),
+					error: look(".callout-tone[style*=error] .callout"),
 				};
 				cy.get("@default").then((standard) => {
 					looks.default = standard;

@@ -65,6 +65,7 @@
     --focus-ring-width: max(2px, 0.125rem);
     --focus-ring-offset: 2px;
     --radius-pill: 9999px;
+    --radius-card: 12px;
 
     /* Composite shadows (color baked in) */
     --box-shadow: 0 10px 15px -10px light-dark(hsl(0deg 0% 60% / 60%), hsl(0deg 0% 30% / 60%));
@@ -1374,26 +1375,22 @@ blockquote {
 	}
 }
 
-/* ---- Callout ---- */
+/* ---- Status card ---- */
+/* The page callout and the worksheet question card. `--tone` on a parent colors the edge and wash; the edge side stays square. */
+.callout-tone {
+	display: contents;
+}
+
 .callout {
 	--color-callout: var(--color-accent);
 
 	border-inline-start: var(--thick-border-width) solid var(--color-callout);
 	background-color: color-mix(in sRGB, var(--color-callout) 10%, var(--color-page));
-	border-radius: var(--standard-border-radius);
+	border-start-start-radius: 0;
+	border-end-start-radius: 0;
+	border-start-end-radius: var(--radius-card);
+	border-end-end-radius: var(--radius-card);
 	padding: 1em 1.25em;
-
-	&:is(.success, [type="success"]) {
-		--color-callout: var(--color-success);
-	}
-
-	&:is(.warn, [type="warn"]) {
-		--color-callout: var(--color-warning-edge);
-	}
-
-	&:is(.error, [type="error"]) {
-		--color-callout: var(--color-error);
-	}
 
 	> :first-child {
 		margin-block-start: 0;
@@ -1415,6 +1412,36 @@ blockquote {
 
 	@media print {
 		background-color: transparent;
+	}
+}
+
+/* Each edge alone is under 7:1 as text on the wash, so the ink leans toward the text color. */
+@container style(--tone: success) {
+	.callout {
+		--color-callout: var(--color-success);
+		--callout-ink: color-mix(in oklab, var(--color-success) 70%, var(--color-text));
+	}
+}
+
+@container style(--tone: warning) {
+	.callout {
+		--color-callout: var(--color-warning-edge);
+		--callout-ink: color-mix(in oklab, var(--color-warning-edge) 60%, var(--color-text));
+	}
+}
+
+@container style(--tone: error) {
+	.callout {
+		--color-callout: var(--color-error);
+		--callout-ink: color-mix(in oklab, var(--color-error) 70%, var(--color-text));
+	}
+}
+
+@container style(--tone: muted) {
+	.callout {
+		--color-callout: var(--color-border);
+
+		background-color: var(--color-surface-subtle);
 	}
 }
 

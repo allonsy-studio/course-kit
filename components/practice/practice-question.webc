@@ -5,7 +5,8 @@
 	 */
 </script>
 <div class="question" :id="`q-${q.id}`" :data-question="q.id" :data-kind="q.kind"
-	:data-answers="JSON.stringify(q.answers)">
+	:data-answers="JSON.stringify(q.answers)" style="--tone: muted">
+<div class="callout">
 	<div class="question-head">
 		<p class="question-prompt"><span class="q-number" @text="q.id"></span> <span @text="q.prompt"></span></p>
 		<cite-panel :@sources="q.sources" @group="cite" :@heading="$data.worksheet.copy.citeHeading"
@@ -31,51 +32,44 @@
 		<p @text="q.why"></p>
 	</div>
 </div>
+</div>
 
 <style webc:scoped>
 	:host {
+		/* `practice.js` sets `--tone` on the question: muted until checked. */
 		.question {
-			background: var(--color-surface-subtle);
-			border-inline-start: var(--thick-border-width) solid var(--color-border);
-			border-radius: var(--standard-border-radius);
 			margin-block: var(--practice-gap);
+		}
+
+		.callout {
 			padding: 0.9em 1em;
 
-			&[data-state="right"] {
-				border-inline-start-color: var(--color-success);
-
-				.feedback {
-					color: var(--color-success);
-
-					&::before {
-						content: "✓ " / "";
-					}
-				}
-			}
-
-			&[data-state="wrong"] {
-				border-inline-start-color: var(--color-error);
-
-				.feedback {
-					color: var(--color-error);
-
-					&::before {
-						content: "✕ " / "";
-					}
-				}
-			}
-
-			/* Partial: blanks left, nothing wrong. */
-			&[data-state="partial"] {
-				border-inline-start-color: var(--color-warning-edge);
+			/* Partial: blanks left, nothing wrong. Dashed means not counted. */
+			@container style(--tone: warning) {
 				border-inline-start-style: dashed;
+			}
+		}
 
-				.feedback {
-					color: var(--color-warning-edge);
+		.feedback {
+			color: var(--callout-ink);
+			font-weight: var(--font-weight--semi-bold);
+			margin-block: 0.8em 0;
 
-					&::before {
-						content: "– " / "";
-					}
+			@container style(--tone: success) {
+				&::before {
+					content: "✓ " / "";
+				}
+			}
+
+			@container style(--tone: error) {
+				&::before {
+					content: "✕ " / "";
+				}
+			}
+
+			@container style(--tone: warning) {
+				&::before {
+					content: "– " / "";
 				}
 			}
 		}
@@ -123,11 +117,6 @@
 
 		.check-one {
 			margin-block-start: 0.8em;
-		}
-
-		.feedback {
-			font-weight: var(--font-weight--semi-bold);
-			margin-block: 0.8em 0;
 		}
 
 		.why {

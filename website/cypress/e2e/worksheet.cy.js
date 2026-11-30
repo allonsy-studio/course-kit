@@ -27,6 +27,7 @@ describe("worksheet behavior", () => {
 		cy.get("[data-summary]").should("be.visible");
 		cy.get("[data-tally]").first().invoke("text").should("match", /\d+ of \d+ correct/);
 		cy.get(".question[data-kind=fill]").first().should("have.attr", "data-state", "wrong");
+		cy.get(".question[data-kind=fill]").first().should("have.attr", "style").and("include", "--tone: error");
 
 		// Save and restore: reload keeps every answer and shows the note.
 		cy.reload();
