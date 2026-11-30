@@ -29,18 +29,6 @@
 			padding-inline: 0;
 		}
 
-		.letter {
-			background: var(--color-surface);
-			border-radius: var(--standard-border-radius);
-			display: inline-block;
-			font-family: var(--mono-font);
-			font-weight: var(--font-weight--semi-bold);
-			min-inline-size: 1.7em;
-			padding: 0.05em 0.35em;
-			text-align: center;
-			text-transform: uppercase;
-		}
-
 		label {
 			align-items: baseline;
 			border-radius: var(--standard-border-radius);

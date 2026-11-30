@@ -146,7 +146,7 @@ test("the booking button stays a text link when the contact links are icons, and
 
 test("the kit's .button is the accent pill: 44px, a secondary variant, forced-colors border, motion only when allowed, a plain link in print", () => {
 	const css = fs.readFileSync(path.join(packageRoot, "assets", "styles", "base.css"), "utf8").replace(/\s+/g, " ");
-	const rule = /:is\(a\[href\], button\)\.button \{(.*?)\n?\} \/\* ---- The switch/.exec(css)?.[1] ?? "";
+	const rule = /:is\(a\[href\], button\)\.button \{(.*?)\n?\} \/\* ---- /.exec(css)?.[1] ?? "";
 	assert.match(rule, /min-block-size: var\(--target-min\)/);
 	assert.match(rule, /background-color: var\(--color-accent\); color: var\(--color-on-accent\)/);
 	assert.match(rule, /:hover, :focus-visible[^}]*background-color: var\(--color-accent-fill-hover\)/);
