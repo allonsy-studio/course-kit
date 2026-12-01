@@ -3,6 +3,7 @@
  * Everything the class brief needs from a course repo, as JSON: tomorrow's meeting in the course's time zone,
  * its decks, the meetings either side, and the deadlines in the window.
  * `node context.js --repo path/to/course [--timezone America/New_York] [--days 21]`
+ * With no time zone anywhere, it uses UTC and warns on stderr.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -10,6 +11,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
+import { NO_TIMEZONE } from "../../../lib/check.js";
 import { buildLessons, readCourseData, resolveTerm } from "../../../lib/data/index.js";
 
 const DAY_MS = 86_400_000;
@@ -67,6 +69,17 @@ export function configTimezone(repo) {
 }
 
 /**
+ * The time zone a run judges dates in: `institution.timezone`, then `fallback`, then UTC with a warning.
+ * @param {string} repo
+ * @param {string} [fallback] the teaching config's `timezone`
+ * @returns {{ timeZone: string, warning?: string }}
+ */
+export function resolveTimezone(repo, fallback) {
+	const timeZone = configTimezone(repo) || fallback;
+	return timeZone ? { timeZone } : { timeZone: "UTC", warning: NO_TIMEZONE };
+}
+
+/**
  * The GitHub Pages address of the repo's origin remote, or "".
  * @param {string} repo
  * @returns {string} no trailing slash
@@ -101,8 +114,8 @@ export function deckFacts(file) {
  * @returns {object} the brief's context; `status` is `class`, `no-meeting`, `no-class` or `no-entry`
  */
 export function briefContext({ repo = ".", timezone, now = new Date(), days = 21, siteUrl } = {}) {
-	const timeZone = timezone || configTimezone(repo);
-	if (!timeZone) throw new Error("No time zone. Set institution.timezone in eleventy.config.js, or pass --timezone.");
+	const { timeZone, warning } = timezone ? { timeZone: timezone } : resolveTimezone(repo);
+	if (warning) console.warn(warning);
 
 	const data = readCourseData(path.join(repo, "_data"));
 	const lessons = buildLessons({ ...data, term: resolveTerm(data) }).map(({ outline, ...lesson }) => lesson);

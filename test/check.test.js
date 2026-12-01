@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { checkOptions, courseWarnings } from "../lib/check.js";
+import { checkOptions, courseWarnings, NO_TIMEZONE, optionWarnings } from "../lib/check.js";
 import { readCourseData, resolveTerm } from "../lib/data/index.js";
 
 test("checkOptions accepts the options the README lists", () => {
@@ -55,4 +55,10 @@ test("resolveTerm says what is missing and what the calendar has", () => {
 	assert.throws(() => resolveTerm({ course: { code: "CS101" }, dates }), /needs a `term`/);
 	assert.throws(() => resolveTerm({ course: { term: { year: 2026, season: "Fall" } }, dates }), /says the term is 2026 Fall, but dates\.json has 2026 fall\. Match the year and season exactly/);
 	assert.throws(() => resolveTerm({ course: { term: { year: 2030, season: "fall" } }, dates: {} }), /dates\.json has no terms/);
+});
+
+test("optionWarnings warns when institution.timezone is unset", () => {
+	assert.deepEqual(optionWarnings({ institution: { timezone: "America/New_York" } }), []);
+	assert.deepEqual(optionWarnings({ institution: { name: "Example College" } }), [NO_TIMEZONE]);
+	assert.deepEqual(optionWarnings(), [NO_TIMEZONE]);
 });
