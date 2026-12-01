@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.3
+
+📅 _Released 1 December 2026_
+
+### Patch Changes
+
+- 📝 The starter course is now CS101 Introduction to Computing: new description, outcomes, schedule topics and readings, and a first deck about input, processing and output. The test generator's templates and the component preview use the same fictional course, with Python examples in place of HTML. (📝 [#86](https://github.com/allonsy-studio/course-kit/pull/86))
+- ✨ Add the taught-log skill: after class it records the meeting in the course's taught log on a branch, asks the instructor what landed, and drafts a class summary from the reply, ready to post or email. Its `scripts/today.js` reads the course's own calendar to say whether class met, and its settings live in a private [teaching config](skills/teaching-config.md) shared with the other teaching skills. (📝 [#83](https://github.com/allonsy-studio/course-kit/pull/83))
+
 ## 0.11.2
 
 📅 _Released 30 November 2026_
