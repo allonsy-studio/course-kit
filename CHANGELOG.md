@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.4
+
+📅 _Released 1 December 2026_
+
+### Patch Changes
+
+- 🐛 The taught-log skill rebuilds the day's entry when its uncommitted edit or branch is gone by the time the instructor replies or the follow-up fires, such as after a cloud session's files are cleared. (📝 [#88](https://github.com/allonsy-studio/course-kit/pull/88))
+- 🐛 Without `institution.timezone`, the build logs a `[course-kit]` warning that "today" is judged in UTC. The class-brief and taught-log scripts now use UTC with the same warning, instead of stopping. (📝 [#88](https://github.com/allonsy-studio/course-kit/pull/88))
+
 ## 0.11.3
 
 📅 _Released 1 December 2026_
