@@ -167,21 +167,22 @@
                 <label class="choice">
                   <input type="radio" name="3.1-choice" value="0" />
                   <span class="letter">A</span>
-                  <span>Valid and correct</span>
+                  <span>Correct</span>
                 </label>
                 <label class="choice">
                   <input type="radio" name="3.1-choice" value="1" />
                   <span class="letter">B</span>
-                  <span>Invalid</span>
+                  <span>Has a bug</span>
                 </label>
               </fieldset>
             </choice-list>
           </div>
           <fieldset class="code-lines">
             <legend class="eyebrow">Select the line that causes the problem</legend>
-            <pre class="lines"><code><label class="code-line"><input type="radio" name="3.1-line" value="0"><span class="line-code"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ul</span><span class="token punctuation">></span></span></span></label>
-<label class="code-line"><input type="radio" name="3.1-line" value="1"><span class="line-code"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">></span></span>One<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span></span></label>
-<label class="code-line"><input type="radio" name="3.1-line" value="2"><span class="line-code"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ul</span><span class="token punctuation">></span></span></span></label></code></pre>
+            <pre class="lines"><code><label class="code-line"><input type="radio" name="3.1-line" value="0"><span class="line-code">total <span class="token operator">=</span> <span class="token number">0</span></span></label>
+<label class="code-line"><input type="radio" name="3.1-line" value="1"><span class="line-code"><span class="token keyword">for</span> n <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">)</span><span class="token punctuation">:</span></span></label>
+<label class="code-line"><input type="radio" name="3.1-line" value="2"><span class="line-code">    total <span class="token operator">=</span> total <span class="token operator">+</span> n</span></label>
+<label class="code-line"><input type="radio" name="3.1-line" value="3"><span class="line-code"><span class="token keyword">print</span><span class="token punctuation">(</span>total<span class="token punctuation">)</span></span></label></code></pre>
             <label class="code-line no-line">
               <input type="radio" name="3.1-line" value="none" />
               <span>No line — it is fine as written</span>

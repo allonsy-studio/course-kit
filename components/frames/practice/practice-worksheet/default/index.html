@@ -984,10 +984,10 @@
               <p class="drag-hint">Select a term for its definition, and a link to the source it comes from.</p>
               <ul class="term-bank">
                 <li>
-                  <button type="button" popovertarget="term-1" interestfor="term-1" class="term">landmark</button>
+                  <button type="button" popovertarget="term-1" interestfor="term-1" class="term">binary</button>
                   <div id="term-1" popover="" class="term-def">
-                    <p class="term-name">landmark</p>
-                    <p>A page region with a role and a name, such as `header` or `nav`.</p>
+                    <p class="term-name">binary</p>
+                    <p>A number system with only two digits, 0 and 1.</p>
                     <a href="/course-kit/components/slides/week-1-day-1/#s2">Week 1 slide 2</a>
                   </div>
                 </li>
@@ -1019,7 +1019,7 @@
               <div id="q-1.1" data-question="1.1" data-kind="choice" data-answers='{"answer":1}' style="--tone: muted" class="question">
                 <div class="callout">
                   <div class="question-head">
-                    <p class="question-prompt"><span class="q-number">1.1</span> <span>Which element holds the page's main content?</span></p>
+                    <p class="question-prompt"><span class="q-number">1.1</span> <span>Which part of a computer carries out a program's instructions?</span></p>
                     <cite-panel class="weowl7-ac">
                       <details name="cite" class="cite">
                         <summary aria-label="Where this comes from, question 1.1">
@@ -1044,24 +1044,24 @@
                       <label class="choice">
                         <input type="radio" name="1.1-choice" value="0" />
                         <span class="letter">a</span>
-                        <span>`div`</span>
+                        <span>Memory</span>
                       </label>
                       <label class="choice">
                         <input type="radio" name="1.1-choice" value="1" />
                         <span class="letter">b</span>
-                        <span>`main`</span>
+                        <span>Processor</span>
                       </label>
                       <label class="choice">
                         <input type="radio" name="1.1-choice" value="2" />
                         <span class="letter">c</span>
-                        <span>`section`</span>
+                        <span>Keyboard</span>
                       </label>
                     </fieldset>
                   </choice-list>
 
                   <p role="status" hidden="" class="feedback"></p>
                   <div hidden="" class="why">
-                    <p>`main` is the landmark for the content that is unique to the page.</p>
+                    <p>The processor runs each instruction in turn; memory only holds them.</p>
                   </div>
                 </div>
               </div>
@@ -1070,7 +1070,7 @@
               <div id="q-1.2" data-question="1.2" data-kind="match" data-answers='{"items":["A","B"]}' style="--tone: muted" class="question">
                 <div class="callout">
                   <div class="question-head">
-                    <p class="question-prompt"><span class="q-number">1.2</span> <span>Match each element to what it is.</span></p>
+                    <p class="question-prompt"><span class="q-number">1.2</span> <span>Match each part to what it does.</span></p>
                     <cite-panel class="weowl7-ac">
                       <details name="cite" class="cite">
                         <summary aria-label="Where this comes from, question 1.2">
@@ -1089,17 +1089,17 @@
                       <ol class="bank">
                         <li draggable="true" data-letter="A">
                           <span class="letter">A</span>
-                          <span>A list of links</span>
+                          <span>Takes information in</span>
                         </li>
                         <li draggable="true" data-letter="B">
                           <span class="letter">B</span>
-                          <span>The page's footer</span>
+                          <span>Shows the result</span>
                         </li>
                       </ol>
                       <ol class="match-items">
                         <li data-drop="true">
                           <label>
-                            <span class="match-text">`nav`</span>
+                            <span class="match-text">Keyboard</span>
                             <select name="1.2-match-0" data-blank="0">
                               <option value="">—</option>
                               <option value="A">A</option>
@@ -1112,7 +1112,7 @@
                         </li>
                         <li data-drop="true">
                           <label>
-                            <span class="match-text">`footer`</span>
+                            <span class="match-text">Screen</span>
                             <select name="1.2-match-1" data-blank="1">
                               <option value="">—</option>
                               <option value="A">A</option>
@@ -1129,7 +1129,7 @@
 
                   <p role="status" hidden="" class="feedback"></p>
                   <div hidden="" class="why">
-                    <p>Each element names one kind of content.</p>
+                    <p>Each part has one job in the input, processing and output cycle.</p>
                   </div>
                 </div>
               </div>
@@ -1148,10 +1148,10 @@
             </header>
 
             <practice-question class="wco-vgu54">
-              <div id="q-2.1" data-question="2.1" data-kind="fill" data-answers='{"blanks":[["ul"],["li"]]}' style="--tone: muted" class="question">
+              <div id="q-2.1" data-question="2.1" data-kind="fill" data-answers='{"blanks":[["total"],["print"]]}' style="--tone: muted" class="question">
                 <div class="callout">
                   <div class="question-head">
-                    <p class="question-prompt"><span class="q-number">2.1</span> <span>Complete the markup.</span></p>
+                    <p class="question-prompt"><span class="q-number">2.1</span> <span>Complete the program so it prints 5.</span></p>
                     <cite-panel class="weowl7-ac">
                       <details name="cite" class="cite">
                         <summary aria-label="Where this comes from, question 2.1">
@@ -1165,31 +1165,30 @@
                     </cite-panel>
                   </div>
 
-                  <pre tabindex="0" role="region" aria-label="Code for question 2.1" class="snippet"><code><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ul</span><span class="token punctuation">></span></span>
-  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">></span></span>One<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">></span></span>
-<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ul</span><span class="token punctuation">></span></span></code></pre>
+                  <pre tabindex="0" role="region" aria-label="Code for question 2.1" class="snippet"><code>total <span class="token operator">=</span> <span class="token number">2</span> <span class="token operator">+</span> <span class="token number">3</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>total<span class="token punctuation">)</span></code></pre>
 
                   <practice-fill class="wypkyb7lq">
                     <div class="filling">
                       <p class="word-bank">
                         <span class="word-bank-label eyebrow">Word bank</span>
-                        <span draggable="true" data-word="ul" class="word">ul</span>
-                        <span draggable="true" data-word="li" class="word">li</span>
+                        <span draggable="true" data-word="total" class="word">total</span>
+                        <span draggable="true" data-word="print" class="word">print</span>
                       </p>
                       <ol class="blanks">
                         <li data-drop="true">
                           <label>
-                            <span class="blank-label">The list's tag</span>
+                            <span class="blank-label">The variable's name</span>
                             <input type="text" autocomplete="off" spellcheck="false" name="2.1-blank-0" data-blank="0" placeholder="" />
                           </label>
-                          <span hidden="" data-answer="ul" class="answer-key">Answer: ul</span>
+                          <span hidden="" data-answer="total" class="answer-key">Answer: total</span>
                         </li>
                         <li data-drop="true">
                           <label>
-                            <span class="blank-label">The child's tag</span>
+                            <span class="blank-label">The function that shows it</span>
                             <input type="text" autocomplete="off" spellcheck="false" name="2.1-blank-1" data-blank="1" placeholder="" />
                           </label>
-                          <span hidden="" data-answer="li" class="answer-key">Answer: li</span>
+                          <span hidden="" data-answer="print" class="answer-key">Answer: print</span>
                         </li>
                       </ol>
                     </div>
@@ -1197,7 +1196,7 @@
 
                   <p role="status" hidden="" class="feedback"></p>
                   <div hidden="" class="why">
-                    <p>A list's only valid child is `li`.</p>
+                    <p>A variable holds the sum, and `print` shows it.</p>
                   </div>
                 </div>
               </div>
@@ -1206,7 +1205,7 @@
               <div id="q-2.2" data-question="2.2" data-kind="grid" data-answers='{"rows":[0,1]}' style="--tone: muted" class="question">
                 <div class="callout">
                   <div class="question-head">
-                    <p class="question-prompt"><span class="q-number">2.2</span> <span>Which column does each element belong in?</span></p>
+                    <p class="question-prompt"><span class="q-number">2.2</span> <span>Which column does each value belong in?</span></p>
                     <cite-panel class="weowl7-ac">
                       <details name="cite" class="cite">
                         <summary aria-label="Where this comes from, question 2.2">
@@ -1224,44 +1223,44 @@
                     <table class="grid">
                       <thead>
                         <tr>
-                          <th scope="col">Element</th>
-                          <th scope="col">Block</th>
-                          <th scope="col">Inline</th>
+                          <th scope="col">Value</th>
+                          <th scope="col">Whole number</th>
+                          <th scope="col">Decimal</th>
                         </tr>
                       </thead>
                       <tbody>
                         <tr data-row="0">
                           <th scope="row">
-                            <span>`p`</span>
-                            <span hidden="" data-answer="Block" class="answer-key">Answer: Block</span>
+                            <span>`7`</span>
+                            <span hidden="" data-answer="Whole number" class="answer-key">Answer: Whole number</span>
                           </th>
                           <td>
                             <label>
-                              <span class="sr-only">Block</span>
+                              <span class="sr-only">Whole number</span>
                               <input type="radio" name="2.2-row-0" value="0" />
                             </label>
                           </td>
                           <td>
                             <label>
-                              <span class="sr-only">Inline</span>
+                              <span class="sr-only">Decimal</span>
                               <input type="radio" name="2.2-row-0" value="1" />
                             </label>
                           </td>
                         </tr>
                         <tr data-row="1">
                           <th scope="row">
-                            <span>`span`</span>
-                            <span hidden="" data-answer="Inline" class="answer-key">Answer: Inline</span>
+                            <span>`2.5`</span>
+                            <span hidden="" data-answer="Decimal" class="answer-key">Answer: Decimal</span>
                           </th>
                           <td>
                             <label>
-                              <span class="sr-only">Block</span>
+                              <span class="sr-only">Whole number</span>
                               <input type="radio" name="2.2-row-1" value="0" />
                             </label>
                           </td>
                           <td>
                             <label>
-                              <span class="sr-only">Inline</span>
+                              <span class="sr-only">Decimal</span>
                               <input type="radio" name="2.2-row-1" value="1" />
                             </label>
                           </td>
@@ -1272,16 +1271,16 @@
 
                   <p role="status" hidden="" class="feedback"></p>
                   <div hidden="" class="why">
-                    <p>Block elements start a new line.</p>
+                    <p>A whole number has no decimal point.</p>
                   </div>
                 </div>
               </div>
             </practice-question>
             <practice-question class="wco-vgu54">
-              <div id="q-2.3" data-question="2.3" data-kind="tree" data-answers='{"blanks":[["li"]]}' style="--tone: muted" class="question">
+              <div id="q-2.3" data-question="2.3" data-kind="tree" data-answers='{"blanks":[["+"]]}' style="--tone: muted" class="question">
                 <div class="callout">
                   <div class="question-head">
-                    <p class="question-prompt"><span class="q-number">2.3</span> <span>Fill in the tree for this markup.</span></p>
+                    <p class="question-prompt"><span class="q-number">2.3</span> <span>Fill in the tree for this expression.</span></p>
                     <cite-panel class="weowl7-ac">
                       <details name="cite" class="cite">
                         <summary aria-label="Where this comes from, question 2.3">
@@ -1297,17 +1296,17 @@
 
                   <practice-tree class="wz9o12pan">
                     <div class="tree-question">
-                      <pre tabindex="0" role="region" aria-label="Code for question 2.3" class="snippet"><code>&lt;ul&gt;&lt;li&gt;One&lt;/li&gt;&lt;/ul&gt;</code></pre>
+                      <pre tabindex="0" role="region" aria-label="Code for question 2.3" class="snippet"><code>(2 + 3) * 4</code></pre>
                       <ul class="dom-tree">
                         <li style="--depth: 0">
-                          <span class="node">ul</span>
+                          <span class="node">times</span>
                         </li>
                         <li style="--depth: 1">
                           <label class="node node-blank">
-                            <span class="sr-only">Blank 1 — the list item</span>
+                            <span class="sr-only">Blank 1 — the addition, done first</span>
                             <input type="text" autocomplete="off" spellcheck="false" size="8" name="2.3-blank-0" data-blank="0" />
                           </label>
-                          <span hidden="" data-answer="li" class="answer-key">Answer: li</span>
+                          <span hidden="" data-answer="+" class="answer-key">Answer: +</span>
                         </li>
                       </ul>
                     </div>
@@ -1315,7 +1314,7 @@
 
                   <p role="status" hidden="" class="feedback"></p>
                   <div hidden="" class="why">
-                    <p>A tree shows each element inside its parent.</p>
+                    <p>A tree shows each operation above the values it combines.</p>
                   </div>
                 </div>
               </div>
@@ -1332,8 +1331,8 @@
               <h2><span class="section-number">Section 3:</span> <span>Judge and self-check</span></h2>
               <p class="blurb"></p>
               <ul class="legend">
-                <li><span class="letter">A</span> <span>Valid and correct</span></li>
-                <li><span class="letter">B</span> <span>Invalid</span></li>
+                <li><span class="letter">A</span> <span>Correct</span></li>
+                <li><span class="letter">B</span> <span>Has a bug</span></li>
               </ul>
             </header>
 
@@ -1341,7 +1340,7 @@
               <div id="q-3.1" data-question="3.1" data-kind="judge" data-answers='{"answer":1,"lines":[1]}' style="--tone: muted" class="question">
                 <div class="callout">
                   <div class="question-head">
-                    <p class="question-prompt"><span class="q-number">3.1</span> <span>Is this markup valid and correct?</span></p>
+                    <p class="question-prompt"><span class="q-number">3.1</span> <span>Does this program print 10?</span></p>
                     <cite-panel class="weowl7-ac">
                       <details name="cite" class="cite">
                         <summary aria-label="Where this comes from, question 3.1">
@@ -1364,21 +1363,22 @@
                             <label class="choice">
                               <input type="radio" name="3.1-choice" value="0" />
                               <span class="letter">A</span>
-                              <span>Valid and correct</span>
+                              <span>Correct</span>
                             </label>
                             <label class="choice">
                               <input type="radio" name="3.1-choice" value="1" />
                               <span class="letter">B</span>
-                              <span>Invalid</span>
+                              <span>Has a bug</span>
                             </label>
                           </fieldset>
                         </choice-list>
                       </div>
                       <fieldset class="code-lines">
                         <legend class="eyebrow">Select the line that causes the problem</legend>
-                        <pre class="lines"><code><label class="code-line"><input type="radio" name="3.1-line" value="0"><span class="line-code"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ul</span><span class="token punctuation">></span></span></span></label>
-<label class="code-line"><input type="radio" name="3.1-line" value="1"><span class="line-code"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">></span></span>One<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span></span></label>
-<label class="code-line"><input type="radio" name="3.1-line" value="2"><span class="line-code"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ul</span><span class="token punctuation">></span></span></span></label></code></pre>
+                        <pre class="lines"><code><label class="code-line"><input type="radio" name="3.1-line" value="0"><span class="line-code">total <span class="token operator">=</span> <span class="token number">0</span></span></label>
+<label class="code-line"><input type="radio" name="3.1-line" value="1"><span class="line-code"><span class="token keyword">for</span> n <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">)</span><span class="token punctuation">:</span></span></label>
+<label class="code-line"><input type="radio" name="3.1-line" value="2"><span class="line-code">    total <span class="token operator">=</span> total <span class="token operator">+</span> n</span></label>
+<label class="code-line"><input type="radio" name="3.1-line" value="3"><span class="line-code"><span class="token keyword">print</span><span class="token punctuation">(</span>total<span class="token punctuation">)</span></span></label></code></pre>
                         <label class="code-line no-line">
                           <input type="radio" name="3.1-line" value="none" />
                           <span>No line — it is fine as written</span>
@@ -1389,7 +1389,7 @@
 
                   <p role="status" hidden="" class="feedback"></p>
                   <div hidden="" class="why">
-                    <p>A list may only hold `li` elements.</p>
+                    <p>`range(1, 4)` stops before 4, so it adds only 1, 2 and 3.</p>
                   </div>
                 </div>
               </div>
@@ -1398,7 +1398,7 @@
               <div id="q-3.2" data-question="3.2" data-kind="selfcheck" data-answers="{}" style="--tone: muted" class="question">
                 <div class="callout">
                   <div class="question-head">
-                    <p class="question-prompt"><span class="q-number">3.2</span> <span>Explain why a heading level should not be chosen for its size.</span></p>
+                    <p class="question-prompt"><span class="q-number">3.2</span> <span>Explain why a computer stores everything as binary.</span></p>
                     <cite-panel class="weowl7-ac">
                       <details name="cite" class="cite">
                         <summary aria-label="Where this comes from, question 3.2">
@@ -1418,11 +1418,11 @@
                         <details data-reveal="">
                           <summary>Show the answer</summary>
                           <ul class="reveal">
-                            <li>Headings are an outline; the level says where the section sits in it.</li>
+                            <li>Its circuits have two states, on and off, so two digits are enough to describe them.</li>
                           </ul>
                           <p class="check-title">Check yourself</p>
                           <ul class="checklist">
-                            <li>I mentioned the outline.</li>
+                            <li>I mentioned the two states.</li>
                           </ul>
                         </details>
                       </div>
