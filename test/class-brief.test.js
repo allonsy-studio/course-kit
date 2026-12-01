@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { briefContext, briefDates, configTimezone, deckFacts, pagesSite } from "../skills/class-brief/scripts/context.js";
+import { briefContext, briefDates, configTimezone, deckFacts, pagesSite, resolveTimezone } from "../skills/class-brief/scripts/context.js";
 
 const starter = path.resolve(import.meta.dirname, "../examples/starter");
 const zone = "America/New_York";
@@ -30,11 +30,15 @@ test("a run delayed past midnight still briefs the day after the evening it was 
 	assert.deepEqual([today.date, tomorrow.date, lateRun], ["2026-09-02", "2026-09-03", true]);
 });
 
-test("the time zone comes from the Eleventy config, and its absence is named", () => {
+test("the time zone comes from the Eleventy config, then the fallback, then UTC with a warning", () => {
 	assert.equal(configTimezone(starter), zone);
 	const empty = fs.mkdtempSync(path.join(os.tmpdir(), "class-brief-"));
 	assert.equal(configTimezone(empty), "");
-	assert.throws(() => briefContext({ repo: empty }), /No time zone/);
+	assert.deepEqual(resolveTimezone(starter, "America/Chicago"), { timeZone: zone });
+	assert.deepEqual(resolveTimezone(empty, "America/Chicago"), { timeZone: "America/Chicago" });
+	const { timeZone, warning } = resolveTimezone(empty);
+	assert.equal(timeZone, "UTC");
+	assert.match(warning, /institution\.timezone is not set/);
 });
 
 test("the deck address follows the origin's GitHub Pages site", () => {

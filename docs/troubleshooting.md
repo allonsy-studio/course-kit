@@ -12,6 +12,7 @@ When a build fails, Eleventy prints a block of text. **Read the first lines**: t
 | `dates.json has no terms` | `dates.json` is missing or empty. | Add your term's calendar. See [Data files](data-files.md#datesjson). |
 | `_data/schedule.json could not be read as JSON` | A typing mistake in that file. | Look for a missing or extra comma, quote or bracket. **A comma after the last item in a list is not allowed.** The text in parentheses points near the spot. |
 | `courseKit: unknown option` | A misspelled option in `eleventy.config.js`. | The message suggests the right name, or lists them all. |
+| `[course-kit] institution.timezone is not set` | The build judges "today" in UTC. | Set `institution.timezone` in `eleventy.config.js`, such as `America/New_York`. |
 | `institution.timezone … is not a time zone name` | The time zone is not one computers know. | Use a name such as `America/New_York` or `America/Chicago`. |
 | `demos.runtime … must be one of` | An option has a value that does not exist. | Use one of the values listed. |
 | `needs the @pyscript/core package` | You asked for Python demos, and the packages are not installed. | Run `npm install @pyscript/core pyodide`. |

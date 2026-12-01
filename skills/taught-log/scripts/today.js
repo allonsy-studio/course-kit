@@ -2,14 +2,14 @@
 /**
  * Whether a course met on a date, from its own lesson calendar, plus its next meeting.
  * Run from the course repo root: `node <kit>/skills/taught-log/scripts/today.js [--timezone America/New_York]`.
- * The course's `institution.timezone` wins; `--timezone` is the fallback.
+ * The course's `institution.timezone` wins, then `--timezone`, then UTC with a warning on stderr.
  */
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
 import { buildLessons, DEFAULT_DAYS, readCourseData, resolveTerm } from "../../../lib/data/index.js";
-import { configTimezone } from "../../class-brief/scripts/context.js";
+import { resolveTimezone } from "../../class-brief/scripts/context.js";
 
 /**
  * @param {Date} now
@@ -61,8 +61,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
 		},
 	});
 	try {
-		const timeZone = configTimezone(process.cwd()) || values.timezone;
-		if (!values.date && !timeZone) throw new Error("No time zone: set institution.timezone in eleventy.config.js, or timezone in the teaching config.");
+		const { timeZone, warning } = resolveTimezone(process.cwd(), values.timezone);
+		if (warning && !values.date) console.warn(warning);
 		const day = localDay(values.date ? new Date(`${values.date}T12:00:00Z`) : new Date(), values.date ? "UTC" : timeZone);
 		const data = readCourseData(path.resolve(values.data));
 		console.log(JSON.stringify(classOn({ data, ...day }), null, 1));

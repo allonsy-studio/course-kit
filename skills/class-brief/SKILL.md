@@ -136,6 +136,6 @@ After the briefs are delivered, send one message (and make it your final reply):
 
 | Message | Meaning |
 |---|---|
-| `No time zone` | Set `institution.timezone` in the course's `eleventy.config.js`, or pass `--timezone` (from the settings' `timezone`). |
+| `institution.timezone is not set` | A warning, not a failure: the run used UTC. Say so once in the final message. The fix is `institution.timezone` in the course's `eleventy.config.js`, or `--timezone` from the settings' `timezone`. |
 | `course.json says the term is …` | `course.json`'s term isn't in `dates.json`. Report it in the final message; don't fix it. |
 | `Cannot find module …/skills/class-brief/…` | The course's kit predates this skill. Propose updating `@allons-y/course-kit` in the final message, and read the skill from the kit's repo for this run. |

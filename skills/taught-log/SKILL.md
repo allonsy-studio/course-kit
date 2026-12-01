@@ -64,7 +64,7 @@ KIT below is `node_modules/@allons-y/course-kit`.
 node KIT/skills/taught-log/scripts/today.js --timezone <the config's timezone>
 ```
 
-Leave `--timezone` off when the config has none. The script judges the day in `institution.timezone` from the course's `eleventy.config.js`, falls back to `--timezone`, and stops with a message when neither is set; send that message as `CODE: <message>` and go to the next course. Its `date` is TODAY for the rest of the steps. It prints JSON with a `status`:
+Leave `--timezone` off when the config has none. The script judges the day in `institution.timezone` from the course's `eleventy.config.js`, falls back to `--timezone`, and uses UTC when neither is set. In that case it prints a warning on stderr: keep going, and put `CODE: <warning>` on its own line at the top of your next message to the instructor. Its `date` is TODAY for the rest of the steps. It prints JSON with a `status`:
 
 | `status` | What to do |
 |---|---|
@@ -109,22 +109,24 @@ Then schedule a follow-up about 23 hours out (`send_later`, 1380 minutes, where 
 
 ### 8. If the instructor replies before the follow-up
 
-1. On `taught-log/<TODAY>`, in today's entry: put what did not land in the "didn't land" field and what they already knew in the "already knew" field, in the instructor's words. Leave a field alone when the reply says nothing about it. When `priorCourses` is set, record prior knowledge verbatim, not summarized.
-2. Set the entry to CONFIRMED with TODAY. The slide they stopped on and any homework go in the class summary, not the log.
-3. `yarn lint`; fix only what your edit caused.
-4. Commit LOG alone as `docs(taught-log): confirm <TODAY>`, push the branch, and open a pull request against `main` titled `docs(taught-log): <TODAY>` with one or two plain sentences on what was recorded. Follow [commits](#commits-and-pull-requests).
-5. Cancel the follow-up from step 7.
-6. Draft the [class summary](reference/class-summary.md).
-7. Reply as in [the reply](reference/class-summary.md#the-reply), first line `Recorded. PR opened: <PR URL>`. End the turn.
+1. If the branch or today's uncommitted entry is gone, rebuild it as in [step 9](#9-when-the-follow-up-fires), item 2.
+2. On `taught-log/<TODAY>`, in today's entry: put what did not land in the "didn't land" field and what they already knew in the "already knew" field, in the instructor's words. Leave a field alone when the reply says nothing about it. When `priorCourses` is set, record prior knowledge verbatim, not summarized.
+3. Set the entry to CONFIRMED with TODAY. The slide they stopped on and any homework go in the class summary, not the log.
+4. `yarn lint`; fix only what your edit caused.
+5. Commit LOG alone as `docs(taught-log): confirm <TODAY>`, push the branch, and open a pull request against `main` titled `docs(taught-log): <TODAY>` with one or two plain sentences on what was recorded. Follow [commits](#commits-and-pull-requests).
+6. Cancel the follow-up from step 7.
+7. Draft the [class summary](reference/class-summary.md).
+8. Reply as in [the reply](reference/class-summary.md#the-reply), first line `Recorded. PR opened: <PR URL>`. End the turn.
 
 ### 9. When the follow-up fires
 
 Take CODE and the date from the follow-up message.
 
 1. Run `git fetch origin`, then `git log --oneline origin/main..origin/taught-log/<DATE> --grep "<DATE>"`. If it lists a commit, step 8 ran. Reply `Already committed and PR open: <PR URL>. Nothing to do.` and end.
-2. Otherwise read the entry: CONFIRMED commits as `docs(taught-log): confirm <DATE>`, UNVERIFIED as `docs(taught-log): record <DATE> as taught`.
-3. Commit LOG alone, push, and open a pull request titled `docs(taught-log): <DATE>` saying what was recorded and whether it is confirmed or awaiting confirmation. Follow [commits](#commits-and-pull-requests).
-4. Reply with one line, `Committed. PR opened: <PR URL>`, and end. No class summary: it waits for the instructor's feedback.
+2. If the branch `taught-log/<DATE>` is missing here, or LOG on it has no uncommitted change for DATE (the session's files were cleared during the wait), rebuild the entry: do step 2, create `taught-log/<DATE>` fresh from `main` (skip step 4's check), then do steps 5 and 6. Use `today.js --date <DATE>` for the week and day in place of step 3, and DATE wherever a step says TODAY. The rebuilt entry is UNVERIFIED.
+3. Read the entry: CONFIRMED commits as `docs(taught-log): confirm <DATE>`, UNVERIFIED as `docs(taught-log): record <DATE> as taught`.
+4. Commit LOG alone, push, and open a pull request titled `docs(taught-log): <DATE>` saying what was recorded and whether it is confirmed or awaiting confirmation. Follow [commits](#commits-and-pull-requests).
+5. Reply with one line, `Committed. PR opened: <PR URL>`, and end. No class summary: it waits for the instructor's feedback.
 
 ### 10. If the instructor replies after the pull request is open
 
