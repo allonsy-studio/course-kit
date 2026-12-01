@@ -20,11 +20,11 @@ The sources are the slides, the taught log and the calendar. Decks may not carry
 
 ## Settings
 
-The skill reads the same teaching settings as the other instructor skills; see [teaching settings](../../docs/teaching-config.md). A local run reads the file at `$COURSE_KIT_TEACHING` (default `~/.config/course-kit/teaching.json`). A cloud run has no such file, so its prompt pastes the same JSON. It uses:
+The skill reads the same teaching settings as the other instructor skills; see [teaching settings](../teaching-config.md). A local run reads the file at `$COURSE_KIT_TEACHING` (default `~/.config/course-kit/teaching.json`). A cloud run has no such file, so its prompt pastes the same JSON. It uses:
 
 | Key | Use |
 |---|---|
-| `courses[].code` | The course, as the instructor says it (`CS-180`). |
+| `courses[].code` | The course, as the instructor says it (`CS-101`). |
 | `courses[].repo` | `owner/name` of the course repo. |
 | `courses[].deckUrl` | Optional. A deck address with `{week}` and `{day}`. Default: the repo's GitHub Pages address plus `/slides/week-{week}-day-{day}/`. |
 | `courses[].classBrief.emailTo` | Optional. Where to email the brief, through the mail connector the run has. Without it, the brief goes in the final message. |
