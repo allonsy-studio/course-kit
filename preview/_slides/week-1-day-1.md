@@ -1,17 +1,17 @@
 ---
-title: How the web works
+title: What is a computer?
 ---
 
 >>> slide vocab
 ::: eyebrow
 - Vocabulary · Basics
 :::
-# landmark
+# binary
 
-A page region with a role and a name, such as `header` or `nav`.
+A number system with only two digits, 0 and 1.
 
 ::: example
-`<nav aria-label="Site">`
+`1011` is eleven: 8 + 2 + 1.
 :::
 >>>
 
@@ -19,7 +19,7 @@ A page region with a role and a name, such as `header` or `nav`.
 ::: eyebrow
 - Vocabulary · Basics
 :::
-# alt text
+# algorithm
 
-A short description of an image, read aloud when the image can't be seen.
+A list of steps that solves a problem, in an order that always works.
 >>>

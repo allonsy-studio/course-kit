@@ -62,7 +62,7 @@ test("the 404 page says the page is missing, links to the site's pages and stays
 
 test("the home page shows the course, the instructor, the syllabus and the policies", () => {
 	const html = pages["/"];
-	for (const text of ["CS101", "Introduction to Web Publishing", "Dr. Sam Example", "Science Hall 210", "Syllabus", "Grade weighting", "Attendance"]) {
+	for (const text of ["CS101", "Introduction to Computing", "Dr. Sam Example", "Science Hall 210", "Syllabus", "Grade weighting", "Attendance"]) {
 		assert.ok(html.includes(text), `home page is missing "${text}"`);
 	}
 });

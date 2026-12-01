@@ -34,9 +34,9 @@ test("a multiple-choice item shows its answer only in the key", () => {
 
 test("items remember their wording, for the worksheet check", () => {
 	resetStems();
-	mc(1, "Which <b>element</b> holds the main content?", ["x"], 0, false);
-	termMatch({ terms: [["DOM", 0]], defs: ["The browser's tree of the page."], key: false });
-	assert.deepEqual(recordedStems(), ["Which element holds the main content?", "The browser's tree of the page."]);
+	mc(1, "Which <b>part</b> runs a program's instructions?", ["x"], 0, false);
+	termMatch({ terms: [["CPU", 0]], defs: ["The part that carries out each instruction."], key: false });
+	assert.deepEqual(recordedStems(), ["Which part runs a program's instructions?", "The part that carries out each instruction."]);
 	resetStems();
 	assert.deepEqual(recordedStems(), []);
 });
@@ -65,14 +65,14 @@ test("the scan finds a test, a key or a content file in the repository, and pass
 });
 
 test("the overlap check flags a copied question and passes a new one", () => {
-	const stems = ["Which element is the landmark for the main content of a page?"];
-	assert.equal(overlap(stems, "Which element is the landmark for the main content of a page? main").length, 1);
-	assert.equal(overlap(stems, "Name the region element that wraps what is unique to this document.").length, 0);
+	const stems = ["Which part of a computer carries out the instructions in a program?"];
+	assert.equal(overlap(stems, "Which part of a computer carries out the instructions in a program? processor").length, 1);
+	assert.equal(overlap(stems, "Name the component that follows each step of the code you write.").length, 0);
 });
 
 test("a new test builds into the private folder, with a marker, a key, and its question list", async () => {
 	const out = tmp();
-	const made = scaffold({ course: "cs101", name: "test-1", title: "Test 1: HTML", out });
+	const made = scaffold({ course: "cs101", name: "test-1", title: "Test 1: Binary", out });
 	assert.ok(fs.existsSync(made.content) && fs.existsSync(made.draft));
 	assert.throws(() => scaffold({ course: "cs101", name: "test-1", title: "Again", out }), /exists/);
 
@@ -93,7 +93,7 @@ test("a new test builds into the private folder, with a marker, a key, and its q
 	assert.match(scanKey, /<td class="q">Bonus<\/td>.*<td class="p">\+1<\/td>/);
 	assert.match(fs.readFileSync(path.join(out, "test-1-verify.txt"), "utf8"), /^test-generator:private/);
 	const stems = JSON.parse(fs.readFileSync(path.join(out, "test-1-stems.json"), "utf8"));
-	assert.ok(stems.some((stem) => /main content/.test(stem)));
+	assert.ok(stems.some((stem) => /one bit hold/.test(stem)));
 });
 
 test("a build into a repository is refused", () => {

@@ -38,7 +38,7 @@ describe("the footer's course name", () => {
 		cy.viewport(...VIEWPORTS.desktop);
 		cy.visit("/components/examples/home/");
 		cy.get("footer .course a").then(($link) => {
-			expect($link[0].textContent.replace(/\s+/g, " ").trim(), "accessible name").to.equal("CS101: Introduction to Web Publishing");
+			expect($link[0].textContent.replace(/\s+/g, " ").trim(), "accessible name").to.equal("CS101: Introduction to Computing");
 			expect($link[0].innerText, "rendered text").to.not.match(/\n/);
 			expect(style($link[0]).display, "display").to.equal("inline-block");
 			expect($link[0].getBoundingClientRect().height, "target height").to.be.at.least(TARGET_MIN);

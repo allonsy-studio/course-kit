@@ -5,7 +5,7 @@ The deck dialect (`lib/markdown.js`) accepts five slide kinds on
 kind fails the build. The kind lands on `data-kind`; `deck.css` styles it.
 
 **Vocabulary slides** are for concepts: a word a student needs to understand, such
-as node, event, or bubbling. A named property, method, or function you write in
+as variable, loop, or binary. A named property, method, or function you write in
 code is an **API slide** instead (below). A new term is introduced on its own `vocab` slide,
 styled as a dictionary entry on its own teal-blue background: the word as an `#`
 heading, one or two plain sentences as the
@@ -18,15 +18,15 @@ two slides.
 Vocabulary
 :::
 
-# node
+# variable
 
-A single object in the DOM tree: an element, a piece of text, or a comment.
+A name that holds a value, so a program can use the value again later.
 
 ::: example
-`document.querySelector("li")` returns one.
+`count = 0` makes a variable named `count`.
 :::
 
-::: notes Vocab: node (20 s, inside the next block)
+::: notes Vocab: variable (20 s, inside the next block)
 - Say the word, read the definition, move on. No questions yet.
 :::
 
@@ -42,39 +42,39 @@ from how the deck itself teaches the term, so the two never disagree.
 
 **API slides.** A property, method, or function gets its own `api` slide on a
 dark slate ground, in monospace: the class it belongs to in the eyebrow
-(`API · Node`), the name as the `#` heading, `::: meta` for the kind and what it
+(`API · Built-in`), the name as the `#` heading, `::: meta` for the kind and what it
 returns, `::: sig` for how it is written, one or two sentences of definition, and
-an optional `::: example`, and a `::: ref` link to the reference page (MDN for browser APIs, the language's manual otherwise). The same rules as vocabulary: one name per slide,
+an optional `::: example`, and a `::: ref` link to the reference page (the language's manual, such as the Python docs, or MDN for browser APIs). The same rules as vocabulary: one name per slide,
 immediately before the first slide that uses it, and its note borrows about 20
 seconds from the block that follows.
 
 ```markdown
 >>> slide api
 ::: eyebrow
-API · Node
+API · Built-in
 :::
 
-# childNodes
+# len
 
 ::: meta
-property · read-only · returns a `NodeList`
+function · returns an `int`
 :::
 
 ::: sig
-`node.childNodes`
+`len(sequence)`
 :::
 
-Every child node of a node: elements, text, and the whitespace between tags.
+The number of items in a list, a string, or another sequence.
 
 ::: example
-`ul.childNodes.length` is `5` for a `ul` with two `li` elements.
+`len("binary")` is `6`.
 :::
 
 ::: ref
-[MDN: childNodes](https://developer.mozilla.org/en-US/docs/Web/API/Node/childNodes)
+[Python docs: len](https://docs.python.org/3/library/functions.html#len)
 :::
 
-::: notes API: childNodes (20 s, inside the next block)
+::: notes API: len (20 s, inside the next block)
 - Say what it belongs to and what it returns, then move on.
 :::
 

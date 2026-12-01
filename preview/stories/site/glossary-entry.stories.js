@@ -4,9 +4,9 @@ export const Default = {
 	wrap: "<dl>{story}</dl>",
 	args: {
 		entry: {
-			term: "landmark",
-			definition: "A page region with a role and a name, such as <code>header</code> or <code>nav</code>.",
-			example: "<code>&lt;nav aria-label=\"Site\"&gt;</code>",
+			term: "binary",
+			definition: "A number system with only two digits, 0 and 1.",
+			example: "<code>1011</code> is eleven: 8 + 2 + 1.",
 			tags: { test: [{ label: "Test 1" }], chapter: [], meeting: [{ label: "Week 1" }], topic: [] },
 			taught: [{ href: "/slides/week-1-day-1/", week: 1, weekday: "Tuesday", slide: 2 }],
 		},

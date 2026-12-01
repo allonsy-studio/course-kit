@@ -12,7 +12,7 @@ export const Default = {
 		kinds,
 		items: [
 			{ title: "Chapter 1", href: "#", kind: "reading", check: "Answer the review questions", dueLabel: "Tue, Sep 1" },
-			{ title: "MDN: HTML basics", href: "#", kind: "practice" },
+			{ title: "Binary basics", href: "#", kind: "practice" },
 			{ title: "Course syllabus", kind: "graded" },
 		],
 	},
