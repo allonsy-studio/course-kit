@@ -5,6 +5,10 @@
 
 import { createContext, useContext } from "react";
 
+import { createHttpSettingsApi } from "../pages/settings/api/http.js";
+import type { SettingsApi } from "../pages/settings/api/types.js";
+import { ValidationError } from "../pages/settings/api/types.js";
+
 /** A course the instructor teaches, as the top-bar switcher lists it. */
 export interface CourseSummary {
 	/** Permanent course ID. */
@@ -43,7 +47,7 @@ export interface SetupStatus {
  * Everything the dashboard reads or writes goes through this interface, so pages never call `fetch` directly and tests and
  * the sample data can stand in for the local server.
  */
-export interface DashboardApi {
+export interface DashboardApi extends SettingsApi {
 	listCourses(): Promise<CourseSummary[]>;
 	getSetupStatus(): Promise<SetupStatus>;
 }
@@ -72,9 +76,18 @@ export function createHttpApi(baseUrl = "/api", fetcher: typeof fetch = fetch): 
 		}
 		return (await res.json()) as T;
 	}
+	/** Sends JSON; a 422 answer carries field messages and becomes a ValidationError. */
+	async function request<T>(method: "GET" | "PUT" | "POST", path: string, body?: unknown): Promise<T> {
+		if (method === "GET") return get<T>(path);
+		const res = await fetcher(`${baseUrl}${path}`, { method, headers: { Accept: "application/json", "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+		if (res.status === 422) throw new ValidationError(((await res.json()) as { fields: Record<string, string> }).fields);
+		if (!res.ok) throw new ApiError(res.status, `${method} ${path} failed with ${res.status}`);
+		return (res.status === 204 ? undefined : await res.json()) as T;
+	}
 	return {
 		listCourses: () => get<CourseSummary[]>("/courses"),
 		getSetupStatus: () => get<SetupStatus>("/setup"),
+		...createHttpSettingsApi(request),
 	};
 }
 
