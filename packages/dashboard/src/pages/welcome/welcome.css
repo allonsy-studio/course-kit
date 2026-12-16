@@ -1,0 +1,195 @@
+/**
+ * Copyright 2026 Allons-y Studio
+ * SPDX-License-Identifier: MPL-2.0
+ */
+
+/*
+ * Progress segments and cards share one column grid, so each segment sits over its card. Cards use subgrid rows so
+ * their status, title, summary and button line up across the row.
+ */
+.ck-welcome-setup {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	column-gap: var(--ck-space-4);
+}
+
+.ck-setup-progress,
+.ck-welcome-setup__cards {
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: subgrid;
+}
+
+.ck-setup-progress__segment {
+	display: block;
+	height: 10px;
+	border-radius: 999px;
+	background: var(--ck-surface-placeholder);
+	overflow: hidden;
+}
+
+.ck-setup-progress__fill {
+	display: block;
+	height: 100%;
+	background: var(--ck-progress);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.ck-setup-progress__fill {
+		transition: width 0.3s ease-out;
+	}
+}
+
+.ck-setup-progress__text {
+	grid-column: 1 / -1;
+	margin: 6px 0 10px;
+}
+
+.ck-welcome-setup__cards {
+	grid-template-rows: repeat(4, auto);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.ck-setup-card {
+	display: grid;
+	grid-template-rows: subgrid;
+	grid-row: span 4;
+	row-gap: 10px;
+	align-content: start;
+	border: 1.5px solid var(--ck-border);
+	border-radius: var(--ck-radius-box);
+	padding: 14px;
+	background: var(--ck-surface-raised);
+}
+
+/* The heading comes first in the source for heading navigation; the status line shows above it. */
+.ck-setup-card__status {
+	grid-row: 1;
+	display: flex;
+	align-items: center;
+	gap: var(--ck-space-1);
+}
+
+.ck-setup-card__title {
+	grid-row: 2;
+	font-size: 1.25rem;
+}
+
+.ck-setup-card__summary {
+	grid-row: 3;
+	font-size: 0.875rem;
+}
+
+.ck-setup-card__action {
+	grid-row: 4;
+	align-self: end;
+}
+
+.ck-setup-card--done {
+	border-color: var(--ck-border-quiet);
+	background: var(--ck-surface-panel);
+}
+
+.ck-setup-card--done .ck-setup-card__status,
+.ck-setup-card--doing .ck-setup-card__status {
+	font-weight: 700;
+	color: var(--ck-ink);
+}
+
+.ck-setup-card--next {
+	border: 2.5px solid var(--ck-primary);
+	padding: 13px;
+}
+
+@media (max-width: 720px) {
+	.ck-welcome-setup,
+	.ck-welcome-setup__cards {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ck-setup-progress {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		column-gap: var(--ck-space-2);
+	}
+
+	.ck-welcome-setup__cards {
+		grid-template-rows: none;
+		row-gap: var(--ck-space-4);
+	}
+
+	.ck-setup-card {
+		grid-template-rows: none;
+		grid-row: auto;
+	}
+
+	.ck-setup-card > * {
+		grid-row: auto;
+	}
+
+	.ck-setup-card__status {
+		order: -1;
+	}
+}
+
+/* Other ways in */
+.ck-welcome-other {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--ck-space-3);
+}
+
+.ck-welcome-other > p {
+	flex: 1 1 300px;
+}
+
+.ck-welcome-other__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ck-space-3);
+	margin-left: auto;
+}
+
+/* Loading skeleton, in the shape of the three cards; no shimmer. */
+.ck-welcome-loading__cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: var(--ck-space-4);
+}
+
+.ck-welcome-loading__cards span {
+	display: block;
+	height: 170px;
+	border-radius: var(--ck-radius-box);
+	background: var(--ck-surface-placeholder);
+}
+
+.ck-welcome-loading p {
+	margin-top: var(--ck-space-2);
+	min-height: 1.5em;
+}
+
+/* Callouts: flat fills and a full border, no accent bars. */
+.ck-callout {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--ck-space-2);
+	border: 2px solid var(--ck-error);
+	border-radius: var(--ck-radius-box);
+	padding: var(--ck-space-3) 14px;
+	background: var(--ck-surface-raised);
+}
+
+.ck-callout__title {
+	display: flex;
+	align-items: center;
+	gap: var(--ck-space-2);
+	font-size: 1.0625rem;
+}
+
+.ck-callout code {
+	font-size: 0.9375em;
+}

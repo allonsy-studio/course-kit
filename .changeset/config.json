@@ -12,6 +12,8 @@
   "linked": [],
   "access": "public",
   "updateInternalDependencies": "patch",
-  "ignore": [],
+  "ignore": [
+    "@allons-y/course-kit-dashboard"
+  ],
   "baseBranch": "main"
 }
