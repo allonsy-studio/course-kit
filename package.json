@@ -15,6 +15,8 @@
     "plugins/*"
   ],
   "scripts": {
+    "build": "yarn workspaces foreach -A run build",
+    "typecheck": "tsc -p tsconfig.test.json",
     "test": "yarn workspaces foreach -A run test",
     "coverage": "c8 yarn test",
     "lint": "opx lint",
@@ -28,19 +30,22 @@
     "docs:test": "yarn workspace @allons-y/course-kit run docs:test",
     "changeset": "opx release add",
     "version": "opx release version && yarn install --mode update-lockfile",
-    "release": "opx release publish"
+    "release": "opx release publish",
+    "dashboard": "yarn workspace @allons-y/course-kit-dashboard run dev"
   },
   "devDependencies": {
     "@allons-y/opx-cli": "^0.2.0",
     "@allons-y/opx-lint-js": "^1.0.0",
     "@allons-y/opx-lint-json": "^0.1.0",
     "@allons-y/opx-lint-md": "^0.1.0",
+    "@allons-y/opx-lint-ts": "^0.1.1",
     "@allons-y/opx-release": "^0.1.1",
     "c8": "^12.0.0",
     "eslint": "^10.11.0",
     "eslint-plugin-license-header": "^0.9.0",
     "husky": "^9.1.7",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   },
   "c8": {
     "all": false,
@@ -53,7 +58,8 @@
       "**/test/**",
       "**/website/**",
       "**/preview/**",
-      "**/scripts/**"
+      "**/scripts/**",
+      "**/*.config.ts"
     ]
   },
   "engines": {
