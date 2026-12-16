@@ -1,6 +1,6 @@
 name: Cleanup
 
-# Deletes a pull request's failure screenshots from the Test workflow when it closes, merged or not.
+# Deletes a pull request's failure screenshots from the CI workflow when it closes, merged or not.
 # pull_request_target, so a fork's pull request gets a token that can delete; it checks out and runs no project code.
 
 on:
