@@ -3,7 +3,6 @@ node_modules/
 .cache/
 .DS_Store
 .claude/
-public/
 .pnp.*
 .yarn/*
 !.yarn/patches
@@ -11,13 +10,17 @@ public/
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
-preview/_site/
+coverage/
+dist/
+.env
+public/
 
-# The project site
-website/_site/
-website/_a11y/
-website/_a11y-build-*/
-website/cypress/screenshots/
+# The kit's project site and component preview
+packages/course-kit/preview/_site/
+packages/course-kit/website/_site/
+packages/course-kit/website/_a11y/
+packages/course-kit/website/_a11y-build-*/
+packages/course-kit/website/cypress/screenshots/
 
 # opx
 .opx/*

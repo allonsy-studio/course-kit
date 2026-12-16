@@ -1,21 +1,63 @@
 # Course kit
 
-`@allons-y/course-kit` is the shared layouts, components, styles and build helpers for Eleventy course sites. Guides are in [`docs/`](docs). Start with [`README.md`](README.md) and [`docs/internals.md`](docs/internals.md).
+Read the [Allons-y Studio shared conventions](https://github.com/allonsy-studio/.github/blob/main/AGENTS.md) first. This file covers only what is specific to this repository.
+
+Course-kit is a Yarn monorepo. `@allons-y/course-kit` (in `packages/course-kit`) is the shared layouts, components, styles and build helpers for Eleventy course sites. The 1.x rebuild adds an Instructor Dashboard to core and moves the student site, grading and LMS support into plugins. The kit's guides are in [`packages/course-kit/docs/`](packages/course-kit/docs). Start with its [`README.md`](packages/course-kit/README.md) and [`docs/internals.md`](packages/course-kit/docs/internals.md).
+
+## Stack
+
+| Tool | Version | Where |
+| --- | --- | --- |
+| Node | 26 for development, 24 and 26 in CI | `.nvmrc`, `engines.node` `>=24` |
+| Yarn | 4.18.1, `node-modules` linker | `packageManager`, `.yarnrc.yml`, `.yarn/releases/` |
+| Modules | ESM only, `.js` files | `"type": "module"` |
+| Lint and format | `opx lint` with the `opx-lint-*` presets, SPDX headers | `eslint.config.js`, `.prettierrc`, `.license-header.js` |
+| Tests | `node:test` in `packages/course-kit` today; Vitest for new TypeScript packages | `packages/*/test/` |
+| Coverage | c8, Cobertura, 50% floor | root `package.json` `c8` |
+| Browser tests | Cypress and cypress-axe | `packages/course-kit/website/cypress/` |
+| TypeScript | 5, strict, `NodeNext`, for new packages | `tsconfig.base.json` |
+| Releases | `opx release` (Changesets), published from `main` only | `.changeset/`, `.github/workflows/release.yml` |
 
 ## Commands
+
+Run every command from the repository root.
 
 | Command | What it does |
 | --- | --- |
 | `yarn install` | Install (Yarn 4, never npm) |
-| `yarn test` | Unit tests, plus a real build of `examples/starter` |
-| `yarn lint` / `yarn format` | Check, or fix, JS, JSON and Markdown |
+| `yarn test` | Every workspace's tests; for the kit, unit tests plus a real build of `examples/starter` |
+| `yarn coverage` | `yarn test` with c8, writing `coverage/cobertura-coverage.xml` |
+| `yarn lint` / `yarn format` | Check, or fix, JS, JSON and Markdown, including license headers |
 | `yarn docs` / `yarn schema` | Regenerate the component reference, copy docs, theme schema and tokens |
-| `yarn changeset` | Write a changeset (see [`docs/releasing.md`](docs/releasing.md)) |
+| `yarn pages:build` | Build the landing site and component preview into `packages/course-kit/website/_site` |
+| `yarn docs:test` | Build the audit site and run the Cypress browser tests |
+| `yarn changeset` | Write a changeset (see [`releasing.md`](packages/course-kit/docs/releasing.md)) |
+
+## Layout
+
+| Path | What |
+| --- | --- |
+| `packages/course-kit/` | `@allons-y/course-kit`: `lib/`, `components/`, `layouts/`, `glue/`, `assets/`, `schemas/`, `skills/`, `examples/starter/`, plus its tests, docs, landing site (`website/`) and component preview (`preview/`) |
+| `packages/*` | New published packages, such as `@allons-y/create-course-kit` |
+| `plugins/*` | Course-kit plugins, such as `@allons-y/course-kit-grading` |
+| `.github/workflows/` | `ci.yml` (lint, tests, coverage, browser shards), `pages.yml`, `file-diff.yml`, `release.yml`, `cleanup.yml` |
+
+A new package follows the workspace rules in the [repository standards](https://github.com/allonsy-studio/.github/blob/main/docs/repository-standards.md#workspace-package-json): `@allons-y/<name>`, `0.1.0-beta.0`, `dist/` output, and sibling dependencies with a real semver range, never `workspace:`. A TypeScript package extends `tsconfig.base.json`; the first one also adds `tsconfig.test.json`, a root `typecheck` script and the CI step.
+
+## Branches
+
+- `main` is releasable. `release.yml` publishes from it.
+- `release/1.x` collects the 1.x work. Feature branches start from it and open pull requests back into it. Only the maintainer merges it into `main`.
+- After a `0.x` release on `main`, merge `main` into `release/1.x` in a small pull request.
+
+## Testing
+
+Follow the org [testing standard](https://github.com/allonsy-studio/.github/blob/main/docs/testing.md). Every source and test file starts with the SPDX block in `.license-header.js`; `yarn format` adds it. [`testing.md`](packages/course-kit/docs/testing.md) says how to check a kit change against a real course, and [`accessibility.md`](packages/course-kit/docs/accessibility.md) how the browser tests run.
 
 ## Changes that reach courses
 
-- A change to `lib/`, `layouts/`, `components/`, `assets/`, `glue/`, `schemas/` or `examples/starter/` needs a changeset. While `0.x`, a breaking change is a minor bump and anything else is a patch.
-- A breaking change ends its changeset with a `migration:` line, and gets `docs/migrating/<version>.md` when one line is not enough.
+- A change to `lib/`, `layouts/`, `components/`, `assets/`, `glue/`, `schemas/` or `examples/starter/` under `packages/course-kit/` needs a changeset. While `0.x`, a breaking change is a minor bump and anything else is a patch.
+- A breaking change ends its changeset with a `migration:` line, and gets `packages/course-kit/docs/migrating/<version>.md` when one line is not enough.
 - Run `yarn docs` and `yarn schema` after changing component headers, copy keys or tokens, and commit the output.
 
 ## Keep `allonsy-studio/template-course` in sync
@@ -37,14 +79,18 @@ Do not push back:
 
 - A fix, doc or test change that does not touch the starter, the design or the pinned version.
 - Course-specific content, or an override that only `cs180` or `cs230` needs.
-- Anything in `docs/backlog.md`, or a page-level feature that is not in the kit yet.
+- Anything in `packages/course-kit/docs/backlog.md`, or a page-level feature that is not in the kit yet.
 
 If a change needs no template update, say so in the pull request description. If the template pull request cannot be made in the same piece of work, say what is left in the kit pull request.
 
 Several page-level features from the `cs180` final-exam worksheet are candidates to move into the kit (an `?embed` view for LMS download, a Hide results toggle, question list placement, hover term delays, a compact Results panel, keyboard-accessible code boxes). When one lands here, treat it as a worksheet syntax or design change in the table above.
 
-## Conventions
+## Source conventions
 
 - **Code comments** are short JSDoc. Explanations belong in the pull request or the docs.
-- **Commits and pull requests**: keep the description to a plain summary of the change. Squash the branch before review.
 - **Never commit** answer keys, verify logs or student work.
+
+## Commits and attribution
+
+- Author every commit as `Cassondra Roberts <castastrophe@users.noreply.github.com>`. No AI attribution anywhere: no `Co-Authored-By` trailer, no "Generated by" footer, no session links.
+- Commit subjects and pull request titles are Conventional Commits. Keep the description to a plain summary of the change. Squash the branch before review.
