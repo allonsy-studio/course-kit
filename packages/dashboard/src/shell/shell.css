@@ -1,0 +1,203 @@
+/**
+ * Copyright 2026 Allons-y Studio
+ * SPDX-License-Identifier: MPL-2.0
+ */
+
+.ck-app {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+.ck-skip-link {
+	position: absolute;
+	left: var(--ck-space-3);
+	top: -100px;
+	z-index: 10;
+	padding: var(--ck-space-3) var(--ck-space-4);
+	background: var(--ck-surface-raised);
+	border: 2px solid var(--ck-focus);
+	border-radius: var(--ck-radius-control);
+	font-weight: 700;
+}
+
+.ck-skip-link:focus {
+	top: var(--ck-space-3);
+}
+
+/* Top bar */
+.ck-top-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--ck-space-4);
+	padding: 10px 18px;
+	border-bottom: 1.5px solid var(--ck-border);
+	background: var(--ck-surface-raised);
+}
+
+.ck-top-bar__name {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--ck-target);
+	font-weight: 700;
+	color: var(--ck-ink);
+	text-decoration: none;
+}
+
+.ck-top-bar__spacer {
+	flex: 1;
+}
+
+.ck-save-status {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ck-space-1);
+}
+
+/* Select with a custom chevron 14px from the right (native arrows sit off-centre). */
+.ck-select {
+	min-height: var(--ck-target);
+	padding: var(--ck-space-2) 38px var(--ck-space-2) 10px;
+	border: 1.5px solid var(--ck-border-control);
+	border-radius: var(--ck-radius-control);
+	appearance: none;
+	background: var(--ck-surface-raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2333394e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center / 12px 8px;
+	color: var(--ck-ink);
+	font: inherit;
+	font-size: 1rem;
+}
+
+/* Icon links (gear, help) with a hover and focus tooltip */
+.ck-icon-link {
+	position: relative;
+	display: inline-flex;
+}
+
+.ck-icon-link__target {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--ck-target);
+	min-height: var(--ck-target);
+	border-radius: var(--ck-radius-control);
+	color: var(--ck-ink);
+}
+
+.ck-icon-link__target[aria-current="page"] {
+	background: var(--ck-surface-panel);
+}
+
+.ck-icon-link__tooltip {
+	position: absolute;
+	top: calc(100% + 6px);
+	right: 0;
+	z-index: 5;
+	padding: var(--ck-space-1) var(--ck-space-2);
+	border-radius: var(--ck-radius-control);
+	background: var(--ck-ink-strong);
+	color: var(--ck-ink-on-primary);
+	font-size: var(--ck-font-size-small);
+	white-space: nowrap;
+	visibility: hidden;
+}
+
+.ck-icon-link:hover .ck-icon-link__tooltip,
+.ck-icon-link:has(:focus-visible) .ck-icon-link__tooltip {
+	visibility: visible;
+}
+
+.ck-icon-link[data-tooltip-dismissed] .ck-icon-link__tooltip {
+	visibility: hidden;
+}
+
+/* Body: side menu and main */
+.ck-app__body {
+	flex: 1;
+	display: flex;
+	flex-wrap: wrap;
+}
+
+.ck-side-nav {
+	flex: 0 0 210px;
+	padding: 14px 10px;
+	border-right: 1.5px solid var(--ck-border);
+	background: var(--ck-surface-panel);
+}
+
+.ck-side-nav__heading {
+	margin: var(--ck-space-3) var(--ck-space-3) var(--ck-space-1);
+	font-size: 0.75rem;
+	font-weight: 700;
+	color: var(--ck-ink-muted);
+}
+
+.ck-side-nav ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.ck-side-nav__link {
+	display: flex;
+	align-items: center;
+	min-height: var(--ck-target);
+	padding: 0 var(--ck-space-3) 0 14px;
+	border-left: 4px solid transparent;
+	border-radius: 0 4px 4px 0;
+	color: var(--ck-ink);
+	font-size: 0.875rem;
+	text-decoration: none;
+}
+
+.ck-side-nav__link:hover {
+	color: var(--ck-ink-strong);
+	text-decoration: underline;
+}
+
+.ck-side-nav__link[aria-current="page"] {
+	border-left-color: var(--ck-primary);
+	background: var(--ck-surface-raised);
+	color: var(--ck-ink-strong);
+	font-weight: 700;
+}
+
+.ck-main {
+	flex: 999 1 480px;
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	padding: var(--ck-space-6) 28px;
+}
+
+.ck-app--focus .ck-main {
+	gap: var(--ck-space-5);
+	width: 100%;
+	max-width: 900px;
+	margin: 0 auto;
+	padding: var(--ck-space-8) 40px;
+}
+
+@media (max-width: 720px) {
+	.ck-side-nav {
+		flex-basis: 100%;
+		border-right: 0;
+		border-bottom: 1.5px solid var(--ck-border);
+	}
+
+	.ck-main,
+	.ck-app--focus .ck-main {
+		padding: var(--ck-space-5) var(--ck-space-4);
+	}
+}
+
+/* Page heading block shared by every page */
+.ck-page-heading p {
+	margin-top: 6px;
+	color: var(--ck-ink-muted);
+}
+
+.ck-page-heading h1 {
+	font-size: 1.875rem;
+	font-weight: 600;
+}

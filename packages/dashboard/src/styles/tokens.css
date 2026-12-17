@@ -1,0 +1,55 @@
+/**
+ * Copyright 2026 Allons-y Studio
+ * SPDX-License-Identifier: MPL-2.0
+ */
+
+/*
+ * Design tokens for the Instructor Dashboard, from the approved wireframes.
+ * Every text pair is 7:1 or more (WCAG 2.2 AAA); test/tokens.test.ts checks them.
+ */
+:root {
+	/* Type */
+	--ck-font: "Instrument Sans Variable", "Instrument Sans", system-ui, sans-serif;
+	--ck-font-size: 0.9375rem;
+	--ck-font-size-small: 0.8125rem;
+	--ck-line-height: 1.5;
+
+	/* Ink */
+	--ck-ink-strong: #1d2230;
+	--ck-ink: #33394e;
+	--ck-ink-muted: #414c75;
+	--ck-ink-on-primary: #ffffff;
+
+	/* Surfaces */
+	--ck-surface-page: #fafbfc;
+	--ck-surface-raised: #ffffff;
+	--ck-surface-panel: #e9edf2;
+	--ck-surface-button: #f4f6f9;
+	--ck-surface-placeholder: #dfe5ec;
+
+	/* Lines */
+	--ck-border: #a7b1bf;
+	--ck-border-quiet: #d3dae3;
+	--ck-border-control: #414c75;
+
+	/* Accents */
+	--ck-primary: #0b5e5e;
+	--ck-link: #1a4580;
+	--ck-link-hover: #0b5e5e;
+	--ck-selected: #cfeee4;
+	--ck-progress: #2f7d5b;
+	--ck-error: #9b1c15;
+	--ck-focus: #1a4580;
+
+	/* Shape and size */
+	--ck-radius-control: 3px;
+	--ck-radius-box: 8px;
+	--ck-target: 44px;
+	--ck-space-1: 4px;
+	--ck-space-2: 8px;
+	--ck-space-3: 12px;
+	--ck-space-4: 16px;
+	--ck-space-5: 20px;
+	--ck-space-6: 24px;
+	--ck-space-8: 32px;
+}

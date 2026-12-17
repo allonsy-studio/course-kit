@@ -1,6 +1,6 @@
 name: CI
 
-# Lint and unit tests (with coverage on Node 26) on each supported Node version, and the browser tests (`yarn docs:test`: the accessibility
+# Lint, build, type check and unit tests (with coverage on Node 26) on each supported Node version, and the browser tests (`yarn docs:test`: the accessibility
 # audit and the layout, state and print checks). The browser tests run in four shards of about a quarter of the
 # pages each; the first also runs the specs that do not read the page list. On a pull request the page list holds only
 # the pages the change affects (packages/course-kit/docs/accessibility.md). Pages publishes without waiting for them.
@@ -63,6 +63,13 @@ jobs:
             - name: Lint
               if: matrix.node == 26
               run: yarn lint
+
+            # The dashboard's Vite build, then a type check of its source and tests.
+            - name: Build
+              run: yarn build
+
+            - name: Type check
+              run: yarn typecheck
 
             - name: Test
               if: matrix.node != 26

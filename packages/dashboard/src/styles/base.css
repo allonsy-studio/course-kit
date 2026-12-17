@@ -1,0 +1,118 @@
+/**
+ * Copyright 2026 Allons-y Studio
+ * SPDX-License-Identifier: MPL-2.0
+ */
+
+/* Global element styles and the shared button, box and visually-hidden helpers. */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	min-width: 0;
+}
+
+html {
+	color-scheme: light;
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--ck-surface-page);
+	color: var(--ck-ink);
+	font: var(--ck-font-size) / var(--ck-line-height) var(--ck-font);
+}
+
+h1,
+h2,
+h3 {
+	margin: 0;
+	line-height: 1.15;
+	text-wrap: balance;
+	color: var(--ck-ink-strong);
+}
+
+p {
+	margin: 0;
+	max-width: 70ch;
+}
+
+a {
+	color: var(--ck-link);
+	text-underline-offset: 3px;
+}
+
+a:hover {
+	color: var(--ck-link-hover);
+}
+
+:focus-visible {
+	outline: 3px solid var(--ck-focus);
+	outline-offset: 2px;
+}
+
+[tabindex="-1"]:focus {
+	outline: none;
+}
+
+.ck-visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Buttons, and links that look like buttons. One primary per screen. */
+.ck-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--ck-space-2);
+	min-height: var(--ck-target);
+	padding: 0 18px;
+	border: 1.5px solid var(--ck-border-control);
+	border-radius: var(--ck-radius-control);
+	background: var(--ck-surface-button);
+	color: var(--ck-ink);
+	font: inherit;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.ck-button:hover {
+	color: var(--ck-ink-strong);
+	background: var(--ck-surface-raised);
+}
+
+.ck-button--primary,
+.ck-button--primary:hover {
+	border-color: var(--ck-primary);
+	background: var(--ck-primary);
+	color: var(--ck-ink-on-primary);
+}
+
+.ck-button--primary:hover {
+	text-decoration: underline;
+}
+
+.ck-box {
+	border: 1.5px solid var(--ck-border);
+	border-radius: var(--ck-radius-box);
+	padding: 14px;
+	background: var(--ck-surface-raised);
+}
+
+.ck-muted {
+	font-size: var(--ck-font-size-small);
+	color: var(--ck-ink-muted);
+}
+
+.ck-icon {
+	flex: none;
+	width: 1.05em;
+	height: 1.05em;
+	vertical-align: -0.15em;
+}

@@ -12,10 +12,11 @@ Course-kit is a Yarn monorepo. `@allons-y/course-kit` (in `packages/course-kit`)
 | Yarn | 4.18.1, `node-modules` linker | `packageManager`, `.yarnrc.yml`, `.yarn/releases/` |
 | Modules | ESM only, `.js` files | `"type": "module"` |
 | Lint and format | `opx lint` with the `opx-lint-*` presets, SPDX headers | `eslint.config.js`, `.prettierrc`, `.license-header.js` |
-| Tests | `node:test` in `packages/course-kit` today; Vitest for new TypeScript packages | `packages/*/test/` |
+| Tests | `node:test` in `packages/course-kit` today; Vitest (jsdom, Testing Library, axe-core) for the dashboard | `packages/*/test/`, root `vitest.config.ts` |
 | Coverage | c8, Cobertura, 50% floor | root `package.json` `c8` |
 | Browser tests | Cypress and cypress-axe | `packages/course-kit/website/cypress/` |
-| TypeScript | 5, strict, `NodeNext`, for new packages | `tsconfig.base.json` |
+| TypeScript | 5, strict, `NodeNext`, for new packages | `tsconfig.base.json`, `tsconfig.test.json` (`yarn typecheck`) |
+| Dashboard | React 19, Vite, React Router, TanStack Query | `packages/dashboard` |
 | Releases | `opx release` (Changesets), published from `main` only | `.changeset/`, `.github/workflows/release.yml` |
 
 ## Commands
@@ -25,6 +26,8 @@ Run every command from the repository root.
 | Command | What it does |
 | --- | --- |
 | `yarn install` | Install (Yarn 4, never npm) |
+| `yarn build` / `yarn typecheck` | Build the dashboard into `packages/dashboard/dist`; type-check its source and tests |
+| `yarn dashboard` | Run the dashboard on a Vite dev server with sample data |
 | `yarn test` | Every workspace's tests; for the kit, unit tests plus a real build of `examples/starter` |
 | `yarn coverage` | `yarn test` with c8, writing `coverage/cobertura-coverage.xml` |
 | `yarn lint` / `yarn format` | Check, or fix, JS, JSON and Markdown, including license headers |
@@ -38,6 +41,7 @@ Run every command from the repository root.
 | Path | What |
 | --- | --- |
 | `packages/course-kit/` | `@allons-y/course-kit`: `lib/`, `components/`, `layouts/`, `glue/`, `assets/`, `schemas/`, `skills/`, `examples/starter/`, plus its tests, docs, landing site (`website/`) and component preview (`preview/`) |
+| `packages/dashboard/` | `@allons-y/course-kit-dashboard` (private): the Instructor Dashboard. Its build is copied into core, so the React toolchain never reaches a course. See its [`README.md`](packages/dashboard/README.md) |
 | `packages/*` | New published packages, such as `@allons-y/create-course-kit` |
 | `plugins/*` | Course-kit plugins, such as `@allons-y/course-kit-grading` |
 | `.github/workflows/` | `ci.yml` (lint, tests, coverage, browser shards), `pages.yml`, `file-diff.yml`, `release.yml`, `cleanup.yml` |

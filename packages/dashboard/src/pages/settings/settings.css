@@ -1,0 +1,495 @@
+/**
+ * Copyright 2026 Allons-y Studio
+ * SPDX-License-Identifier: MPL-2.0
+ */
+
+/* Settings page. Colours come from tokens.css; buttons, focus and helpers from base.css. */
+.ck-settings {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	max-inline-size: 72rem;
+	color: var(--ck-ink-strong);
+}
+
+.ck-hint {
+	color: var(--ck-ink-muted);
+}
+
+/* Tools: jump links and search */
+.ck-settings__tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 12px 24px;
+}
+
+.ck-jump {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 16px;
+}
+
+.ck-jump ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ck-jump a {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 44px;
+}
+
+.ck-search {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	inline-size: min(100%, 22rem);
+}
+
+.ck-search .ck-hint {
+	min-block-size: 1.4em;
+}
+
+/* Sections */
+.ck-section {
+	border: 1.5px solid var(--ck-border);
+	border-radius: 8px;
+	background: #fff;
+	scroll-margin-block-start: 16px;
+}
+
+.ck-section__title {
+	margin: 0;
+	padding: 12px 16px;
+	border-block-end: 1.5px solid var(--ck-border);
+	border-radius: 7px 7px 0 0;
+	background: var(--ck-surface-panel);
+	font-size: 1.25rem;
+}
+
+.ck-section__body {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 16px;
+}
+
+/* Scope breadcrumbs */
+.ck-scope {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.ck-scope__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.ck-scope ol {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ck-scope li {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-inline-end: 6px;
+	color: var(--ck-ink-muted);
+}
+
+.ck-scope li a {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 44px;
+}
+
+.ck-scope__current {
+	font-weight: 700;
+	color: var(--ck-ink-strong);
+}
+
+/* Setting rows */
+.ck-rows {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ck-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 10px 16px;
+	padding: 12px 0;
+	border-block-end: 1px solid var(--ck-border-quiet);
+	scroll-margin-block-start: 16px;
+}
+
+.ck-row__text {
+	flex: 1 1 260px;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.ck-row__label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: 700;
+}
+
+.ck-row__control {
+	flex: 1 1 220px;
+}
+
+.ck-row__source {
+	flex: 0 1 200px;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 4px;
+	min-block-size: 44px;
+}
+
+.ck-badge-ai {
+	padding: 0 6px;
+	border: 1px solid #1a4580;
+	border-radius: 999px;
+	background: #dbe7f7;
+	color: #163a6b;
+	font-size: 0.8125rem;
+	font-weight: 700;
+	line-height: 1.5;
+}
+
+.ck-locked p:first-child {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-block-size: 44px;
+	font-weight: 700;
+}
+
+/* Fields */
+.ck-field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.ck-field__label {
+	color: var(--ck-ink-muted);
+	font-size: 0.9375rem;
+}
+
+.ck-settings :where(input:not([type="checkbox"]), select) {
+	box-sizing: border-box;
+	min-block-size: 44px;
+	padding: 8px 10px;
+	border: 1.5px solid var(--ck-border-control);
+	border-radius: 3px;
+	background: #fff;
+	color: var(--ck-ink-strong);
+	font: inherit;
+}
+
+.ck-settings [aria-invalid="true"] {
+	border-color: var(--ck-error);
+	border-width: 2px;
+}
+
+.ck-select {
+	appearance: none;
+	padding-inline-end: 38px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234a5266' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 14px center;
+}
+
+.ck-error {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	color: var(--ck-error);
+	font-weight: 600;
+}
+
+/* Number field with stacked steppers */
+.ck-number {
+	display: inline-flex;
+	align-items: stretch;
+}
+
+.ck-number input {
+	inline-size: 5rem;
+	border-radius: 3px 0 0 3px;
+	appearance: textfield;
+}
+
+.ck-number input::-webkit-inner-spin-button,
+.ck-number input::-webkit-outer-spin-button {
+	margin: 0;
+	appearance: none;
+}
+
+.ck-number__steppers {
+	display: flex;
+	flex-direction: column;
+	min-block-size: 44px;
+	overflow: hidden;
+	border: 1.5px solid var(--ck-border-control);
+	border-inline-start: 0;
+	border-radius: 0 3px 3px 0;
+}
+
+.ck-number__steppers button {
+	display: grid;
+	flex: 1;
+	place-items: center;
+	inline-size: 36px;
+	padding: 0;
+	border: 0;
+	background: var(--ck-surface-button);
+	color: var(--ck-ink-strong);
+	cursor: pointer;
+}
+
+.ck-number__steppers button + button {
+	border-block-start: 1px solid var(--ck-border);
+}
+
+.ck-number__steppers button:disabled {
+	color: var(--ck-ink-muted);
+	cursor: not-allowed;
+}
+
+/* Switch: native checkbox drawn as a track, labelled "On" */
+.ck-switch {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	min-block-size: 44px;
+	cursor: pointer;
+}
+
+.ck-switch input {
+	position: absolute;
+	inset-inline-start: 0;
+	inline-size: 44px;
+	block-size: 26px;
+	margin: 0;
+	opacity: 0;
+	cursor: inherit;
+}
+
+.ck-switch__track {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	inline-size: 44px;
+	block-size: 26px;
+	padding: 2px;
+	border: 2px solid var(--ck-border-control);
+	border-radius: 999px;
+	background: #fff;
+}
+
+.ck-switch__thumb {
+	inline-size: 18px;
+	block-size: 18px;
+	border-radius: 50%;
+	background: var(--ck-border-control);
+	transition: transform 120ms ease;
+}
+
+.ck-switch input:checked + .ck-switch__track {
+	border-color: var(--ck-primary);
+	background: var(--ck-primary);
+}
+
+.ck-switch input:checked + .ck-switch__track .ck-switch__thumb {
+	background: #fff;
+	transform: translateX(18px);
+}
+
+.ck-switch input:focus-visible + .ck-switch__track {
+	outline: 3px solid var(--ck-focus);
+	outline-offset: 2px;
+}
+
+.ck-switch input:disabled + .ck-switch__track {
+	opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ck-switch__thumb {
+		transition: none;
+	}
+}
+
+/* Buttons extend base.css */
+.ck-settings .ck-button:disabled {
+	cursor: progress;
+	opacity: 0.75;
+}
+
+.ck-icon-button {
+	display: inline-grid;
+	place-items: center;
+	inline-size: 44px;
+	block-size: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 3px;
+	background: transparent;
+	color: var(--ck-ink-strong);
+	cursor: pointer;
+}
+
+.ck-icon-button:hover {
+	background: var(--ck-surface-panel);
+}
+
+.ck-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 10px;
+}
+
+.ck-actions .ck-status {
+	margin-inline-end: auto;
+}
+
+.ck-status {
+	min-block-size: 1.4em;
+	font-weight: 600;
+}
+
+.ck-inline {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.ck-inline--spread {
+	display: flex;
+	justify-content: space-between;
+	gap: 10px 16px;
+}
+
+.ck-settings code {
+	font-size: 0.9375rem;
+	overflow-wrap: anywhere;
+}
+
+/* Callouts and empty states */
+.ck-callout {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 14px 16px;
+	border: 1.5px solid var(--ck-border);
+	border-radius: 8px;
+	background: var(--ck-surface-page);
+}
+
+.ck-callout h3 {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 1.0625rem;
+}
+
+.ck-callout ul {
+	margin: 0;
+	padding-inline-start: 1.25rem;
+}
+
+.ck-callout--error {
+	border-color: var(--ck-error);
+	border-width: 2px;
+}
+
+.ck-callout--error h3 {
+	color: var(--ck-error);
+}
+
+.ck-callout--warn {
+	border-width: 2px;
+}
+
+.ck-empty {
+	color: var(--ck-ink-muted);
+	font-style: italic;
+}
+
+/* Tables */
+.ck-table {
+	inline-size: 100%;
+	border-collapse: collapse;
+}
+
+.ck-table caption {
+	padding-block-end: 6px;
+	font-weight: 700;
+	text-align: start;
+}
+
+.ck-table :where(th, td) {
+	padding: 8px 10px;
+	border-block-end: 1px solid var(--ck-border-quiet);
+	text-align: start;
+	vertical-align: middle;
+}
+
+.ck-table thead th {
+	border-block-end: 1.5px solid var(--ck-border);
+	color: var(--ck-ink-muted);
+	font-size: 0.9375rem;
+}
+
+.ck-cell-actions {
+	text-align: end;
+}
+
+.ck-grid-2 {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+	gap: 14px;
+}
+
+/* Loading */
+.ck-skeleton {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.ck-skeleton span {
+	display: block;
+	block-size: 44px;
+	border-radius: 3px;
+	background: #dfe5ec;
+}
