@@ -174,7 +174,7 @@ function syncNav(root) {
 /* ---- Saved answers ------------------------------------------------------
  * localStorage, one key per question: `ck-ws:v1:<storage-id>:<question-id>`.
  * Every access is in try/catch; with storage unavailable (a private window,
- * a file:// copy, an upload to Brightspace) the page works and saves nothing. */
+ * a file:// copy, an upload to an LMS) the page works and saves nothing. */
 
 const PREFIX = "ck-ws:v1:";
 

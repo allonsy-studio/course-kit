@@ -22,7 +22,7 @@ export async function buildStarter(options = {}) {
 	const configPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "course-kit-build-")), "eleventy.config.mjs");
 	fs.writeFileSync(configPath, `import courseKit from ${JSON.stringify(pathToFileURL(path.join(root, "index.js")).href)};
 export default function (config) {
-	courseKit(config, ${JSON.stringify({ institution: { name: "Example College", timezone: "America/New_York" }, ...options })});
+	courseKit(config, ${JSON.stringify({ root: path.join(root, "examples", "starter"), institution: { name: "Example College", timezone: "America/New_York" }, ...options })});
 }
 `);
 	process.chdir(path.join(root, "examples", "starter"));

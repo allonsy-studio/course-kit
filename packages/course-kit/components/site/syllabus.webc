@@ -64,7 +64,7 @@
 
     <article>
         <h3 id="technology" @text="copy.technology"></h3>
-        <p><span @text="fill(copy.bringALaptopMeeting, { institution: $data.site.institution || copy.theCollege })"></span> <span webc:for="req of $data.course?.requirements ?? []" @text="req"></span> <span webc:if="$data.grading?.homework" @text="fill(copy.accessIsRequired, { lms: $data.site.lms })"></span></p>
+        <p><span @text="fill(copy.bringALaptopMeeting, { institution: $data.site.institution || copy.theCollege })"></span> <span webc:for="req of $data.course?.requirements ?? []" @text="req"></span> <span webc:if="$data.grading?.homework && $data.site.lms" @text="fill(copy.accessIsRequired, { lms: $data.site.lms })"></span></p>
     </article>
 
     <article webc:if="$data.grading">

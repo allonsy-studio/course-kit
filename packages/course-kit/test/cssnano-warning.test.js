@@ -5,8 +5,8 @@
 
 import { spawnSync } from "node:child_process";
 import path from "node:path";
-import { expect, test } from "vitest";
 import { pathToFileURL } from "node:url";
+import { expect, test } from "vitest";
 
 import { packageRoot } from "../lib/paths.js";
 

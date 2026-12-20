@@ -4,7 +4,7 @@ How a change reaches npm. Releases use [changesets](https://github.com/changeset
 
 ## Versioning
 
-The kit is `0.x` until the two course sites run on it. Then it becomes `1.0.0`.
+The kit is `0.x` on `main`. `1.0.0` is built on `release/1.x`: 1.x feature branches open pull requests into it, and it merges into `main` by a pull request only the maintainer merges. That merge starts the `1.0.0` release pull request. `main` can still ship `0.x` patches in the meantime.
 
 | While `0.x` | Bump |
 | --- | --- |
@@ -13,7 +13,7 @@ The kit is `0.x` until the two course sites run on it. Then it becomes `1.0.0`.
 
 After `1.0.0` the usual rules apply: breaking is major, an addition is minor, a fix is patch.
 
-There is no prerelease tag. `0.1.0-alpha.0` was the last alpha.
+There is no prerelease tag, and 1.x has no betas: `release.yml` publishes from `main` only. `0.1.0-alpha.0` was the last alpha.
 
 ## What needs a changeset
 
@@ -46,7 +46,7 @@ migration: Replace `run` with `exec` in your config.
 
 ## One-time setup
 
-npm can add a trusted publisher only to a package that already exists, so the first version is published by hand. Do these once, in order.
+npm can add a trusted publisher only to a package that already exists, so the first version of a package is published by hand. `@allons-y/course-kit` has done this. A new published package, such as a 1.x plugin, does these once, in order, with its own name and version.
 
 | # | When | Where | What |
 | --- | --- | --- | --- |

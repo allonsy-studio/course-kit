@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "/schemas/course.schema.json",
   "title": "Course section",
-  "description": "Content model for the course's identity and catalog copy (_data/course.json, exposed as the `course` global). Several properties are elements Meredith College requires on every syllabus. Think before removing a property or loosening `required`. Property order here is the suggested authoring order.",
+  "description": "Content model for the course's identity and catalog copy (_data/course.json, exposed as the `course` global). Several properties are elements colleges commonly require on every syllabus. Think before removing a property or loosening `required`. Property order here is the suggested authoring order.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -12,11 +12,11 @@
     "code": {
       "type": "string",
       "pattern": "^[A-Z]+[0-9]+$",
-      "description": "Catalog code in display casing (e.g. CS101) — the course number Meredith requires on the syllabus. Slugs derive by lowercasing."
+      "description": "Catalog code in display casing (e.g. CS101) — the course number a syllabus must show. Slugs derive by lowercasing."
     },
     "name": {
       "type": "string",
-      "description": "Course name as it appears in the catalog — the course name Meredith requires on the syllabus. NOT `title`: page titles (\"CODE: Name (Term)\") are computed by the kit."
+      "description": "Course name as it appears in the catalog — the course name a syllabus must show. NOT `title`: page titles (\"CODE: Name (Term)\") are computed by the kit."
     },
     "status": {
       "type": "string",
@@ -52,7 +52,7 @@
     },
     "description": {
       "type": "string",
-      "description": "Catalog description, verbatim — Meredith requires the catalog description on the syllabus, so do not editorialize here; section-specific prose belongs in `approach`."
+      "description": "Catalog description, verbatim — the syllabus usually must carry the catalog description, so do not editorialize here; section-specific prose belongs in `approach`."
     },
     "approach": {
       "type": "string",
@@ -75,7 +75,7 @@
       "items": {
         "type": "string"
       },
-      "description": "The committed catalog outcomes, verbatim — the course objectives and expected learning outcomes Meredith requires, each stating what students will know and be able to do. Section extras go in `additionalOutcomes`."
+      "description": "The committed catalog outcomes, verbatim — the course objectives and expected learning outcomes a syllabus must list, each stating what students will know and be able to do. Section extras go in `additionalOutcomes`."
     },
     "additionalOutcomes": {
       "type": "array",
@@ -96,7 +96,7 @@
     },
     "textbook": {
       "type": "object",
-      "description": "Required text and how to get it — the textbook/materials element Meredith requires. Omit the whole key ONLY when the course has no text: the `<syllabus>` component then renders \"No text is required.\", which is still an explicit materials statement. Never leave the key present but empty.",
+      "description": "Required text and how to get it — the textbook/materials element a syllabus must include. Omit the whole key ONLY when the course has no text: the `<syllabus>` component then renders \"No text is required.\", which is still an explicit materials statement. Never leave the key present but empty.",
       "properties": {
         "required": {
           "type": "string",
@@ -121,7 +121,7 @@
       "items": {
         "type": "string"
       },
-      "description": "Non-textbook requirements: software, hardware, accounts. Meredith requires a statement about required access to technology; the `<syllabus>` component always prints the laptop sentence and appends these, so list every tool students must install or sign up for (or say explicitly that nothing beyond the laptop is needed)."
+      "description": "Non-textbook requirements: software, hardware, accounts. Colleges commonly require a statement about required access to technology; the `<syllabus>` component always prints the laptop sentence and appends these, so list every tool students must install or sign up for (or say explicitly that nothing beyond the laptop is needed)."
     },
     "documents": {
       "type": "array",

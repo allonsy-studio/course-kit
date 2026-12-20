@@ -27,7 +27,7 @@ test("checkOptions accepts the options the README lists", () => {
 test("checkOptions names a misspelled option and suggests the right one", () => {
 	expect(() => checkOptions({ demo: {} })).toThrow(/unknown option `demo`\. Did you mean `demos`\?/);
 	expect(() => checkOptions({ institution: { nmae: "X" } })).toThrow(/unknown option `institution\.nmae`\. Did you mean `name`\?/);
-	expect(() => checkOptions({ banana: 1 })).toThrow(/unknown option `banana`\. The options are: inputDir/);
+	expect(() => checkOptions({ banana: 1 })).toThrow(/unknown option `banana`\. The options are: root, inputDir/);
 });
 
 test("checkOptions rejects a runtime, a time zone and a shape that would be ignored", () => {

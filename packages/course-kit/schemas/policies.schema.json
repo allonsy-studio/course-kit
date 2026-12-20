@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "/schemas/policies.schema.json",
   "title": "Policies",
-  "description": "The `policies` global (_data/policies.json): every policy in the syllabus Policies section (the `<policies>` component renders one <details> per key, forced open in the printed PDF). Key order is display order. The `required` list is exactly what Meredith College requires on every syllabus — the attendance policy and the five College statements. College statements use the College's approved wording from my.meredith.edu/pages/syllabus_statements or reference it by link; never paraphrase one.",
+  "description": "The `policies` global (_data/policies.json): every policy in the syllabus Policies section (the `<policies>` component renders one <details> per key, forced open in the printed PDF). Key order is display order. The `required` list is the set many colleges require on every syllabus — the attendance policy and five college statements. College statements use the college's approved wording or reference it by link; never paraphrase one.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -15,7 +15,7 @@
     },
     "attendance": {
       "$ref": "#/$defs/policy",
-      "description": "Attendance Policy (Meredith-required). If attendance affects the grade — any in-class credit category in grading.json — state expectations AND consequences."
+      "description": "Attendance Policy (commonly required). If attendance affects the grade — any in-class credit category in grading.json — state expectations AND consequences."
     },
     "lateWork": {
       "$ref": "#/$defs/policy",
@@ -23,27 +23,27 @@
     },
     "honorCode": {
       "$ref": "#/$defs/policy",
-      "description": "Honor Code Statement (Meredith-required). By reference until the College's approved wording is pasted into `body`."
+      "description": "Honor Code Statement (commonly required). By reference until the college's approved wording is pasted into `body`."
     },
     "dei": {
       "$ref": "#/$defs/policy",
-      "description": "Diversity, Equity, and Inclusion Statement (Meredith-required). By reference until the College's approved wording is pasted into `body`."
+      "description": "Diversity, Equity, and Inclusion Statement (commonly required). By reference until the college's approved wording is pasted into `body`."
     },
     "disabilities": {
       "$ref": "#/$defs/policy",
-      "description": "Accessibility Statement (Meredith-required): Disability Services contact and the accommodation process."
+      "description": "Accessibility Statement (commonly required): Disability Services contact and the accommodation process."
     },
     "titleIX": {
       "$ref": "#/$defs/policy",
-      "description": "Sexual Misconduct / Title IX Statement (Meredith-required). By reference until the College's approved wording is pasted into `body`."
+      "description": "Sexual Misconduct / Title IX Statement (commonly required). By reference until the college's approved wording is pasted into `body`."
     },
     "inclementWeather": {
       "$ref": "#/$defs/policy",
-      "description": "Inclement Weather Policy (Meredith-required)."
+      "description": "Inclement Weather Policy (commonly required)."
     },
     "collegePolicies": {
       "$ref": "#/$defs/policy",
-      "description": "Pointer to the College's full syllabus-statements page for anything not stated above."
+      "description": "Pointer to the college's full syllabus-statements page for anything not stated above."
     }
   },
   "required": [
@@ -73,7 +73,7 @@
         },
         "href": {
           "type": "string",
-          "description": "Optional link to the full policy or the College's page."
+          "description": "Optional link to the full policy or the college's page."
         },
         "hrefText": {
           "type": "string",

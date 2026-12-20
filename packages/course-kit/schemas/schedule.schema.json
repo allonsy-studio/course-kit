@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "/schemas/schedule.schema.json",
   "title": "Schedule",
-  "description": "Content model for the course schedule (_data/schedule.json) — the course outline Meredith requires on the syllabus: class topics per session, assignment and exam dates, and the final exam. The screen syllabus renders `weeks` as the schedule table; the printed PDF omits the table and prints the fixed dates derived from it instead.",
+  "description": "Content model for the course schedule (_data/schedule.json) — the course outline a syllabus must include: class topics per session, assignment and exam dates, and the final exam. The screen syllabus renders `weeks` as the schedule table; the printed PDF omits the table and prints the fixed dates derived from it instead.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -46,7 +46,7 @@
     },
     "finalExam": {
       "type": "object",
-      "description": "The College-assigned slot for the final exam (the culminating experience). Omit until the registrar publishes it — templates fall back to the exam-period copy (\"the exact date and time will be announced in class\"). Rendered through the `examSlot` filter — never author a display string here.",
+      "description": "The college-assigned slot for the final exam (the culminating experience). Omit until the registrar publishes it — templates fall back to the exam-period copy (\"the exact date and time will be announced in class\"). Rendered through the `examSlot` filter — never author a display string here.",
       "properties": {
         "date": {
           "type": "string",
@@ -125,7 +125,7 @@
         },
         "check": {
           "type": "string",
-          "description": "What the Brightspace reading check for this reading asks for, phrased for students (e.g. \"3 questions, due by the next class\"). Omit for a reading with no check. Keep the questions themselves in your instructor-only notes, not in this file."
+          "description": "What the LMS reading check for this reading asks for, phrased for students (e.g. \"3 questions, due by the next class\"). Omit for a reading with no check. Keep the questions themselves in your instructor-only notes, not in this file."
         },
         "kind": {
           "enum": ["test", "graded", "practice", "reading"],
@@ -156,14 +156,14 @@
     },
     "deadline": {
       "type": "object",
-      "description": "Something students hand in, with the date it is due (the Brightspace due date, which is the one that counts). Listed on the meeting on or before the due date.",
+      "description": "Something students hand in, with the date it is due (the LMS due date, which is the one that counts). Listed on the meeting on or before the due date.",
       "properties": {
         "title": {
           "type": "string"
         },
         "href": {
           "type": "string",
-          "description": "Optional page for the item: the spec, the brief, or the Brightspace assignment."
+          "description": "Optional page for the item: the spec, the brief, or the LMS assignment."
         },
         "kind": {
           "enum": ["test", "graded", "practice", "reading"],
@@ -203,7 +203,7 @@
           "items": {
             "$ref": "#/$defs/dayOverride"
           },
-          "description": "Optional per-meeting breakdown; omitted meetings fall back to the week's `topics`. Meredith asks for the outline to be as specific per class session as possible and updated as needed — add a week's days as soon as its meetings are planned."
+          "description": "Optional per-meeting breakdown; omitted meetings fall back to the week's `topics`. Colleges often ask for the outline to be as specific per class session as possible and updated as needed — add a week's days as soon as its meetings are planned."
         },
         "readings": {
           "type": "array",

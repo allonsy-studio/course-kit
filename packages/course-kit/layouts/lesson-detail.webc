@@ -62,7 +62,7 @@ layout: "base"
 				<li @text="copy.prepareupdateSlidesAndLivedemo"></li>
 				<li webc:for="deck of $data.lessonDecks" @raw="fill(copy.printOrOpenThe, { link: `<a href='${deck.notesUrl}'>${copy.speakerNotesSheet}</a>` })"></li>
 				<li @text="copy.stageStarterFilesOr"></li>
-				<li @text="fill(copy.checkForStudentQuestions, { lms: $data.site.lms })"></li>
+				<li @text="fill(copy.checkForStudentQuestions, { lms: $data.site.lms || copy.yourLms })"></li>
 			</ul>
 		</section>
 
@@ -86,7 +86,7 @@ layout: "base"
 			<ul class="checklist" role="list">
 				<li @raw="fill(copy.postHandoutsToAnd, { resources: code('content/resources/'), schedule: code('_data/schedule.json'), list: code('resources[]'), slides: code('content/slides/') })"></li>
 				<li @text="copy.noteAnythingNotCovered"></li>
-				<li @text="fill(copy.postOrGradeLabhomework, { lms: $data.site.lms })"></li>
+				<li @text="fill(copy.postOrGradeLabhomework, { lms: $data.site.lms || copy.yourLms })"></li>
 			</ul>
 		</section>
 	</template>

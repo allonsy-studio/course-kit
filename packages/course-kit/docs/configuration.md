@@ -11,6 +11,7 @@ import courseKit from "@allons-y/course-kit";
 
 export default async function (config) {
 	courseKit(config, {
+		root: import.meta.dirname,
 		institution: { name: "Example College", timezone: "America/New_York" },
 	});
 }
@@ -28,20 +29,21 @@ Every option is optional.
 |---|---|---|
 | `institution.name` | none | The college's name, shown in the header, the footer and the page metadata. |
 | `institution.timezone` | `UTC` | The time zone "today" is judged in, such as `America/New_York`. Set it: without it the schedule marks UTC's day, which is the wrong day for a campus in the evening, and every build logs a `[course-kit]` warning. The build never reads the computer's own zone, so a CI build and a laptop agree. |
-| `institution.lms` | `Brightspace` | The name of your learning management system, used in the syllabus and lesson plans. |
+| `institution.lms` | none | The name of your learning management system, such as `Canvas` or `Moodle`. When set, the syllabus and schedule say students need it and that assignments are posted there. Without it those sentences are left out, and lesson plans say "your LMS". |
 | `institution.sourceUrl` | none | A web address, such as your course's repository. When set, every page's footer links to it with the words "Open source" (change them with the `nav.openSource` copy key). Without it the footer has no such link. |
 | `site` | derived from your course | `{ description, keywords, language }` for the page metadata. |
 | `lessons` | built in | `{ segments, defaultDays }`: how a class meeting's time is divided in the lesson plan, and the meeting days used when `schedule.json` names none. |
 | `pdf` | on in production builds | `false` skips the syllabus PDF. Without it, a production build needs the `puppeteer` package installed. |
 | `demos.runtime` | `none` | How runnable demos are served: `codepen` or `pyscript`. `pyscript` needs `@pyscript/core` and `pyodide` installed in your course. |
-| `slides.decks` | `content/slides` | Where your slide decks are, if not the default. |
+| `slides.decks` | `content/slides` | Where your slide decks are, under `root`, if not the default. |
 | `worksheets.checkMode` | `end` | How students check a practice worksheet: `end` shows only See results at the end; `question` also puts a Check answer button on every gradable question. A worksheet's own `checkMode` front matter wins. |
 | `clientCopy` | none | More copy namespaces for the page's `#copy-data` block, for a course script that reads them. The kit carries only the namespaces its own scripts read. See [Copy keys](copy.md#what-a-page-carries). |
 | `copy` | none | A course's own copy namespaces, for components only it has. See [Course-only copy](#course-only-copy). |
 | `dateFormats` | English, long and short forms | `{ locale, full, short }`: the language dates are written in (`locale`, a tag such as `fr-CA`) and the long and short forms (`full`, `short`), each as [`Intl.DateTimeFormat` options](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat#options). See [Date formats](#date-formats). |
 | `components` | none | Extra component file patterns, beyond your `_includes` folder. |
 | `theme` | `{}` | Color overrides, in the shape of `_data/theme.json`, which wins over them. See [color tokens](tokens.md). |
-| `inputDir`, `outputDir`, `dataDir` | `content`, `public`, `_data` | Where your pages, the built site and your data files live. |
+| `root` | required | Your course folder, as an absolute path: `import.meta.dirname` in `eleventy.config.js`. Every other folder, `.env` and `package.json` are found from it, so the build gives the same site whichever folder you run it from. |
+| `inputDir`, `outputDir`, `dataDir` | `content`, `public`, `_data` | Where your pages, the built site and your data files live, under `root`. Your components go in `_includes`, beside the pages folder. |
 | `prism` | Coldark light and dark | Which code-highlighting theme and plugins to publish. |
 
 ## Building
@@ -52,7 +54,7 @@ Every option is optional.
 | `npx eleventy` | Builds the site into `public/`. |
 | `ELEVENTY_ENV=production npx eleventy` | The build you publish: smaller files, the student audience, and the syllabus PDF. |
 
-Set an environment variable by putting it before the command, or in a `.env` file in your course folder.
+Set an environment variable by putting it before the command, or in a `.env` file in your course folder (`root`).
 
 | Variable | Effect |
 |---|---|
@@ -141,7 +143,7 @@ To shrink them, register the kit's `minifyInline` transform in the course's `ele
 import courseKit, { minifyInline } from "@allons-y/course-kit";
 
 export default function (config) {
-	config.addPlugin(courseKit, { institution: { name: "Meredith College", timezone: "America/New_York" } });
+	config.addPlugin(courseKit, { root: import.meta.dirname, institution: { name: "Example College", timezone: "America/New_York" } });
 	config.addTransform("minify-inline", minifyInline()); // after the plugin, so it sees the final page
 }
 ```

@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
+import path from "node:path";
 
 import { RenderPlugin } from "@11ty/eleventy";
 
@@ -36,7 +37,7 @@ export default function registerBundles(config, { inputDir = "content" } = {}) {
 	 * font import for the inlined data URIs on an embedded render, so a deck
 	 * saved to disk still has its fonts.
 	 * @param {"css"|"js"} type bundle name
-	 * @param {string} inputPath project-relative, e.g. "content/styles/deck.css"
+	 * @param {string} inputPath relative to the input directory, e.g. "styles/deck.css"; the course's copy wins, else the kit's
 	 * @param {object} data the calling page's data cascade (`$data`)
 	 * @param {string} [bucket] bundle bucket; a page emits buckets in the order
 	 *   it needs them, which is how site CSS stays ahead of component CSS
@@ -45,12 +46,12 @@ export default function registerBundles(config, { inputDir = "content" } = {}) {
 	config.addJavaScriptFunction("bundleFile", async (type, inputPath, data, bucket = "default") => {
 		const options = { templateConfig, extensionMap };
 		const context = { page: data.page, eleventy: data.eleventy };
-		const located = inputPath.startsWith(`${inputDir}/`) ? assetPath(inputPath.slice(inputDir.length + 1), inputDir) : null;
-		const source = await readFile(located ?? inputPath, "utf8");
+		const located = assetPath(inputPath, inputDir) ?? path.resolve(inputDir, inputPath);
+		const source = await readFile(located, "utf8");
 		const body = source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
 		const render =
 			body === source
-				? await RenderPlugin.File.call(context, located ?? inputPath, options)
+				? await RenderPlugin.File.call(context, located, options)
 				: await RenderPlugin.String.call(context, body, extensionMap.getKey(inputPath), options);
 		let code = await render({ ...data, embed: true });
 		if (type === "css" && data.fontFaces) {

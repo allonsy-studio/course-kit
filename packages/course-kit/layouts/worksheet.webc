@@ -16,7 +16,7 @@
 	<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
 
-	<template webc:nokeep @raw="bundleFile('css', 'content/styles/base.css', $data, 'site')"></template>
+	<template webc:nokeep @raw="bundleFile('css', 'styles/base.css', $data, 'site')"></template>
 	<style webc:keep @raw="getBundle('css', 'site')"></style>
 	<style webc:keep @raw="getBundle('css')"></style>
 	<style>
@@ -61,7 +61,7 @@
 		});
 	</script>
 
-	<template webc:nokeep @raw="bundleFile('js', 'content/scripts/practice.js', $data)"></template>
+	<template webc:nokeep @raw="bundleFile('js', 'scripts/practice.js', $data)"></template>
 	<script type="application/json" id="copy-data" webc:keep @raw="copyJson($data)"></script>
 	<script webc:keep @raw="copyReader()"></script>
 	<script type="module" webc:keep @raw="getBundle('js')"></script>

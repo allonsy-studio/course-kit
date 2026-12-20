@@ -5,6 +5,9 @@ Build and run college courses from a few data files and some pages. This reposit
 | Package | What it is |
 | --- | --- |
 | [`@allons-y/course-kit`](packages/course-kit) | Layouts, components, styles and build helpers for Eleventy course sites. Start with its [README](packages/course-kit/README.md). |
+| [`packages/dashboard`](packages/dashboard) | The Instructor Dashboard, a local React app. Private: its build ships inside `@allons-y/course-kit`. |
+
+**Status:** `0.11.x` is on npm. `1.0.0` is in development on `release/1.x`; feature branches merge there, and nothing publishes until it merges into `main`.
 
 ## Working on the kit
 

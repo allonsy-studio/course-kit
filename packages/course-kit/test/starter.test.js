@@ -5,8 +5,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { afterAll, beforeAll, expect, test } from "vitest";
 import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, expect, test } from "vitest";
 
 import Eleventy from "@11ty/eleventy";
 import Ajv from "ajv";

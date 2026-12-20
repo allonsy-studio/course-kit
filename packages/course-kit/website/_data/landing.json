@@ -21,7 +21,7 @@
 				"title": "Add it to Eleventy",
 				"language": "js",
 				"file": "eleventy.config.js",
-				"code": "import courseKit from \"@allons-y/course-kit\";\n\nexport default function (config) {\n  courseKit(config, {\n    institution: { name: \"Example College\", timezone: \"America/New_York\" },\n  });\n}"
+				"code": "import courseKit from \"@allons-y/course-kit\";\n\nexport default function (config) {\n  courseKit(config, {\n    root: import.meta.dirname,\n    institution: { name: \"Example College\", timezone: \"America/New_York\" },\n  });\n}"
 			},
 			{
 				"title": "Start from the starter course",
