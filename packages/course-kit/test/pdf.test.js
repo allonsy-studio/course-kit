@@ -3,11 +3,10 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { test } from "node:test";
+import { expect, test } from "vitest";
 
 import { PDF_MARGIN } from "../lib/pdf.js";
 import { packageRoot } from "../lib/paths.js";
@@ -17,14 +16,14 @@ const printCss = fs.readFileSync(path.join(packageRoot, "assets", "styles", "pri
 
 test("print.css's @page margins are the PDF's margins, so the page footer sits in the margin and never over the text", () => {
 	const margin = /@page\s*\{[^}]*margin:\s*([^;]+);/.exec(printCss)?.[1].trim();
-	assert.equal(margin, `${PDF_MARGIN.top} ${PDF_MARGIN.right} ${PDF_MARGIN.bottom}`, "top, sides, bottom (the left matches the right)");
-	assert.equal(PDF_MARGIN.left, PDF_MARGIN.right);
+	expect(margin, "top, sides, bottom (the left matches the right)").toBe(`${PDF_MARGIN.top} ${PDF_MARGIN.right} ${PDF_MARGIN.bottom}`);
+	expect(PDF_MARGIN.left).toBe(PDF_MARGIN.right);
 });
 
 test("print lifts the reading measure and prints headings in the hosted text face", () => {
 	const root = /:root\s*\{([^}]*)\}/.exec(printCss.slice(printCss.indexOf("@media print")))?.[1] ?? "";
-	assert.match(root, /--measure:\s*none;/, "the 68ch cap would narrow every paragraph on paper");
-	assert.match(root, /--display-font:\s*var\(--sans-font\);/, "the display serif stack is not hosted, so its fallback differs by machine");
+	expect(root, "the 68ch cap would narrow every paragraph on paper").toMatch(/--measure:\s*none;/);
+	expect(root, "the display serif stack is not hosted, so its fallback differs by machine").toMatch(/--display-font:\s*var\(--sans-font\);/);
 });
 
 const hasTool = (command, args) => {
@@ -36,14 +35,14 @@ const hasTool = (command, args) => {
 	}
 };
 
-test("the starter's syllabus PDF has no text over the footer and stays within its page bound", async (t) => {
+test("the starter's syllabus PDF has no text over the footer and stays within its page bound", async ({ skip }) => {
 	let puppeteer;
 	try {
 		({ default: puppeteer } = await import("puppeteer"));
 	} catch {
-		return t.skip("puppeteer is not installed");
+		skip("puppeteer is not installed");
 	}
-	if (!hasTool("pdftotext", ["-v"])) return t.skip("pdftotext (poppler) is not installed");
+	skip(!hasTool("pdftotext", ["-v"]), "pdftotext (poppler) is not installed");
 	const { default: Eleventy } = await import("@11ty/eleventy");
 	const cwd = process.cwd();
 	process.chdir(path.join(packageRoot, "examples", "starter"));
@@ -52,8 +51,8 @@ test("the starter's syllabus PDF has no text over the footer and stays within it
 		const eleventy = new Eleventy("content", "public", { configPath: "eleventy.config.js", quietMode: true });
 		await eleventy.write();
 		const { pages, problems } = checkPdf(path.join("public", "resources", "syllabus.pdf"), { maxPages: 3 });
-		assert.deepEqual(problems, []);
-		assert.ok(pages >= 1);
+		expect(problems).toStrictEqual([]);
+		expect(pages >= 1).toBeTruthy();
 	} finally {
 		delete process.env.BUILD_PDF;
 		process.chdir(cwd);

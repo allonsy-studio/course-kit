@@ -37,7 +37,7 @@
     "examples/starter"
   ],
   "scripts": {
-    "test": "node --test",
+    "test": "vitest run",
     "schema": "node scripts/theme-schema.js && node scripts/theme-docs.js",
     "docs": "node scripts/component-docs.js && node scripts/copy-docs.js",
     "check:pdf": "node scripts/check-pdf.js",
@@ -98,7 +98,8 @@
     "ajv-formats": "^3.0.1",
     "axe-core": "^4.14.0",
     "cypress": "^15.21.2",
-    "cypress-axe": "^1.7.0"
+    "cypress-axe": "^1.7.0",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=24"

@@ -3,11 +3,10 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { test } from "node:test";
+import { expect, test } from "vitest";
 
 import { tokensDoc } from "../scripts/theme-docs.js";
 import { themeSchema } from "../scripts/theme-schema.js";
@@ -21,63 +20,63 @@ const dirWith = (theme) => {
 
 test("every token name is --color- plus its key, and no name is a hue", () => {
 	const site = renderColors("site", resolveTheme());
-	for (const name of site.match(/^--[a-z0-9-]+/gm)) assert.match(name, /^--color-[a-z0-9-]+$/);
-	assert.doesNotMatch(site + renderColors("deck", resolveTheme()), /--color-(magenta|cyan|orange|yellow|purple|ink|slate|paper|cream|latte)\b/);
+	for (const name of site.match(/^--[a-z0-9-]+/gm)) expect(name).toMatch(/^--color-[a-z0-9-]+$/);
+	expect(site + renderColors("deck", resolveTheme())).not.toMatch(/--color-(magenta|cyan|orange|yellow|purple|ink|slate|paper|cream|latte)\b/);
 });
 
 test("the defaults render in both stylesheets, each with only the tokens it uses", () => {
 	const site = renderColors("site", resolveTheme());
 	const deck = renderColors("deck", resolveTheme());
-	assert.ok(site.includes("--color-page: light-dark(#FBF9F3, #1C1613);"));
-	assert.ok(site.includes("--color-accent-secondary: light-dark(#1F4E9C, #84B0F7);"));
-	assert.ok(deck.includes("--color-page: light-dark(#FBF9F3, #1C1613);"));
-	assert.ok(!deck.includes("--color-link:"));
-	assert.ok(!site.includes("--color-accent-strong:"));
+	expect(site.includes("--color-page: light-dark(#FBF9F3, #1C1613);")).toBeTruthy();
+	expect(site.includes("--color-accent-secondary: light-dark(#1F4E9C, #84B0F7);")).toBeTruthy();
+	expect(deck.includes("--color-page: light-dark(#FBF9F3, #1C1613);")).toBeTruthy();
+	expect(!deck.includes("--color-link:")).toBeTruthy();
+	expect(!site.includes("--color-accent-strong:")).toBeTruthy();
 });
 
 test("an override reaches both stylesheets; a deck override reaches decks only", () => {
 	const dir = dirWith({ accent: "#1B998B", page: { light: "#FBF9F3", dark: "#181b25" }, deck: { page: "#000" } });
 	const theme = resolveTheme({ dataDir: dir });
-	assert.ok(renderColors("site", theme).includes("--color-accent: #1B998B;"));
-	assert.ok(renderColors("deck", theme).includes("--color-accent: #1B998B;"));
-	assert.ok(renderColors("site", theme).includes("--color-page: light-dark(#FBF9F3, #181b25);"));
-	assert.ok(renderColors("deck", theme).includes("--color-page: #000;"));
+	expect(renderColors("site", theme).includes("--color-accent: #1B998B;")).toBeTruthy();
+	expect(renderColors("deck", theme).includes("--color-accent: #1B998B;")).toBeTruthy();
+	expect(renderColors("site", theme).includes("--color-page: light-dark(#FBF9F3, #181b25);")).toBeTruthy();
+	expect(renderColors("deck", theme).includes("--color-page: #000;")).toBeTruthy();
 });
 
 test("a site override stays off the decks", () => {
 	const theme = resolveTheme({ dataDir: dirWith({ site: { border: "#C2B1A6" }, accent: "#7BD1E6" }) });
-	assert.ok(renderColors("site", theme).includes("--color-border: #C2B1A6;"));
-	assert.ok(renderColors("deck", theme).includes("--color-border: light-dark(#EFEBDF, #3A2E27);"));
-	assert.ok(renderColors("deck", theme).includes("--color-accent: #7BD1E6;"));
-	assert.throws(() => resolveTheme({ dataDir: dirWith({ site: { magenta: "#f0f" } }) }), /theme\.site: "magenta" is not a color token/);
+	expect(renderColors("site", theme).includes("--color-border: #C2B1A6;")).toBeTruthy();
+	expect(renderColors("deck", theme).includes("--color-border: light-dark(#EFEBDF, #3A2E27);")).toBeTruthy();
+	expect(renderColors("deck", theme).includes("--color-accent: #7BD1E6;")).toBeTruthy();
+	expect(() => resolveTheme({ dataDir: dirWith({ site: { magenta: "#f0f" } }) })).toThrow(/theme\.site: "magenta" is not a color token/);
 });
 
 test("theme.json wins over the config option", () => {
 	const theme = resolveTheme({ dataDir: dirWith({ accent: "red" }), theme: { accent: "blue", link: "green" } });
 	const site = renderColors("site", theme);
-	assert.ok(site.includes("--color-accent: red;"));
-	assert.ok(site.includes("--color-link: green;"));
+	expect(site.includes("--color-accent: red;")).toBeTruthy();
+	expect(site.includes("--color-link: green;")).toBeTruthy();
 });
 
 test("a bad theme fails in plain language", () => {
-	assert.throws(() => resolveTheme({ dataDir: dirWith({ magenta: "#f0f" }) }), /"magenta" is not a color token/);
-	assert.throws(() => resolveTheme({ dataDir: dirWith({ page: "" }) }), /theme\.page must be a color/);
-	assert.throws(() => resolveTheme({ dataDir: dirWith({ page: "red; }" }) }), /theme\.page must be a color/);
-	assert.throws(() => resolveTheme({ dataDir: dirWith({ page: { light: "#fff" } }) }), /theme\.page must be a color/);
-	assert.throws(() => resolveTheme({ dataDir: dirWith({ gradient: ["#000", "#fff"] }) }), /"gradient" is no longer a setting\. Remove it from theme\.json/);
-	assert.throws(() => resolveTheme({ dataDir: dirWith("{ not json") }), /not valid JSON/);
-	assert.throws(() => applyTokens("/* tokens:nope */", resolveTheme()), /unknown theme token block "nope"/);
+	expect(() => resolveTheme({ dataDir: dirWith({ magenta: "#f0f" }) })).toThrow(/"magenta" is not a color token/);
+	expect(() => resolveTheme({ dataDir: dirWith({ page: "" }) })).toThrow(/theme\.page must be a color/);
+	expect(() => resolveTheme({ dataDir: dirWith({ page: "red; }" }) })).toThrow(/theme\.page must be a color/);
+	expect(() => resolveTheme({ dataDir: dirWith({ page: { light: "#fff" } }) })).toThrow(/theme\.page must be a color/);
+	expect(() => resolveTheme({ dataDir: dirWith({ gradient: ["#000", "#fff"] }) })).toThrow(/"gradient" is no longer a setting\. Remove it from theme\.json/);
+	expect(() => resolveTheme({ dataDir: dirWith("{ not json") })).toThrow(/not valid JSON/);
+	expect(() => applyTokens("/* tokens:nope */", resolveTheme())).toThrow(/unknown theme token block "nope"/);
 });
 
 test("no theme.json is fine", () => {
-	assert.doesNotThrow(() => resolveTheme({ dataDir: dirWith() }));
+	expect(() => resolveTheme({ dataDir: dirWith() })).not.toThrow();
 });
 
 test("the shipped stylesheets carry one marker each and keep none after rendering", () => {
 	for (const [file, marker] of [["assets/styles/base.css", "tokens:site"], ["assets/styles/deck.css", "tokens:deck"]]) {
 		const source = fs.readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
-		assert.equal(source.match(/tokens:[a-z-]+/g).join(), marker);
-		assert.doesNotMatch(applyTokens(source, resolveTheme()), /tokens:/);
+		expect(source.match(/tokens:[a-z-]+/g).join()).toBe(marker);
+		expect(applyTokens(source, resolveTheme())).not.toMatch(/tokens:/);
 	}
 });
 
@@ -87,18 +86,18 @@ test("every color the stylesheets and components use is defined", () => {
 	const files = [...fs.readdirSync(new URL("../assets/styles/", import.meta.url)).map((f) => `assets/styles/${f}`), ...fs.readdirSync(new URL("../components/", import.meta.url)).filter((f) => f.endsWith(".webc")).map((f) => `components/${f}`)];
 	for (const file of files) {
 		const source = fs.readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
-		for (const [, name] of source.matchAll(/var\(--(color-[a-z0-9-]+)/g)) assert.ok(defined.has(name), `${file} uses undefined --${name}`);
+		for (const [, name] of source.matchAll(/var\(--(color-[a-z0-9-]+)/g)) expect(defined.has(name), `${file} uses undefined --${name}`).toBeTruthy();
 	}
 });
 
 test("the committed schema matches the token table", () => {
 	const committed = JSON.parse(fs.readFileSync(new URL("../schemas/theme.schema.json", import.meta.url), "utf8"));
-	assert.deepEqual(committed, themeSchema());
-	assert.deepEqual(Object.keys(committed.properties.deck.properties), TOKENS.map((token) => token.key));
+	expect(committed).toStrictEqual(themeSchema());
+	expect(Object.keys(committed.properties.deck.properties)).toStrictEqual(TOKENS.map((token) => token.key));
 });
 
 test("the committed token reference matches the token table", () => {
-	assert.equal(fs.readFileSync(new URL("../docs/tokens.md", import.meta.url), "utf8"), tokensDoc());
+	expect(fs.readFileSync(new URL("../docs/tokens.md", import.meta.url), "utf8")).toBe(tokensDoc());
 });
 
 /* ---- WCAG contrast (AAA) ---- */
@@ -155,7 +154,7 @@ test("every text token reads at 7:1 or better on page, surface, code surface and
 		for (const key of ["text", "text-muted", "accent-text", "accent-secondary", "link", "success", "error", "code-text", "code-keyword", "code-string", "code-function", "code-number", "code-comment"]) {
 			for (const ground of GROUNDS) {
 				const got = ratio(resolveColor(key, mode), resolveColor(ground, mode));
-				assert.ok(got >= 7, `${key} on ${ground} (${mode}) is ${got.toFixed(2)}:1`);
+				expect(got >= 7, `${key} on ${ground} (${mode}) is ${got.toFixed(2)}:1`).toBeTruthy();
 			}
 		}
 	}
@@ -166,7 +165,7 @@ test("text on a fill reads at 7:1 or better", () => {
 	for (const mode of MODES) {
 		for (const [text, fill] of pairs) {
 			const got = ratio(resolveColor(text, mode), resolveColor(fill, mode));
-			assert.ok(got >= 7, `${text} on ${fill} (${mode}) is ${got.toFixed(2)}:1`);
+			expect(got >= 7, `${text} on ${fill} (${mode}) is ${got.toFixed(2)}:1`).toBeTruthy();
 		}
 	}
 });
@@ -176,12 +175,12 @@ test("text on the accent washes and the highlighted code line stays at 7:1", () 
 		for (const [wash, accent] of [["surface-accent", "accent-text"], ["surface-accent-secondary", "accent-secondary"]]) {
 			for (const key of ["text", "text-muted", accent]) {
 				const got = ratio(resolveColor(key, mode), resolveColor(wash, mode));
-				assert.ok(got >= 7, `${key} on ${wash} (${mode}) is ${got.toFixed(2)}:1`);
+				expect(got >= 7, `${key} on ${wash} (${mode}) is ${got.toFixed(2)}:1`).toBeTruthy();
 			}
 		}
 		for (const key of ["code-text", "code-keyword", "code-string", "code-function", "code-number", "code-comment"]) {
 			const got = ratio(resolveColor(key, mode), resolveColor("highlight-line", mode));
-			assert.ok(got >= 7, `${key} on highlight-line (${mode}) is ${got.toFixed(2)}:1`);
+			expect(got >= 7, `${key} on highlight-line (${mode}) is ${got.toFixed(2)}:1`).toBeTruthy();
 		}
 	}
 });
@@ -191,7 +190,7 @@ test("the focus ring and the edge of an operable control are 3:1 against page an
 		for (const key of ["focus-ring", "border-strong"]) {
 			for (const ground of ["page", "surface"]) {
 				const got = ratio(resolveColor(key, mode), resolveColor(ground, mode));
-				assert.ok(got >= 3, `${key} on ${ground} (${mode}) is ${got.toFixed(2)}:1`);
+				expect(got >= 3, `${key} on ${ground} (${mode}) is ${got.toFixed(2)}:1`).toBeTruthy();
 			}
 		}
 	}
@@ -199,8 +198,8 @@ test("the focus ring and the edge of an operable control are 3:1 against page an
 
 test("the link color follows the accent text, and the new tokens render", () => {
 	const site = renderColors("site", resolveTheme());
-	assert.ok(site.includes("--color-link: var(--color-accent-text);"));
-	for (const key of ["focus-ring", "border-strong", "on-highlight", "accent-fill-hover", "surface-accent-secondary", "code-surface", "code-edge-neutral", "highlight-line"]) assert.ok(site.includes(`--color-${key}:`), key);
+	expect(site.includes("--color-link: var(--color-accent-text);")).toBeTruthy();
+	for (const key of ["focus-ring", "border-strong", "on-highlight", "accent-fill-hover", "surface-accent-secondary", "code-surface", "code-edge-neutral", "highlight-line"]) expect(site.includes(`--color-${key}:`), key).toBeTruthy();
 });
 
 /** `color-mix(in sRGB, a p%, b)`, as the callout wash is written. */
@@ -219,7 +218,7 @@ test("every callout edge is 3:1 against the page and its own wash, in both modes
 				const color = edge(key, mode, overrides);
 				for (const [ground, rgb] of [["page", page], ["wash", mixSrgb(color, 0.1, page)]]) {
 					const got = ratio(color, rgb);
-					assert.ok(got >= 3, `${key} on ${ground} (${mode}, ${name}) is ${got.toFixed(2)}:1`);
+					expect(got >= 3, `${key} on ${ground} (${mode}, ${name}) is ${got.toFixed(2)}:1`).toBeTruthy();
 				}
 			}
 		}

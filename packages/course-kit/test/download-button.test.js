@@ -3,9 +3,8 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import assert from "node:assert/strict";
 import path from "node:path";
-import { test } from "node:test";
+import { expect, test } from "vitest";
 
 import { WebC } from "@11ty/webc";
 
@@ -35,15 +34,15 @@ test("download-button takes the file as url, from a literal or from page data, i
 		'<download-button slot="actions" :@url="$data.demo.download" @text="\'Get\'"></download-button>',
 	]) {
 		const html = await render(markup, data);
-		assert.match(link(html), /href="(\/a\.zip|\/demo\/cascade\/cascade\.html)" download/, markup);
-		assert.doesNotMatch(html, /function\b/, markup);
+		expect(link(html), markup).toMatch(/href="(\/a\.zip|\/demo\/cascade\/cascade\.html)" download/);
+		expect(html, markup).not.toMatch(/function\b/);
 	}
 });
 
 test("download-button shows nothing when there is no file, rather than a link to nowhere or to the url filter", async () => {
 	for (const markup of ["<download-button>Get</download-button>", '<download-button :@url="$data.demo.missing">Get</download-button>']) {
 		const html = await render(markup, { demo: {} });
-		assert.doesNotMatch(html, /<a\b/, markup);
-		assert.doesNotMatch(html, /function\b/, markup);
+		expect(html, markup).not.toMatch(/<a\b/);
+		expect(html, markup).not.toMatch(/function\b/);
 	}
 });

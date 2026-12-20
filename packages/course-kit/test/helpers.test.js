@@ -3,11 +3,10 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { test } from "node:test";
+import { expect, test } from "vitest";
 
 import { assetPath, componentFiles, registerAssets, registerGlue } from "../index.js";
 
@@ -32,8 +31,8 @@ const fakeConfig = () => {
 
 test("componentFiles lists package components when the course has none", () => {
 	const files = componentFiles(path.join(tmp(), "none"));
-	assert.ok(files.length > 30);
-	assert.ok(files.every((file) => file.endsWith(".webc")));
+	expect(files.length > 30).toBeTruthy();
+	expect(files.every((file) => file.endsWith(".webc"))).toBeTruthy();
 });
 
 test("componentFiles drops a package component the course defines, and keeps the course's", () => {
@@ -41,17 +40,17 @@ test("componentFiles drops a package component the course defines, and keeps the
 	fs.writeFileSync(path.join(dir, "eyebrow.webc"), "<p></p>");
 	const files = componentFiles(dir);
 	const names = files.map((file) => path.basename(file, ".webc"));
-	assert.equal(names.filter((name) => name === "eyebrow").length, 1);
-	assert.ok(files.includes(path.join(dir, "eyebrow.webc")));
+	expect(names.filter((name) => name === "eyebrow").length).toBe(1);
+	expect(files.includes(path.join(dir, "eyebrow.webc"))).toBeTruthy();
 });
 
 test("assetPath prefers the course copy, falls back to the package, else null", () => {
 	const input = tmp();
 	fs.mkdirSync(path.join(input, "styles"));
 	fs.writeFileSync(path.join(input, "styles", "base.css"), "/* course */");
-	assert.equal(assetPath("styles/base.css", input), path.join(input, "styles", "base.css"));
-	assert.match(assetPath("styles/deck.css", input), /assets[\\/]styles[\\/]deck\.css$/);
-	assert.equal(assetPath("styles/missing.css", input), null);
+	expect(assetPath("styles/base.css", input)).toBe(path.join(input, "styles", "base.css"));
+	expect(assetPath("styles/deck.css", input)).toMatch(/assets[\\/]styles[\\/]deck\.css$/);
+	expect(assetPath("styles/missing.css", input)).toBe(null);
 });
 
 test("registerAssets skips excluded and course-owned files", () => {
@@ -60,11 +59,11 @@ test("registerAssets skips excluded and course-owned files", () => {
 	fs.writeFileSync(path.join(input, "scripts", "email.js"), "");
 	const config = fakeConfig();
 	registerAssets(config, { inputDir: input, exclude: ["styles/semantics.css"] });
-	assert.ok("styles/base.css" in config.templates);
-	assert.ok(!("styles/semantics.css" in config.templates));
-	assert.ok(!("scripts/email.js" in config.templates));
-	assert.ok("scripts/deck.js" in config.templates);
-	assert.equal(Object.keys(config.copies[0]).length, 3);
+	expect("styles/base.css" in config.templates).toBeTruthy();
+	expect(!("styles/semantics.css" in config.templates)).toBeTruthy();
+	expect(!("scripts/email.js" in config.templates)).toBeTruthy();
+	expect("scripts/deck.js" in config.templates).toBeTruthy();
+	expect(Object.keys(config.copies[0]).length).toBe(3);
 });
 
 test("registerGlue registers a page, and skips one the course defines", async () => {
@@ -72,12 +71,12 @@ test("registerGlue registers a page, and skips one the course defines", async ()
 	const pages = { "lesson-day": "lessons/lesson-day.webc" };
 	const config = fakeConfig();
 	await registerGlue(config, { inputDir: input, pages });
-	assert.ok("lessons/lesson-day.webc" in config.templates);
-	assert.equal(config.templates["lessons/lesson-day.webc"][1].instructorOnly, true);
+	expect("lessons/lesson-day.webc" in config.templates).toBeTruthy();
+	expect(config.templates["lessons/lesson-day.webc"][1].instructorOnly).toBe(true);
 
 	fs.mkdirSync(path.join(input, "lessons"));
 	fs.writeFileSync(path.join(input, "lessons", "lesson-day.webc"), "");
 	const skipped = fakeConfig();
 	await registerGlue(skipped, { inputDir: input, pages });
-	assert.deepEqual(skipped.templates, {});
+	expect(skipped.templates).toStrictEqual({});
 });

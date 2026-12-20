@@ -3,10 +3,9 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { test } from "node:test";
+import { expect, test } from "vitest";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -33,5 +32,5 @@ test("every relative link in the README and docs points at a file and heading th
 			}
 		}
 	}
-	assert.deepEqual(broken, []);
+	expect(broken).toStrictEqual([]);
 });

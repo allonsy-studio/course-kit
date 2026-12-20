@@ -3,9 +3,8 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import assert from "node:assert/strict";
 import path from "node:path";
-import { test } from "node:test";
+import { expect, test } from "vitest";
 
 import { WebC } from "@11ty/webc";
 
@@ -31,31 +30,31 @@ const linked = (html) => [...html.matchAll(/<a href="#([\w-]+)">/g)].map((match)
 
 test("the syllabus lists its parts in a labelled nav, in page order, each linking to a heading that exists", async () => {
 	const html = await render({ term: { keyDates: [{ label: "Classes begin", display: "Aug 25" }] } });
-	assert.match(html, /<nav aria-labelledby="syllabus-contents-label"[^>]*class="syllabus-contents screen-only"/);
-	assert.match(html, /<p id="syllabus-contents-label" class="rail-label">Contents<\/p>/);
+	expect(html).toMatch(/<nav aria-labelledby="syllabus-contents-label"[^>]*class="syllabus-contents screen-only"/);
+	expect(html).toMatch(/<p id="syllabus-contents-label" class="rail-label">Contents<\/p>/);
 	const ids = linked(html);
-	assert.deepEqual(ids, ["outcomes", "text", "technology", "coursework", "grading", "key-dates"]);
-	for (const id of ids) assert.match(html, new RegExp(`<h3 id="${id}">`), `${id} is a heading`);
-	assert.deepEqual([...html.matchAll(/<h3 id="([\w-]+)">/g)].map((match) => match[1]), ids, "the headings are in the same order as the links");
-	assert.match(html, /style="--parts: 6"/);
+	expect(ids).toStrictEqual(["outcomes", "text", "technology", "coursework", "grading", "key-dates"]);
+	for (const id of ids) expect(html, `${id} is a heading`).toMatch(new RegExp(`<h3 id="${id}">`));
+	expect([...html.matchAll(/<h3 id="([\w-]+)">/g)].map((match) => match[1]), "the headings are in the same order as the links").toStrictEqual(ids);
+	expect(html).toMatch(/style="--parts: 6"/);
 });
 
 test("a part the course leaves out is not listed", async () => {
-	assert.ok(!linked(await render()).includes("additional-outcomes"));
-	assert.ok(!linked(await render()).includes("key-dates"));
-	assert.deepEqual(linked(await render({ grading: undefined })), ["outcomes", "text", "technology"]);
+	expect(!linked(await render()).includes("additional-outcomes")).toBeTruthy();
+	expect(!linked(await render()).includes("key-dates")).toBeTruthy();
+	expect(linked(await render({ grading: undefined }))).toStrictEqual(["outcomes", "text", "technology"]);
 	const html = await render({ course: { ...COURSE, additionalOutcomes: ["Compare."] } });
-	assert.deepEqual(linked(html).slice(0, 2), ["outcomes", "additional-outcomes"]);
-	assert.match(html, /<a href="#additional-outcomes">Additional outcomes<\/a>/);
-	assert.match(html, /<h3 id="additional-outcomes">/);
+	expect(linked(html).slice(0, 2)).toStrictEqual(["outcomes", "additional-outcomes"]);
+	expect(html).toMatch(/<a href="#additional-outcomes">Additional outcomes<\/a>/);
+	expect(html).toMatch(/<h3 id="additional-outcomes">/);
 });
 
 test("contents=\"false\" and course.syllabusContents false leave the list out, and the prop wins over the data", async () => {
 	for (const html of [await render({}, '@contents="false"'), await render({ course: { ...COURSE, syllabusContents: false } })]) {
-		assert.doesNotMatch(html, /syllabus-contents/);
-		assert.match(html, /<h3 id="outcomes">/, "the syllabus itself is unchanged");
+		expect(html).not.toMatch(/syllabus-contents/);
+		expect(html, "the syllabus itself is unchanged").toMatch(/<h3 id="outcomes">/);
 	}
-	assert.match(await render({ course: { ...COURSE, syllabusContents: false } }, '@contents="true"'), /syllabus-contents/);
-	assert.match(await render({}, '@contents="true"'), /syllabus-contents/);
-	assert.match(await render({ course: { ...COURSE, syllabusContents: true } }), /syllabus-contents/);
+	expect(await render({ course: { ...COURSE, syllabusContents: false } }, '@contents="true"')).toMatch(/syllabus-contents/);
+	expect(await render({}, '@contents="true"')).toMatch(/syllabus-contents/);
+	expect(await render({ course: { ...COURSE, syllabusContents: true } })).toMatch(/syllabus-contents/);
 });

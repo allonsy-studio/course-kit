@@ -3,10 +3,9 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { after, before, test } from "node:test";
+import { afterAll, beforeAll, expect, test } from "vitest";
 import { fileURLToPath } from "node:url";
 
 import Eleventy from "@11ty/eleventy";
@@ -28,14 +27,14 @@ test("the starter's data files match the shipped schemas", () => {
 		const ajv = validator(schema);
 		const data = JSON.parse(fs.readFileSync(path.join(starter, "_data", `${name}.json`), "utf8"));
 		const validate = ajv.compile(schema);
-		assert.ok(validate(data), `${name}.json: ${ajv.errorsText(validate.errors)}`);
+		expect(validate(data), `${name}.json: ${ajv.errorsText(validate.errors)}`).toBeTruthy();
 	}
 });
 
 test("every shipped schema is valid JSON Schema", () => {
 	for (const file of fs.readdirSync(path.join(root, "schemas")).filter((name) => name.endsWith(".json"))) {
 		const schema = JSON.parse(fs.readFileSync(path.join(root, "schemas", file), "utf8"));
-		assert.doesNotThrow(() => validator(schema).compile(schema), file);
+		expect(() => validator(schema).compile(schema), file).not.toThrow();
 	}
 });
 
@@ -43,45 +42,45 @@ test("every shipped schema is valid JSON Schema", () => {
 let pages = {};
 const cwd = process.cwd();
 
-before(async () => {
+beforeAll(async () => {
 	process.chdir(starter);
 	const eleventy = new Eleventy("content", "public", { configPath: "eleventy.config.js", quietMode: true });
 	const built = await eleventy.toJSON();
 	pages = Object.fromEntries(built.map((page) => [page.url, page.content]));
 });
 
-after(() => process.chdir(cwd));
+afterAll(() => process.chdir(cwd));
 
 test("the starter builds the pages a course needs", () => {
 	for (const url of ["/", "/schedule/", "/slides/", "/slides/week-1-day-1/", "/lessons/", "/lessons/week-1/day-1/", "/lessons/week-1/day-1/notes/", "/404.html"]) {
-		assert.ok(url in pages, `${url} was not built; got ${Object.keys(pages).join(", ")}`);
+		expect(url in pages, `${url} was not built; got ${Object.keys(pages).join(", ")}`).toBeTruthy();
 	}
 });
 
 test("the 404 page says the page is missing, links to the site's pages and stays out of search", () => {
 	const html = pages["/404.html"];
-	assert.match(html, /<h1[^>]*>Page not found<\/h1>/);
-	assert.match(html, /<a href="\/schedule\/"/);
-	assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
+	expect(html).toMatch(/<h1[^>]*>Page not found<\/h1>/);
+	expect(html).toMatch(/<a href="\/schedule\/"/);
+	expect(html).toMatch(/<meta name="robots" content="noindex, nofollow"/);
 });
 
 test("the home page shows the course, the instructor, the syllabus and the policies", () => {
 	const html = pages["/"];
 	for (const text of ["CS101", "Introduction to Computing", "Dr. Sam Example", "Science Hall 210", "Syllabus", "Grade weighting", "Attendance"]) {
-		assert.ok(html.includes(text), `home page is missing "${text}"`);
+		expect(html.includes(text), `home page is missing "${text}"`).toBeTruthy();
 	}
 });
 
 test("the home page's syllabus carries its contents list, linking to the parts it renders", () => {
 	const html = pages["/"];
-	assert.match(html, /<nav aria-labelledby="syllabus-contents-label"[^>]*class="syllabus-contents screen-only"/);
-	for (const id of [...html.matchAll(/<a href="#([\w-]+)">/g)].map((match) => match[1]).filter((id) => ["outcomes", "text", "technology", "coursework", "grading", "key-dates"].includes(id))) assert.ok(html.includes(`id="${id}"`), `no part has the id ${id}`);
+	expect(html).toMatch(/<nav aria-labelledby="syllabus-contents-label"[^>]*class="syllabus-contents screen-only"/);
+	for (const id of [...html.matchAll(/<a href="#([\w-]+)">/g)].map((match) => match[1]).filter((id) => ["outcomes", "text", "technology", "coursework", "grading", "key-dates"].includes(id))) expect(html.includes(`id="${id}"`), `no part has the id ${id}`).toBeTruthy();
 });
 
 test("the schedule lists the weeks, the meetings and the tests", () => {
 	const html = pages["/schedule/"];
 	for (const text of ["id=\"week-1\"", "id=\"week-3\"", "Welcome and how the course runs", "Test 1", "Key dates"]) {
-		assert.ok(html.includes(text), `schedule is missing "${text}"`);
+		expect(html.includes(text), `schedule is missing "${text}"`).toBeTruthy();
 	}
 });
 
@@ -90,62 +89,62 @@ test("no page leaves a component tag or a placeholder behind", () => {
 	const known = fs.readdirSync(path.join(root, "components"), { recursive: true }).filter((file) => file.endsWith(".webc")).map((file) => path.basename(file, ".webc")).filter((name) => name !== "eyebrow");
 	for (const [url, html] of Object.entries(pages)) {
 		const prose = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "");
-		for (const name of known) assert.ok(!new RegExp(`<${name}[\\s>]`).test(prose), `${url} still has <${name}>`);
-		for (const smell of ["undefined", "[object Object]", "NaN"]) assert.ok(!prose.includes(smell), `${url} contains "${smell}"`);
+		for (const name of known) expect(!new RegExp(`<${name}[\\s>]`).test(prose), `${url} still has <${name}>`).toBeTruthy();
+		for (const smell of ["undefined", "[object Object]", "NaN"]) expect(!prose.includes(smell), `${url} contains "${smell}"`).toBeTruthy();
 	}
 });
 
 test("the speaker notes and the lesson plans are built for the instructor", () => {
-	assert.ok(pages["/lessons/week-1/day-1/notes/"].includes("Welcome (0:00–0:05)") || pages["/lessons/week-1/day-1/notes/"].includes("Welcome"));
-	assert.ok(pages["/lessons/week-1/day-1/"].includes('href="/lessons/week-1/day-1/notes/"'));
+	expect(pages["/lessons/week-1/day-1/notes/"].includes("Welcome (0:00–0:05)") || pages["/lessons/week-1/day-1/notes/"].includes("Welcome")).toBeTruthy();
+	expect(pages["/lessons/week-1/day-1/"].includes('href="/lessons/week-1/day-1/notes/"')).toBeTruthy();
 });
 
 test("the starter's deck ends with a figure that builds in steps, with a pop and a drawn arrow", () => {
 	const figure = /<svg[\s\S]*?<\/svg>/.exec(pages["/slides/week-1-day-1/"].split('id="s3"')[1] ?? "")?.[0] ?? "";
-	assert.match(figure, /role="img" aria-label="[^"]+"/, "the figure has a name");
-	assert.equal(figure.match(/<g class="step">/g)?.length, 3, "three steps");
-	assert.match(figure, /<g class="pop">/);
-	assert.doesNotMatch(figure, /<text[^>]*\bpop\b/, "a pop goes on a shape or a short label in a group, not on a line of text");
-	assert.match(figure, /<path class="stroke-accent draw" pathLength="1"[^>]*marker-end="url\(#arrow\)"/, "a drawn stroke carries its own path length: no script sets it");
-	assert.ok(figure.includes('<marker id="arrow"'), "the arrowhead the lines point at is defined");
-	assert.doesNotMatch(figure, /#[0-9a-f]{3,8}\b(?!")|fill="|stroke="/i, "color comes from the kit's classes");
+	expect(figure, "the figure has a name").toMatch(/role="img" aria-label="[^"]+"/);
+	expect(figure.match(/<g class="step">/g)?.length, "three steps").toBe(3);
+	expect(figure).toMatch(/<g class="pop">/);
+	expect(figure, "a pop goes on a shape or a short label in a group, not on a line of text").not.toMatch(/<text[^>]*\bpop\b/);
+	expect(figure, "a drawn stroke carries its own path length: no script sets it").toMatch(/<path class="stroke-accent draw" pathLength="1"[^>]*marker-end="url\(#arrow\)"/);
+	expect(figure.includes('<marker id="arrow"'), "the arrowhead the lines point at is defined").toBeTruthy();
+	expect(figure, "color comes from the kit's classes").not.toMatch(/#[0-9a-f]{3,8}\b(?!")|fill="|stroke="/i);
 });
 
 test("no page links to the kit author's organization", () => {
-	for (const [url, html] of Object.entries(pages)) assert.ok(!html.includes("npmjs.com/org/allons-y"), `${url} links to the allons-y npm organization`);
+	for (const [url, html] of Object.entries(pages)) expect(!html.includes("npmjs.com/org/allons-y"), `${url} links to the allons-y npm organization`).toBeTruthy();
 });
 
 test("a page in the slides folder with no week gets no speaker-notes sheet", () => {
-	assert.ok(!("/lessons/deck-notes/" in pages), "found a stray /lessons/deck-notes/ page");
+	expect(!("/lessons/deck-notes/" in pages), "found a stray /lessons/deck-notes/ page").toBeTruthy();
 });
 
 test("the instructor's email is encoded in the page, never written out", () => {
 	const html = pages["/"];
-	assert.ok(!html.includes("sam.example@example.edu"));
-	assert.ok(html.includes(Buffer.from("sam.example@example.edu").toString("base64")));
+	expect(!html.includes("sam.example@example.edu")).toBeTruthy();
+	expect(html.includes(Buffer.from("sam.example@example.edu").toString("base64"))).toBeTruthy();
 });
 
 test("the home page carries the schedule for the where-we-are panel", () => {
 	const html = pages["/"];
 	for (const text of ["data-course-now", "data-course-now-data", "data-now-card", "data-now-week", "Coming up", "/schedule/#week-1", 'class="state sr-only"']) {
-		assert.ok(html.includes(text), `home page is missing "${text}"`);
+		expect(html.includes(text), `home page is missing "${text}"`).toBeTruthy();
 	}
 });
 
 test("a lesson plan sits between the week's outline and its materials", () => {
 	const html = pages["/lessons/week-1/day-1/"];
 	for (const text of ["lesson-outline", "aria-current=\"page\"", "On this page", "Materials &amp; links"]) {
-		assert.ok(html.includes(text), `lesson plan is missing "${text}"`);
+		expect(html.includes(text), `lesson plan is missing "${text}"`).toBeTruthy();
 	}
 });
 
 test("every page carries the campus time zone and the copy block the scripts read", () => {
 	const home = pages["/"];
-	assert.match(home, /<html[^>]*data-timezone="America\/New_York"/);
+	expect(home).toMatch(/<html[^>]*data-timezone="America\/New_York"/);
 	const json = JSON.parse(/<script type="application\/json" id="copy-data">([\s\S]*?)<\/script>/.exec(home)[1]);
-	assert.equal(json.home.todayLabel, "Today's class");
-	assert.equal(json.schedule.hidePast, "Hide past weeks");
-	assert.ok(!home.includes("data-course-now hidden></section>") || home.includes('aria-labelledby="course-now-heading"'));
+	expect(json.home.todayLabel).toBe("Today's class");
+	expect(json.schedule.hidePast).toBe("Hide past weeks");
+	expect(!home.includes("data-course-now hidden></section>") || home.includes('aria-labelledby="course-now-heading"')).toBeTruthy();
 });
 
 test("no component or script holds the campus time zone as a literal", () => {
@@ -156,34 +155,34 @@ test("no component or script holds the campus time zone as a literal", () => {
 			if (fs.statSync(full).isFile() && fs.readFileSync(full, "utf8").includes("America/New_York") && !full.endsWith("check.js") && !full.endsWith("plugin.js")) offenders.push(path.join(dir, file));
 		}
 	}
-	assert.deepEqual(offenders, []);
+	expect(offenders).toStrictEqual([]);
 });
 
 test("the schedule gives a test a chip, a key above the weeks and a Hide past weeks button with one label", () => {
 	const html = pages["/schedule/"];
-	assert.match(html, /<li style="--context: test"[^>]*><span class="chip">Test<\/span>/);
-	assert.match(html, /<ul aria-label="Key to due items"[^>]*class="due-key"/);
-	assert.ok(html.indexOf('class="due-key"') < html.indexOf('id="week-1"'));
+	expect(html).toMatch(/<li style="--context: test"[^>]*><span class="chip">Test<\/span>/);
+	expect(html).toMatch(/<ul aria-label="Key to due items"[^>]*class="due-key"/);
+	expect(html.indexOf('class="due-key"') < html.indexOf('id="week-1"')).toBeTruthy();
 	const key = /<ul[^>]*class="due-key"[\s\S]*?<\/ul>/.exec(html)[0];
-	assert.ok(!/graded/i.test(key.replace(/Graded<\/span>/g, "")), "a graded kind is its chip alone, with no word after it");
-	assert.match(key, /<li style="--context: test"><span class="chip">Test<\/span><\/li>/);
-	assert.match(html, /<button[^>]*data-hide-past[^>]*aria-pressed="false"[^>]*>Hide past weeks<\/button>/);
-	assert.ok(!html.includes("Show past weeks"));
-	for (const gone of ["data-week-tools", "data-past-toggle", "past-toggle", "due-kind"]) assert.ok(!html.includes(gone), `still has ${gone}`);
+	expect(!/graded/i.test(key.replace(/Graded<\/span>/g, "")), "a graded kind is its chip alone, with no word after it").toBeTruthy();
+	expect(key).toMatch(/<li style="--context: test"><span class="chip">Test<\/span><\/li>/);
+	expect(html).toMatch(/<button[^>]*data-hide-past[^>]*aria-pressed="false"[^>]*>Hide past weeks<\/button>/);
+	expect(!html.includes("Show past weeks")).toBeTruthy();
+	for (const gone of ["data-week-tools", "data-past-toggle", "past-toggle", "due-kind"]) expect(!html.includes(gone), `still has ${gone}`).toBeTruthy();
 });
 
 test("the top menu starts with Syllabus, and the footer lists the instructor's lesson plans", () => {
 	const html = pages["/"];
 	const header = /<header id="header"[\s\S]*?<\/header>/.exec(html)[0];
 	const labels = [...header.matchAll(/<a href="[^"]*"[^>]*>([^<]+)<\/a>/g)].map((match) => match[1]).filter((text) => !text.includes(":"));
-	assert.deepEqual(labels.slice(0, 2), ["Syllabus", "Schedule"]);
-	assert.ok(!header.includes("Lesson Plans"));
-	assert.ok(/<footer>[\s\S]*Lesson Plans/.test(html));
-	assert.match(header, /aria-label="Site"/);
+	expect(labels.slice(0, 2)).toStrictEqual(["Syllabus", "Schedule"]);
+	expect(!header.includes("Lesson Plans")).toBeTruthy();
+	expect(/<footer>[\s\S]*Lesson Plans/.test(html)).toBeTruthy();
+	expect(header).toMatch(/aria-label="Site"/);
 });
 
 test("a fence in a page is a code block with its edge, and the script finds its copy strings in the copy block", () => {
 	const source = fs.readFileSync(path.join(root, "assets", "scripts", "copy.js"), "utf8");
-	assert.ok(source.includes('t("code", "copy")'));
-	assert.ok(!/"Copy code"|"Copied"/.test(source));
+	expect(source.includes('t("code", "copy")')).toBeTruthy();
+	expect(!/"Copy code"|"Copied"/.test(source)).toBeTruthy();
 });
