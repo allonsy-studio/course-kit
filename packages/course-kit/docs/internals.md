@@ -7,6 +7,14 @@ Constraints the code works around. Each has a one-line pointer in the source.
 Eleventy rejects `set*Directory` inside a plugin, and `courseKit` sets the input,
 output, includes, layouts and data directories. A course calls it directly.
 
+## The course root
+
+Every path the kit reads comes from `root` (`lib/root.js`), never `process.cwd()`.
+Eleventy itself still resolves its directories and globs from the working
+directory, so the plugin hands it paths made relative to the working directory
+from the absolute ones (`forEleventy`). `bundleFile` takes a path under the input
+directory, such as `styles/deck.css`.
+
 ## Components, assets and glue
 
 - **Component names are global.** WebC throws on a duplicate name, so a glob

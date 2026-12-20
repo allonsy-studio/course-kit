@@ -6,7 +6,7 @@
 	<meta name="robots" content="noindex, nofollow">
     <title @text="$data.title"></title>
 
-    <template webc:nokeep webc:if="$data.stylesheet" @raw="bundleFile('css', `content${$data.stylesheet}`, $data)"></template>
+    <template webc:nokeep webc:if="$data.stylesheet" @raw="bundleFile('css', $data.stylesheet.replace(/^\//, ''), $data)"></template>
     <style webc:keep @raw="getBundle('css')"></style>
     <script type="module" webc:keep @raw="getBundle('js')"></script>
 </head>

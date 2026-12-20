@@ -1,5 +1,6 @@
 /** The options `courseKit` accepts. A group lists its own keys; `null` means a plain value. */
 const OPTIONS = {
+	root: null,
 	inputDir: null,
 	outputDir: null,
 	dataDir: null,

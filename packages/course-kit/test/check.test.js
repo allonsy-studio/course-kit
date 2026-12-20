@@ -29,7 +29,7 @@ test("checkOptions accepts the options the README lists", () => {
 test("checkOptions names a misspelled option and suggests the right one", () => {
 	assert.throws(() => checkOptions({ demo: {} }), /unknown option `demo`\. Did you mean `demos`\?/);
 	assert.throws(() => checkOptions({ institution: { nmae: "X" } }), /unknown option `institution\.nmae`\. Did you mean `name`\?/);
-	assert.throws(() => checkOptions({ banana: 1 }), /unknown option `banana`\. The options are: inputDir/);
+	assert.throws(() => checkOptions({ banana: 1 }), /unknown option `banana`\. The options are: root, inputDir/);
 });
 
 test("checkOptions rejects a runtime, a time zone and a shape that would be ignored", () => {
