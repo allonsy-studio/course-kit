@@ -840,7 +840,7 @@ base.css/masthead. The class names below are the deck dialect's vocabulary
 }
 
 @layer reflow {
-  /* A frame narrower than an 840px slide (Brightspace, a phone, a split
+  /* A frame narrower than an 840px slide (an LMS, a phone, a split
      window) reads the deck as a page: no 16:9 box, no snapping, type at
      reading size. Wider screens never match, so projection is unchanged. */
   @media screen and ((width < 840px) or (height < 473px)) {
