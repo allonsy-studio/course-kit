@@ -32,7 +32,7 @@ test("a template that loops over a data object never sees $schema", async () => 
 		const loops = ["scale:{% for letter, band in scale %}{{ letter }};{% endfor %}", "policies:{% for key, policy in policies %}{{ key }};{% endfor %}", "instructor:{% for key, value in instructor %}{{ key }};{% endfor %}", "course:{% for key, value in course %}{{ key }};{% endfor %}", "grading:{% for key, value in grading %}{{ key }};{% endfor %}"];
 		fs.writeFileSync(configPath, `import courseKit from ${JSON.stringify(pathToFileURL(path.join(starter, "..", "..", "index.js")).href)};
 export default function (config) {
-	courseKit(config, { institution: { name: "Example College", timezone: "America/New_York" } });
+	courseKit(config, { root: ${JSON.stringify(starter)}, institution: { name: "Example College", timezone: "America/New_York" } });
 	config.addTemplate("loop-check.njk", ${JSON.stringify(loops.join("\n"))}, { permalink: "/loop-check/" });
 }
 `);

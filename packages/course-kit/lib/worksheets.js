@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { relative } from "node:path";
+import { relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { resolveCopy } from "./copy.js";
 import { readCourseData, readPackage } from "./data/read.js";
+import { currentDirs } from "./root.js";
 import { resolveSite } from "./data/site.js";
 import { parseWorksheet } from "./worksheet-dialect.js";
 
@@ -266,11 +267,12 @@ export const prepareWorksheet = (authored, { hostname = "" } = {}) => {
 /**
  * The whole of a worksheet's `.11tydata.js`: parse the `.worksheet.md` beside it and prepare it for its page.
  * @param {string} metaUrl the data file's `import.meta.url`
- * @param {{ dataDir?: string }} [options]
+ * @param {{ dataDir?: string }} [options] `dataDir` under the course root; the build's own data folder when omitted
  * @returns {object}
  */
-export function worksheetData(metaUrl, { dataDir = "_data" } = {}) {
+export function worksheetData(metaUrl, { dataDir } = {}) {
 	const source = fileURLToPath(metaUrl).replace(/\.11tydata\.js$/, ".worksheet.md");
-	const { hostname } = resolveSite({ course: readCourseData(dataDir).course, pkg: readPackage() });
-	return prepareWorksheet(parseWorksheet(readFileSync(source, "utf8"), relative(process.cwd(), source)), { hostname });
+	const dirs = currentDirs();
+	const { hostname } = resolveSite({ course: readCourseData(dataDir ? resolve(dirs.root, dataDir) : dirs.data).course, pkg: readPackage(dirs.pkg) });
+	return prepareWorksheet(parseWorksheet(readFileSync(source, "utf8"), relative(dirs.root, source)), { hostname });
 }

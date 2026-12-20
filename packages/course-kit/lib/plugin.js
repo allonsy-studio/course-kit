@@ -16,6 +16,7 @@ import { registerGlue } from "./glue.js";
 import { markdown } from "./markdown.js";
 import { setWorksheetDefaults } from "./worksheets.js";
 import { packageRoot } from "./paths.js";
+import { courseDirs, forEleventy, setCurrentDirs } from "./root.js";
 import { resolveTheme } from "./theme.js";
 import { themeMiddleware } from "./theme-server.js";
 import registerSyllabusPdf from "./pdf.js";
@@ -38,10 +39,11 @@ const PYSCRIPT_MINIFIER = {
  * The course-kit Eleventy plugin: directories, layouts, components, bundles,
  * filters, the PDF and fit hooks, the markdown dialect and every shared asset.
  * @param {import('@11ty/eleventy').UserConfig} config
- * @param {object} [options]
- * @param {string} [options.inputDir] the course's content directory
- * @param {string} [options.outputDir] where the site is written
- * @param {string} [options.dataDir] the course's authored data files
+ * @param {object} options
+ * @param {string | URL} options.root the course folder, absolute (`import.meta.dirname`); every other path is resolved from it
+ * @param {string} [options.inputDir] the course's content directory, under `root`
+ * @param {string} [options.outputDir] where the site is written, under `root`
+ * @param {string} [options.dataDir] the course's authored data files, under `root`
  * @param {{ name?: string, timezone?: string }} [options.institution] the college's name, and the time zone "today" is judged in (default `"UTC"`)
  * @param {{ description?: string, keywords?: string, language?: string }} [options.site] site metadata, derived from the course when omitted
  * @param {{ segments?: object[], defaultDays?: string[] }} [options.lessons] the lesson outline and the meeting days used when the schedule names none
@@ -49,22 +51,28 @@ const PYSCRIPT_MINIFIER = {
  * @param {{ checkMode?: "question" | "end" }} [options.worksheets] site-wide worksheet defaults: `checkMode` is `"end"` (only See results at the end, the default) or `"question"` (also a Check answer button on each question); a worksheet's own `checkMode` wins
  * @param {string[]} [options.components] extra WebC component globs
  * @param {{ runtime?: "none" | "codepen" | "pyscript", dir?: string }} [options.demos] how runnable demos are served
- * @param {{ decks?: string }} [options.slides] where the deck markdown lives, under the repo root
- * @param {false | { course?: object, term?: object, dataDir?: string }} [options.pdf] `false` skips the syllabus PDF; otherwise its footer data (read from the course's `_data` when omitted)
+ * @param {{ decks?: string }} [options.slides] where the deck markdown lives, under `root`
+ * @param {false | { course?: object, term?: object, dataDir?: string }} [options.pdf] `false` skips the syllabus PDF; otherwise its footer data (read from the course's `_data`, or `dataDir` under `root`, when omitted)
  * @param {{ theme: { light: string, dark: string }, plugins: string[] }} [options.prism] vendored Prism theme and plugin files to publish
  * @param {object} [options.theme] color overrides in the shape of `_data/theme.json`, which wins over them
  */
 export default function courseKit(config, options = {}) {
 	checkOptions(options);
-	const { inputDir = "content", outputDir = "public", dataDir = "_data", components = [], demos = {}, slides = {}, pdf = {}, prism = PRISM, theme, copy: courseCopy, clientCopy = [], institution = {}, site = {}, lessons = {}, worksheets = {} } = options;
+	const { root, inputDir: inputOption = "content", outputDir: outputOption = "public", dataDir: dataOption = "_data", components = [], demos = {}, slides = {}, pdf = {}, prism = PRISM, theme, copy: courseCopy, clientCopy = [], institution = {}, site = {}, lessons = {}, worksheets = {} } = options;
+	// Absolute paths for the kit's own reads; cwd-relative ones (`rel`) for the globs Eleventy matches.
+	const dirs = courseDirs({ root, inputDir: inputOption, outputDir: outputOption, dataDir: dataOption });
+	setCurrentDirs(dirs);
+	const { input: inputDir, output: outputDir, data: dataDir } = dirs;
+	const inputGlob = forEleventy(inputDir);
 	resolveTheme({ dataDir, theme }); // fail at startup on a bad theme
 	resolveCopy({ dataDir, extra: courseCopy }); // and on a bad `strings.json`
 	setWorksheetDefaults(worksheets);
 	setDateFormats(options.dateFormats);
-	const { runtime = "none", dir: demosDir = `${inputDir}/demo` } = demos;
-	const { decks: decksDir = `${inputDir}/slides` } = slides;
+	const { runtime = "none" } = demos;
+	const demosDir = demos.dir ? path.resolve(dirs.root, demos.dir) : path.join(inputDir, "demo");
+	const decksDir = slides.decks ? path.resolve(dirs.root, slides.decks) : path.join(inputDir, "slides");
 
-	dotenv.config({ path: ".env" });
+	dotenv.config({ path: dirs.env });
 
 	const env = process.env.ELEVENTY_ENV || "development";
 	const isProduction = env === "production";
@@ -85,21 +93,21 @@ export default function courseKit(config, options = {}) {
 	config.ignores.add("**/AGENTS.md");
 	if (runtime === "codepen") {
 		// Demo fragments are published by the course's demo data, not as pages.
-		config.ignores.add(`${demosDir}/*.html`);
+		config.ignores.add(`${forEleventy(demosDir)}/*.html`);
 	}
 
-	config.setInputDirectory(inputDir);
-	config.setOutputDirectory(outputDir);
+	config.setInputDirectory(inputGlob);
+	config.setOutputDirectory(forEleventy(outputDir));
 
 	// Student builds skip the lessons directory; glue pages use instructorOnly (docs/internals.md).
 	if (audience === "student") {
-		config.ignores.add(`${inputDir}/lessons/**`);
+		config.ignores.add(`${inputGlob}/lessons/**`);
 	}
 
-	// these are relative to input directory...
-	config.setIncludesDirectory("../_includes");
-	config.setLayoutsDirectory(path.relative(inputDir, path.join(packageRoot, "layouts")));
-	config.setDataDirectory("../_data");
+	// Relative to the input directory.
+	config.setIncludesDirectory(forEleventy(dirs.includes, inputDir));
+	config.setLayoutsDirectory(forEleventy(path.join(packageRoot, "layouts"), inputDir));
+	config.setDataDirectory(forEleventy(dataDir, inputDir));
 
 	config.directoryAssignments.css = "styles";
 	config.directoryAssignments.js = "js";
@@ -131,8 +139,8 @@ export default function courseKit(config, options = {}) {
 		exclude: [...(runtime === "none" || runtime === "pyscript" ? ["styles/semantics.css"] : []), ...(isProduction ? ["scripts/theme-panel.js"] : [])],
 	});
 	registerGlue(config, { inputDir, pages: { "lesson-day": "lessons/lesson-day.webc", "deck-notes": "lessons/deck-notes.webc", "lesson-plans": "lessons/lesson-plans.webc", "not-found": "utilities/404.webc" } });
-	if (pdf !== false) registerSyllabusPdf(config, { isProduction, outputDir, dataDir, timezone: institution.timezone || "UTC", ...pdf });
-	registerSlideFitCheck(config, { outputDir, decksDir });
+	if (pdf !== false) registerSyllabusPdf(config, { isProduction, outputDir, dataDir, timezone: institution.timezone || "UTC", ...pdf, ...(pdf.dataDir && { dataDir: path.resolve(dirs.root, pdf.dataDir) }) });
+	registerSlideFitCheck(config, { outputDir, decksDir: forEleventy(decksDir) });
 
 	// Derived data. Config global data outranks `_data` files, so a global is skipped when the course has its own.
 	const globalData = (name, value) => {
@@ -150,7 +158,7 @@ export default function courseKit(config, options = {}) {
 		return buildGlossary({ ...data, lessons: buildLessons({ ...data, term: resolveTerm(data), ...lessons }), slidesDir: decksDir, copy: resolveCopy({ dataDir, extra: courseCopy }) });
 	});
 	globalData("copy", () => resolveCopy({ dataDir, extra: courseCopy }));
-	globalData("site", () => resolveSite({ course: readCourseData(dataDir).course, pkg: readPackage(), institution, site }));
+	globalData("site", () => resolveSite({ course: readCourseData(dataDir).course, pkg: readPackage(dirs.pkg), institution, site }));
 	globalData("fontFaces", () => inlineFontFaces(inputDir));
 
 	// Say so, once per build, when the data would give a wrong page.
@@ -163,10 +171,10 @@ export default function courseKit(config, options = {}) {
 	if (!isProduction) config.setServerOptions({ middleware: [themeMiddleware({ dataDir })] });
 
 	// 11tydata files belong to the data cascade, not the `js` template format.
-	config.ignores.add(`${inputDir}/**/*.11tydata.js`);
+	config.ignores.add(`${inputGlob}/**/*.11tydata.js`);
 	/* Worksheet content: a data source for its page, never a page itself. */
-	config.ignores.add(`${inputDir}/practice/*.worksheet.md`);
-	config.addWatchTarget(`${inputDir}/practice/*.worksheet.md`);
+	config.ignores.add(`${inputGlob}/practice/*.worksheet.md`);
+	config.addWatchTarget(`${inputGlob}/practice/*.worksheet.md`);
 
 	registerExtensions(config, { isProduction, inputDir, theme: () => resolveTheme({ dataDir, theme }) });
 
@@ -193,7 +201,7 @@ export default function courseKit(config, options = {}) {
 	}
 
 	// Handouts and starter code.
-	config.addPassthroughCopy(`${inputDir}/resources/*`);
+	config.addPassthroughCopy(`${inputGlob}/resources/*`);
 
 	config.addPassthroughCopy({
 		...addVendorFile(`prism-themes/themes/${prism.theme.light}${isProduction ? ".min" : ""}.css`, `${config.directoryAssignments.css}/prism-light.css`),
@@ -206,18 +214,18 @@ export default function courseKit(config, options = {}) {
 			}
 			return vendor;
 		}, {}),
-		[`${config.directoryAssignments.input}/assets/favicon*`]: "/",
-		[`${config.directoryAssignments.input}/assets/images/*`]: `/${config.directoryAssignments.images}/`,
+		[`${inputGlob}/assets/favicon*`]: "/",
+		[`${inputGlob}/assets/images/*`]: `/${config.directoryAssignments.images}/`,
 		// Course-owned fonts.
-		[`${config.directoryAssignments.input}/fonts/*`]: `/${config.directoryAssignments.fonts}/`,
+		[`${inputGlob}/fonts/*`]: `/${config.directoryAssignments.fonts}/`,
 	});
 
 	if (runtime === "pyscript") {
 		// Only the .py files, not the listing template; `_answer.py` solutions never publish.
-		config.addPassthroughCopy(`${demosDir}/**/!(*_answer).py`);
+		config.addPassthroughCopy(`${forEleventy(demosDir)}/**/!(*_answer).py`);
 
 		// Self-hosted so the demo pages need no CDN. Both packages belong to the course, so they resolve from it, not from here.
-		const fromCourse = createRequire(path.resolve("package.json")).resolve;
+		const fromCourse = createRequire(dirs.pkg).resolve;
 		const packageDir = (name) => {
 			try {
 				return path.dirname(fromCourse(`${name}/package.json`));

@@ -54,6 +54,7 @@ const STORY_DATA = ["instructor", "course", "grading"];
  */
 export default async function (config) {
 	courseKit(config, {
+		root: path.join(here, ".."),
 		inputDir: "preview/content",
 		outputDir: process.env.PREVIEW_OUTPUT ?? "preview/_site",
 		dataDir: "preview/_data",

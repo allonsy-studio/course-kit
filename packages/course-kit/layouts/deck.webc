@@ -11,7 +11,7 @@
 
 	<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
-	<template webc:nokeep @raw="bundleFile('css', 'content/styles/deck.css', $data)"></template>
+	<template webc:nokeep @raw="bundleFile('css', 'styles/deck.css', $data)"></template>
 	<style webc:keep @raw="getBundle('css')"></style>
 </head>
 
@@ -32,7 +32,7 @@
 
 	<script type="application/json" id="copy-data" webc:keep @raw="copyJson($data)"></script>
 	<script webc:keep @raw="copyReader()"></script>
-	<template webc:nokeep @raw="bundleFile('js', 'content/scripts/deck.js', $data)"></template>
+	<template webc:nokeep @raw="bundleFile('js', 'scripts/deck.js', $data)"></template>
 	<script type="module" webc:keep @raw="getBundle('js')"></script>
 
 	<theme-panel webc:if="$data.themePanel" context="deck"></theme-panel>
