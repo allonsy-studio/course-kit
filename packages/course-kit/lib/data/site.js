@@ -58,7 +58,7 @@ export function resolveSite({ course, pkg = {}, institution = {}, site = {}, env
 		author: authorName(pkg.author),
 		institution: name,
 		timezone: institution.timezone || "UTC",
-		lms: institution.lms ?? "Brightspace",
+		lms: institution.lms ?? "",
 		sourceUrl: institution.sourceUrl ?? "",
 		keywords: site.keywords ?? [name, course.code, course.name, "syllabus", "course schedule", "class resources"].filter(Boolean).join(", "),
 		url,

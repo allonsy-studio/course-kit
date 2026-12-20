@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "/schemas/grading.schema.json",
   "title": "Grading",
-  "description": "Grade breakdown keyed by category — the evaluation components and the formula for the final grade that Meredith requires on the syllabus. Every graded activity needs its own category, and the weights MUST total 100%; the build warns when they do not. The PRESENCE of `homework`, `project`, and `final` keys toggles related copy in templates, so key names are part of the contract. Key order is display order.",
+  "description": "Grade breakdown keyed by category — the evaluation components and the formula for the final grade that a syllabus must state. Every graded activity needs its own category, and the weights MUST total 100%; the build warns when they do not. The PRESENCE of `homework`, `project`, and `final` keys toggles related copy in templates, so key names are part of the contract. Key order is display order.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -11,7 +11,7 @@
     },
     "participation": {
       "$ref": "#/$defs/gradingCategory",
-      "description": "In-class credit (labs, participation). If this category exists, attendance affects the grade, and Meredith requires policies.attendance to state expectations AND consequences."
+      "description": "In-class credit (labs, participation). If this category exists, attendance affects the grade, so policies.attendance should state expectations AND consequences."
     },
     "homework": {
       "$ref": "#/$defs/gradingCategory"
@@ -24,7 +24,7 @@
     },
     "final": {
       "$ref": "#/$defs/gradingCategory",
-      "description": "The final exam — the culminating experience Meredith strongly encourages during the exam period. Its presence renders the exam-slot copy from schedule.finalExam (or the exam-period fallback until the registrar publishes the slot)."
+      "description": "The final exam — the culminating experience held during the exam period. Its presence renders the exam-slot copy from schedule.finalExam (or the exam-period fallback until the registrar publishes the slot)."
     }
   },
   "additionalProperties": true,

@@ -474,6 +474,7 @@ A page's `#copy-data` block carries only the namespaces its scripts read: `code`
 | `speakerNotesSheet` | `speaker notes sheet` |
 | `stageStarterFilesOr` | `Stage starter files or lab handout if needed` |
 | `checkForStudentQuestions` | `Check {lms} for student questions or submissions` |
+| `yourLms` | `your LMS` |
 | `lessonOutline` | `Lesson outline` |
 | `lessonOutlineMinutes` | `Lesson outline ({minutes} minutes)` |
 | `time` | `Time` |

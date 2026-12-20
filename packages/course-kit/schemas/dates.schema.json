@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Meredith College academic calendar",
-  "description": "The `dates` global: one entry per year, one term per season, read by the kit to build the `term` and `lessons` data (the syllabus dates and the per-meeting lesson calendar). Source: the Meredith College Academic Calendar for the years covered.",
+  "title": "Academic calendar",
+  "description": "The `dates` global: one entry per year, one term per season, read by the kit to build the `term` and `lessons` data (the syllabus dates and the per-meeting lesson calendar). Source: the college's published academic calendar for the years covered.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -84,7 +84,7 @@
           "$ref": "#/$defs/isoDate"
         },
         "substitutions": {
-          "description": "College-wide schedule-substitution days, mapping an ISO date to the weekday whose class schedule runs that day. Example: 2026-09-09 is a Wednesday, but the College runs Monday classes that day to make up the meeting lost to Labor Day — so a MWF section meets, a Tue/Thu section does not. The kit flags these on the lesson overview and per-day pages.",
+          "description": "College-wide schedule-substitution days, mapping an ISO date to the weekday whose class schedule runs that day. Example: 2026-09-09 is a Wednesday, but the college runs Monday classes that day to make up the meeting lost to Labor Day — so a MWF section meets, a Tue/Thu section does not. The kit flags these on the lesson overview and per-day pages.",
           "type": "object",
           "patternProperties": {
             "^\\d{4}-\\d{2}-\\d{2}$": {
@@ -142,7 +142,7 @@
           "$ref": "#/$defs/isoDate"
         },
         "finalExams": {
-          "description": "The College's examination window; each section's exact slot comes from the registrar and lives in the course data (`finalExam`).",
+          "description": "The college's examination window; each section's exact slot comes from the registrar and lives in the course data (`finalExam`).",
           "type": "object",
           "required": [
             "start",

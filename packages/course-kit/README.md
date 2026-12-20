@@ -11,7 +11,7 @@ You get:
 - a lesson plan for every class meeting, visible only to you
 - light and dark themes, a print stylesheet and a syllabus PDF
 
-**Status:** pre-release (`0.1.0-alpha`). It is not on npm yet, so you install it from GitHub.
+**Status:** `0.11.x` is on [npm](https://www.npmjs.com/package/@allons-y/course-kit) and in use. `1.0.0`, a breaking release that adds the Instructor Dashboard and moves the student site, grading and LMS support into plugins, is in development on the `release/1.x` branch. It publishes when that branch merges into `main`, with a [migration guide](docs/migrating/).
 
 ## Start here
 
@@ -31,7 +31,7 @@ You need [Node.js](https://nodejs.org) 24 or newer, and a terminal.
    	},
    	"dependencies": {
    		"@11ty/eleventy": "^3.1.0",
-   		"@allons-y/course-kit": "0.1.1"
+   		"@allons-y/course-kit": "0.11.4"
    	}
    }
    ```

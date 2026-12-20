@@ -43,7 +43,7 @@
 		<p>
 			<span @text="copy.thisIsAProposed"></span>
 			<span @text="copy.eachWeekListsWhatTo"></span>
-			<span webc:if="$data.grading?.homework" @text="fill(copy.allAssignmentsWillBe, { lms: $data.site.lms })"></span>
+			<span webc:if="$data.grading?.homework && $data.site.lms" @text="fill(copy.allAssignmentsWillBe, { lms: $data.site.lms })"></span>
 			<span webc:if="$data.grading?.project" @raw="projectDue()"></span>
 			<span webc:if="$data.grading?.final && !$data.schedule?.finalExam" @text="fill(copy.theFinalExamFalls, { period: $data.term.finalExamsDisplay })"></span>
 			<span webc:if="$data.grading?.final && $data.schedule?.finalExam" @raw="finalExamLine()"></span>
