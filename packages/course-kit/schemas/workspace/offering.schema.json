@@ -1,0 +1,130 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "/schemas/workspace/offering.schema.json",
+	"title": "Offering",
+	"description": "One file per term and section in a course's offerings/ folder: its meeting times, class meetings and the settings in force.",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["id", "courseId", "termId", "section", "status"],
+	"properties": {
+		"$schema": { "type": "string" },
+		"id": { "$ref": "common.schema.json#/$defs/id" },
+		"courseId": { "$ref": "common.schema.json#/$defs/id" },
+		"termId": {
+			"$ref": "common.schema.json#/$defs/id",
+			"description": "The term, which also names the institution."
+		},
+		"lmsId": {
+			"$ref": "common.schema.json#/$defs/id",
+			"description": "The LMS this offering runs on. Kept when the institution's default changes."
+		},
+		"section": { "type": "string", "minLength": 1 },
+		"collegeCode": { "type": "string", "description": "The registrar's code for this section, if it has one." },
+		"status": { "enum": ["planned", "current", "finished"] },
+		"meetingTimes": {
+			"type": "array",
+			"description": "One row per lecture, lab and so on. Each meets in a building and room or at an online link.",
+			"items": { "$ref": "#/$defs/meetingTime" }
+		},
+		"meetings": {
+			"type": "array",
+			"description": "Class dates, made from the meeting times and the term calendar.",
+			"items": { "$ref": "#/$defs/meeting" }
+		},
+		"settings": { "$ref": "settings.schema.json" },
+		"inForce": { "$ref": "#/$defs/inForce" }
+	},
+	"$defs": {
+		"meetingTime": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id", "label", "days", "startTime", "endTime"],
+			"properties": {
+				"id": { "$ref": "common.schema.json#/$defs/id" },
+				"label": { "type": "string", "minLength": 1, "description": "Such as Lecture or Lab." },
+				"days": {
+					"type": "array",
+					"minItems": 1,
+					"uniqueItems": true,
+					"items": { "$ref": "common.schema.json#/$defs/weekday" }
+				},
+				"startTime": { "$ref": "common.schema.json#/$defs/time" },
+				"endTime": { "$ref": "common.schema.json#/$defs/time" },
+				"building": { "type": "string", "minLength": 1 },
+				"room": { "type": "string", "minLength": 1 },
+				"meetingUrl": { "$ref": "common.schema.json#/$defs/url" }
+			},
+			"dependentRequired": {
+				"building": ["room"],
+				"room": ["building"]
+			},
+			"not": {
+				"anyOf": [{ "required": ["meetingUrl", "building"] }, { "required": ["meetingUrl", "room"] }]
+			}
+		},
+		"meeting": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id", "meetingTimeId", "date"],
+			"properties": {
+				"id": { "$ref": "common.schema.json#/$defs/id" },
+				"meetingTimeId": { "$ref": "common.schema.json#/$defs/id" },
+				"date": { "$ref": "common.schema.json#/$defs/date" },
+				"planPath": { "type": "string", "description": "Lesson plan, relative to the course folder." },
+				"cancelled": { "type": "boolean", "default": false }
+			}
+		},
+		"inForce": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["takenOn", "settings"],
+			"description": "Copy of what applied when the offering was created or last refreshed. A finished offering keeps it, so later changes never rewrite the past.",
+			"properties": {
+				"takenOn": { "$ref": "common.schema.json#/$defs/date" },
+				"settings": {
+					"type": "object",
+					"description": "Every resolved setting with the level it came from.",
+					"additionalProperties": {
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["value", "from"],
+						"properties": {
+							"value": true,
+							"from": { "enum": ["kit", "institution", "instructor", "course"] },
+							"locked": { "const": true }
+						}
+					}
+				},
+				"gradeCategories": {
+					"type": "array",
+					"items": { "$ref": "common.schema.json#/$defs/gradeCategory" }
+				},
+				"policies": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["id", "title", "textPath", "from"],
+						"properties": {
+							"id": { "$ref": "common.schema.json#/$defs/id" },
+							"title": { "type": "string" },
+							"textPath": { "type": "string" },
+							"from": { "enum": ["institution", "course"] }
+						}
+					}
+				},
+				"term": {
+					"type": "object",
+					"additionalProperties": false,
+					"required": ["name", "startDate", "endDate"],
+					"properties": {
+						"name": { "type": "string" },
+						"startDate": { "$ref": "common.schema.json#/$defs/date" },
+						"endDate": { "$ref": "common.schema.json#/$defs/date" },
+						"dates": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/termDate" } }
+					}
+				}
+			}
+		}
+	}
+}

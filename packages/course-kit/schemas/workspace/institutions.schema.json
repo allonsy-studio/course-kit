@@ -1,0 +1,16 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "/schemas/workspace/institutions.schema.json",
+	"title": "Institutions",
+	"description": "institutions.json at the workspace root: every institution the instructor teaches at, each in college pack format.",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["institutions"],
+	"properties": {
+		"$schema": { "type": "string" },
+		"institutions": {
+			"type": "array",
+			"items": { "$ref": "institution.schema.json" }
+		}
+	}
+}

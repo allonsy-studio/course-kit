@@ -1,0 +1,45 @@
+{
+	"$schema": "../../../schemas/workspace/institutions.schema.json",
+	"institutions": [
+		{
+			"id": "example-college",
+			"name": "Example College",
+			"timezone": "America/New_York",
+			"pack": { "id": "example-college", "version": "3.0.0", "publisher": "Office of the Registrar", "updated": "2026-11-02" },
+			"lms": [
+				{ "id": "example-canvas", "name": "Canvas", "isDefault": true, "apiUrl": "https://example.instructure.com/api/v1", "firstTermId": "2027-spring" },
+				{ "id": "example-moodle", "name": "Moodle", "deprecated": true, "deprecationDate": "2026-06-01" }
+			],
+			"terms": [
+				{
+					"id": "2027-spring",
+					"name": "Spring 2027",
+					"startDate": "2027-01-11",
+					"endDate": "2027-05-07",
+					"dates": [
+						{ "date": "2027-01-18", "kind": "holiday", "label": "Martin Luther King Jr. Day" },
+						{ "date": "2027-03-08", "endDate": "2027-03-12", "kind": "break", "label": "Spring break" },
+						{ "date": "2027-03-26", "kind": "deadline", "label": "Last day to withdraw" }
+					]
+				}
+			],
+			"policies": [{ "id": "academic-integrity", "title": "Academic integrity", "textPath": "policies/academic-integrity.md" }],
+			"settings": {
+				"extensionLimit": 1,
+				"gradeScale": {
+					"name": "Example College scale",
+					"bands": [
+						{ "letter": "A", "minPercent": 90 },
+						{ "letter": "B", "minPercent": 80 },
+						{ "letter": "C", "minPercent": 70 },
+						{ "letter": "D", "minPercent": 60 },
+						{ "letter": "F", "minPercent": 0 }
+					]
+				}
+			},
+			"lockedSettings": ["gradeScale"],
+			"localSettings": { "extensionLimit": 2 },
+			"branding": { "colors": { "primary": "#1b365d" } }
+		}
+	]
+}

@@ -3,17 +3,80 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
+import settingsSchema from "@allons-y/course-kit/schemas/workspace/settings.schema.json" with { type: "json" };
 import type { SettingDefinition } from "./types.js";
 
-/** Core settings shown in General. Plugins add theirs through the settings API. */
-export const CORE_SETTINGS: SettingDefinition[] = [
-	{ key: "teachingAssistant", type: "boolean", default: false, label: "Teaching assistant", description: "AI help for grading. Each task turns on separately.", ai: true },
-	{ key: "teachingAssistantKey", type: "secret", default: "", envVar: "COURSE_KIT_AI_KEY", label: "Model API key", description: "Saved to the git-ignored .env file on this computer and never shown again.", dependsOn: "teachingAssistant" },
-	{ key: "taSuggestLevels", type: "boolean", default: false, label: "Suggest rubric levels", description: "Proposes a level for each rubric row. You confirm every score.", dependsOn: "teachingAssistant", ai: true, plugin: "Grading" },
-	{ key: "taDraftFeedback", type: "boolean", default: false, label: "Draft feedback", description: "Writes a first draft of feedback for you to edit.", dependsOn: "teachingAssistant", ai: true, plugin: "Grading" },
-	{ key: "instructorFilePrefix", type: "text", default: "INSTRUCTOR-ONLY_", field: "Prefix", maxLength: 40, allowEmpty: true, label: "Instructor file prefix", description: "Added to answer keys, plans and notes. Leave empty to turn labelling off." },
-	{ key: "extensionLimit", type: "number", default: 2, min: 0, max: 10, unit: "Per term", label: "Extension limit", description: "Extensions each student may use per term." },
-	{ key: "showTimeEstimates", type: "boolean", default: false, label: "Time estimates", description: "Shows how long each step usually takes." },
-	{ key: "gradeScale", type: "summary", default: "A 93, A− 90, B+ 87, B 83, B− 80, C+ 77, C 73, C− 70, D 60", label: "Grade scale", description: "Letter cut-offs." },
-	{ key: "privateDataFolder", type: "path", default: "~/instructor-private", machineLocal: true, label: "Private data folder", description: "Where private.db and student files live." },
-];
+/** One property of `settings.schema.json`, with the `x-` annotations the page reads. */
+export interface SettingProperty {
+	type?: string;
+	default?: unknown;
+	title?: string;
+	description?: string;
+	minimum?: number;
+	maximum?: number;
+	maxLength?: number;
+	minLength?: number;
+	"x-control"?: "secret" | "path" | "summary";
+	"x-ai"?: boolean;
+	"x-dependsOn"?: string;
+	"x-field"?: string;
+	"x-machineLocal"?: boolean;
+	"x-plugin"?: string;
+	"x-unit"?: string;
+}
+
+interface Band {
+	letter: string;
+	minPercent: number;
+}
+
+/** Short text for a structured value the page shows read-only. */
+function summarize(key: string, value: unknown): string {
+	if (key === "gradeScale") {
+		const bands = (value as { bands: Band[] }).bands;
+		return bands.map((b) => (b.minPercent > 0 ? `${b.letter} ${b.minPercent}` : `${b.letter} below ${bands.at(-2)?.minPercent ?? 0}`)).join(", ");
+	}
+	if (key === "attendance") {
+		const rule = value as { waivedAbsences: number; excusedCountsPresent: boolean };
+		return `${rule.waivedAbsences} waived ${rule.waivedAbsences === 1 ? "absence" : "absences"}; excused counts as ${rule.excusedCountsPresent ? "present" : "absent"}`;
+	}
+	return JSON.stringify(value);
+}
+
+/**
+ * Turns one schema property into what the Settings page renders.
+ * @throws {Error} for a property the page has no control for, so a schema change fails the tests
+ */
+export function toDefinition(key: string, p: SettingProperty): SettingDefinition {
+	const base = {
+		key,
+		label: p.title ?? key,
+		description: p.description ?? "",
+		...(p["x-plugin"] && { plugin: p["x-plugin"] }),
+		...(p["x-machineLocal"] && { machineLocal: true }),
+		...(p["x-dependsOn"] && { dependsOn: p["x-dependsOn"] }),
+		...(p["x-ai"] && { ai: true }),
+	};
+	switch (p["x-control"]) {
+		case "secret":
+			return { ...base, type: "secret", default: "", envVar: String(p.default) };
+		case "path":
+			return { ...base, type: "path", default: String(p.default) };
+		case "summary":
+			return { ...base, type: "summary", default: summarize(key, p.default) };
+	}
+	switch (p.type) {
+		case "boolean":
+			return { ...base, type: "boolean", default: Boolean(p.default) };
+		case "integer":
+			return { ...base, type: "number", default: Number(p.default), min: p.minimum ?? 0, max: p.maximum ?? Number.MAX_SAFE_INTEGER, unit: p["x-unit"] ?? "" };
+		case "string":
+			return { ...base, type: "text", default: String(p.default), field: p["x-field"] ?? base.label, ...(p.maxLength && { maxLength: p.maxLength }), ...(!p.minLength && { allowEmpty: true }) };
+	}
+	throw new Error(`Setting "${key}" has no control on the Settings page.`);
+}
+
+/** Core settings shown in General, in schema order. Plugins add theirs through the settings API. */
+export const CORE_SETTINGS: SettingDefinition[] = Object.entries(settingsSchema.properties as Record<string, SettingProperty>)
+	.filter(([key]) => key !== "$schema")
+	.map(([key, property]) => toDefinition(key, property));

@@ -1,0 +1,99 @@
+/**
+ * Copyright 2026 Allons-y Studio
+ * SPDX-License-Identifier: MPL-2.0
+ */
+import { readFileSync } from "node:fs";
+import { Ajv2020 } from "ajv/dist/2020.js";
+
+/** @typedef {"course-kit" | "settings" | "institution" | "institutions" | "course" | "offering"} FileKind */
+
+/**
+ * @typedef {object} SchemaError
+ * @property {string} path JSON pointer to the value, `""` for the whole file
+ * @property {string} message
+ */
+
+const NAMES = /** @type {const} */ (["common", "settings", "course-kit", "institution", "institutions", "course", "offering"]);
+
+/** Annotations the Settings page reads; registered so strict mode accepts them. */
+const VOCABULARY = ["x-ai", "x-control", "x-dependsOn", "x-field", "x-machineLocal", "x-plugin", "x-unit"];
+
+const dir = new URL("../../schemas/workspace/", import.meta.url);
+
+/** @type {Map<string, any>} */
+const raw = new Map();
+
+/**
+ * A workspace schema as parsed JSON.
+ * @param {FileKind | "common"} name
+ * @returns {any}
+ */
+export function readSchema(name) {
+	let schema = raw.get(name);
+	if (!schema) {
+		schema = JSON.parse(readFileSync(new URL(`${name}.schema.json`, dir), "utf8"));
+		raw.set(name, schema);
+	}
+	return schema;
+}
+
+/** @type {Ajv2020 | undefined} */
+let ajv;
+
+/** Compiles on first use only, so commands that never validate pay nothing. */
+function validator() {
+	if (!ajv) {
+		const instance = new Ajv2020({ allErrors: true, strict: true, strictRequired: false });
+		instance.addVocabulary(VOCABULARY);
+		for (const name of NAMES) instance.addSchema(readSchema(name));
+		ajv = instance;
+	}
+	return ajv;
+}
+
+/**
+ * Plain-language message for one Ajv error.
+ * @param {import("ajv").ErrorObject} error
+ */
+function describe(error) {
+	const p = /** @type {Record<string, any>} */ (error.params);
+	switch (error.keyword) {
+		case "required":
+			return `is missing "${p.missingProperty}"`;
+		case "additionalProperties":
+			return `has "${p.additionalProperty}", which is not a known field`;
+		case "enum":
+			return `must be one of ${p.allowedValues.map((/** @type {unknown} */ v) => JSON.stringify(v)).join(", ")}`;
+		case "dependentRequired":
+			return `has "${p.property}" without "${p.missingProperty}"`;
+		case "not":
+			return "cannot have both a meeting link and a building or room";
+		default:
+			return error.message ?? "is not valid";
+	}
+}
+
+/**
+ * Checks data against a workspace file schema.
+ * @param {FileKind} kind
+ * @param {unknown} data
+ * @returns {SchemaError[]} empty when valid
+ */
+export function validate(kind, data) {
+	const check = validator().getSchema(`/schemas/workspace/${kind}.schema.json`);
+	if (!check) throw new Error(`No workspace schema "${kind}".`);
+	if (check(data)) return [];
+	/** @type {SchemaError[]} */
+	const out = [];
+	const seen = new Set();
+	for (const error of check.errors ?? []) {
+		// `anyOf` and `if` repeat the failures of their branches.
+		if (error.keyword === "anyOf" || error.keyword === "if") continue;
+		const message = describe(error);
+		const key = `${error.instancePath} ${message}`;
+		if (seen.has(key)) continue;
+		seen.add(key);
+		out.push({ path: error.instancePath, message });
+	}
+	return out;
+}

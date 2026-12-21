@@ -1,0 +1,33 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "/schemas/workspace/course.schema.json",
+	"title": "Course",
+	"description": "course.json in a course folder: what carries from term to term. Each term and section is an offering in offerings/.",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["id", "title"],
+	"properties": {
+		"$schema": { "type": "string" },
+		"id": { "$ref": "common.schema.json#/$defs/id" },
+		"title": { "type": "string", "minLength": 1 },
+		"code": {
+			"type": "string",
+			"description": "Catalog code as the institution writes it, such as CS 210. Two institutions can use the same code; the ID keeps them apart."
+		},
+		"institutionId": {
+			"$ref": "common.schema.json#/$defs/id",
+			"description": "The institution whose settings apply when no offering is chosen."
+		},
+		"gradeCategories": {
+			"type": "array",
+			"description": "The instructor's own grade categories, in display order. Percentages total 100.",
+			"items": { "$ref": "common.schema.json#/$defs/gradeCategory" }
+		},
+		"policies": {
+			"type": "array",
+			"description": "Policies this course adds to the institution's.",
+			"items": { "$ref": "common.schema.json#/$defs/policy" }
+		},
+		"settings": { "$ref": "settings.schema.json" }
+	}
+}
