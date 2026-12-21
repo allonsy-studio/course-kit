@@ -41,9 +41,10 @@ Run every command from the repository root.
 
 | Path | What |
 | --- | --- |
-| `packages/course-kit/` | `@allons-y/course-kit`: `lib/`, `components/`, `layouts/`, `glue/`, `assets/`, `schemas/`, `skills/`, `examples/starter/`, plus its tests, docs, landing site (`website/`) and component preview (`preview/`) |
+| `packages/course-kit/` | `@allons-y/course-kit`: `bin/` (the `course-kit` command), `lib/` (`lib/commands/` for the workspace commands, `lib/cli/` for their command line), `starters/`, `components/`, `layouts/`, `glue/`, `assets/`, `schemas/`, `skills/`, `examples/starter/`, plus its tests, docs, landing site (`website/`) and component preview (`preview/`) |
 | `packages/dashboard/` | `@allons-y/course-kit-dashboard` (private): the Instructor Dashboard. Its build is copied into core, so the React toolchain never reaches a course. See its [`README.md`](packages/dashboard/README.md) |
-| `packages/*` | New published packages, such as `@allons-y/create-course-kit` |
+| `packages/create-course-kit/` | `@allons-y/create-course-kit`: the `npm create @allons-y/course-kit` setup command, TypeScript built to `dist/`. It installs core and runs core's `course-kit init`, so the workspace starter stays in core (`starters/`) |
+| `packages/*` | New published packages |
 | `plugins/*` | Course-kit plugins, such as `@allons-y/course-kit-grading` |
 | `.github/workflows/` | `ci.yml` (lint, tests, coverage, browser shards), `pages.yml`, `file-diff.yml`, `release.yml`, `cleanup.yml` |
 

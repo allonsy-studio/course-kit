@@ -1,0 +1,24 @@
+# Installed packages and build output
+node_modules/
+public/
+_site/
+
+# Keys and this computer's settings: never committed
+.env
+.env.*
+!.env.example
+settings.local.json
+
+# Student data lives in the private folder beside the workspace, never here
+private/
+*-private/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.ckbackup
+*.ckbundle
+
+.DS_Store
+Thumbs.db

@@ -1,0 +1,23 @@
+# Installed packages and build output
+node_modules/
+public/
+_site/
+
+# Keys: never committed
+.env
+.env.*
+!.env.example
+
+# Student data never goes in a course repo
+private/
+*-private/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.ckbackup
+*.ckbundle
+
+.DS_Store
+Thumbs.db

@@ -14,8 +14,10 @@
   },
   "homepage": "https://github.com/allonsy-studio/course-kit/tree/main/packages/course-kit#readme",
   "type": "module",
+  "bin": "./bin/course-kit.js",
   "exports": {
     ".": "./index.js",
+    "./commands": "./lib/commands/index.js",
     "./data": "./lib/data/index.js",
     "./filters": "./lib/filters.js",
     "./markdown": "./lib/markdown.js",
@@ -23,10 +25,11 @@
     "./postcss": "./lib/postcss.js",
     "./schemas/*": "./schemas/*",
     "./theme": "./lib/theme.js",
-    "./workspace": "./lib/workspace/index.js",
-    "./worksheets": "./lib/worksheets.js"
+    "./worksheets": "./lib/worksheets.js",
+    "./workspace": "./lib/workspace/index.js"
   },
   "files": [
+    "bin",
     "index.js",
     "lib",
     "layouts",
@@ -34,6 +37,7 @@
     "assets",
     "glue",
     "schemas",
+    "starters",
     "skills",
     "examples/starter"
   ],

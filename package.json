@@ -16,7 +16,7 @@
   ],
   "scripts": {
     "build": "yarn workspaces foreach -A run build",
-    "typecheck": "tsc -p tsconfig.test.json && tsc -p packages/course-kit/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json && tsc -p packages/course-kit/tsconfig.json && tsc -p packages/create-course-kit/tsconfig.json",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "lint": "opx lint",
