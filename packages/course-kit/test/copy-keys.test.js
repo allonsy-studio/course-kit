@@ -3,10 +3,9 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { test } from "node:test";
+import { expect, test } from "vitest";
 
 import { CLIENT_COPY, COPY_DEFAULTS, copyJson } from "../lib/copy.js";
 import { copyDoc } from "../scripts/copy-docs.js";
@@ -56,7 +55,7 @@ test("every copy key a component, layout or script names exists in the defaults"
 			if (!prefixed && !(key in table) && !(`${key}_one` in table) && !(`${key}_other` in table)) missing.push(`${file}: ${ns}.${key}`);
 		}
 	}
-	assert.deepEqual(missing, []);
+	expect(missing).toStrictEqual([]);
 });
 
 test("no copy key is an orphan: each key's name appears in a component, layout, script or build module", () => {
@@ -70,21 +69,21 @@ test("no copy key is an orphan: each key's name appears in a component, layout, 
 			if (!sources.some(({ text }) => pattern.test(text))) orphans.push(`${ns}.${key}`);
 		}
 	}
-	assert.deepEqual(orphans, []);
+	expect(orphans).toStrictEqual([]);
 });
 
 test("every default is a string, and each _one variant has an _other", () => {
 	for (const [ns, table] of Object.entries(COPY_DEFAULTS)) {
 		for (const [key, value] of Object.entries(table)) {
 			if (ns === "code" && key === "languages") continue;
-			assert.equal(typeof value, "string", `${ns}.${key}`);
-			if (key.endsWith("_one")) assert.ok(`${base(key)}_other` in table, `${ns}.${key} has no _other`);
+			expect(typeof value, `${ns}.${key}`).toBe("string");
+			if (key.endsWith("_one")) expect(`${base(key)}_other` in table, `${ns}.${key} has no _other`).toBeTruthy();
 		}
 	}
 });
 
 test("docs/copy.md lists every key and is current (run `yarn docs`)", () => {
-	assert.equal(fs.readFileSync(path.join(root, "docs", "copy.md"), "utf8"), copyDoc());
+	expect(fs.readFileSync(path.join(root, "docs", "copy.md"), "utf8")).toBe(copyDoc());
 });
 
 /** The namespaces the client scripts read: `t("ns", …)`, `ckCopy.t("ns", …)` and `COPY.ns`, in assets/scripts and in each component's `<script>` tags. */
@@ -101,15 +100,15 @@ const clientNamespaces = () => {
 
 test("CLIENT_COPY lists every namespace a client script reads, and no other", () => {
 	const read = clientNamespaces();
-	assert.deepEqual([...read].filter((ns) => !CLIENT_COPY.includes(ns) && ns in COPY_DEFAULTS), [], "read by a script but not in CLIENT_COPY");
-	assert.deepEqual(CLIENT_COPY.filter((ns) => !read.has(ns)), [], "in CLIENT_COPY but read by no script");
-	assert.deepEqual(CLIENT_COPY.filter((ns) => !(ns in COPY_DEFAULTS)), [], "not a namespace");
+	expect([...read].filter((ns) => !CLIENT_COPY.includes(ns) && ns in COPY_DEFAULTS), "read by a script but not in CLIENT_COPY").toStrictEqual([]);
+	expect(CLIENT_COPY.filter((ns) => !read.has(ns)), "in CLIENT_COPY but read by no script").toStrictEqual([]);
+	expect(CLIENT_COPY.filter((ns) => !(ns in COPY_DEFAULTS)), "not a namespace").toStrictEqual([]);
 });
 
 test("#copy-data carries the client namespaces, a course's own, and the page's worksheet copy", () => {
 	const data = { copy: { ...COPY_DEFAULTS, demo: { run: "Run" } } };
 	const carried = Object.keys(JSON.parse(copyJson(data)));
-	assert.ok(!carried.includes("syllabus") && !carried.includes("lessonDetail"), "build-only namespaces stay out");
-	assert.ok(carried.includes("home") && carried.includes("worksheet"));
-	assert.ok(Object.keys(JSON.parse(copyJson(data, ["demo"]))).includes("demo"));
+	expect(!carried.includes("syllabus") && !carried.includes("lessonDetail"), "build-only namespaces stay out").toBeTruthy();
+	expect(carried.includes("home") && carried.includes("worksheet")).toBeTruthy();
+	expect(Object.keys(JSON.parse(copyJson(data, ["demo"]))).includes("demo")).toBeTruthy();
 });

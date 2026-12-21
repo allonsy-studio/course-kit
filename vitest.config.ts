@@ -4,9 +4,14 @@
  */
 import { defineConfig } from "vitest/config";
 
-// Vitest workspaces; `packages/course-kit` stays on node:test until its own migration branch.
 export default defineConfig({
 	test: {
-		projects: ["packages/dashboard"],
+		projects: ["packages/*"],
+		coverage: {
+			provider: "v8",
+			reporter: ["text", "cobertura"],
+			include: ["packages/*/{index,lib/**/*,glue/**/*,skills/**/*}.js", "packages/*/src/**/*.{ts,tsx}"],
+			exclude: ["**/test/**", "**/*.config.*", "**/*.d.ts"],
+		},
 	},
 });

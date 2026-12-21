@@ -3,11 +3,10 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { test } from "node:test";
+import { expect, test } from "vitest";
 
 import { buildGlossary, buildLessons, projectMilestones, readCourseData, resolveAudience, resolvePdf, resolveSite, resolveTerm } from "../lib/data/index.js";
 
@@ -35,53 +34,53 @@ const schedule = {
 
 test("resolveTerm labels the term and sorts the key dates", () => {
 	const term = resolveTerm({ course, dates });
-	assert.equal(term.label, "Fall 2026");
-	assert.deepEqual(term.keyDates.map((item) => item.date), [...term.keyDates.map((item) => item.date)].sort());
-	assert.ok(term.keyDates.some((item) => item.label === "Labor Day" && item.display === "Monday, September 7, 2026"));
-	assert.ok(term.keyDates.some((item) => item.label.startsWith("Reading days") && item.display === "December 4–5, 2026"));
-	assert.equal(term.finalExamsDisplay, "December 7–14, 2026");
-	assert.deepEqual(term.instructorDates.map((item) => item.label), ["Grades due"]);
+	expect(term.label).toBe("Fall 2026");
+	expect(term.keyDates.map((item) => item.date)).toStrictEqual([...term.keyDates.map((item) => item.date)].sort());
+	expect(term.keyDates.some((item) => item.label === "Labor Day" && item.display === "Monday, September 7, 2026")).toBeTruthy();
+	expect(term.keyDates.some((item) => item.label.startsWith("Reading days") && item.display === "December 4–5, 2026")).toBeTruthy();
+	expect(term.finalExamsDisplay).toBe("December 7–14, 2026");
+	expect(term.instructorDates.map((item) => item.label)).toStrictEqual(["Grades due"]);
 });
 
 test("resolveTerm names the missing term", () => {
-	assert.throws(() => resolveTerm({ course: { term: { year: 2027, season: "spring" } }, dates }), /2027 spring/);
+	expect(() => resolveTerm({ course: { term: { year: 2027, season: "spring" } }, dates })).toThrow(/2027 spring/);
 });
 
 test("buildLessons lays meetings on the calendar and skips days before the term", () => {
 	const term = resolveTerm({ course, dates });
 	const lessons = buildLessons({ course, dates, schedule, term });
-	assert.equal(lessons[0].date, "2026-08-19");
-	assert.equal(lessons[0].weekday, "Wednesday");
-	assert.equal(lessons[0].day, 2);
-	assert.equal(lessons[0].minutes, 50);
-	assert.equal(lessons[0].outline.reduce((total, row) => total + row.minutes, 0), 50);
-	assert.equal(lessons[0].outline[0].segment, "Welcome, introductions, how the course runs");
-	assert.equal(lessons[1].outline[0].segment, "Welcome, recap the previous class, open questions");
+	expect(lessons[0].date).toBe("2026-08-19");
+	expect(lessons[0].weekday).toBe("Wednesday");
+	expect(lessons[0].day).toBe(2);
+	expect(lessons[0].minutes).toBe(50);
+	expect(lessons[0].outline.reduce((total, row) => total + row.minutes, 0)).toBe(50);
+	expect(lessons[0].outline[0].segment).toBe("Welcome, introductions, how the course runs");
+	expect(lessons[1].outline[0].segment).toBe("Welcome, recap the previous class, open questions");
 });
 
 test("buildLessons marks holidays, numbers real meetings and flags test weeks", () => {
 	const term = resolveTerm({ course, dates });
 	const lessons = buildLessons({ course, dates, schedule, term });
 	const holiday = lessons.find((lesson) => lesson.date === "2026-09-07");
-	assert.equal(holiday.noClass, "Labor Day");
-	assert.equal(holiday.meeting, null);
+	expect(holiday.noClass).toBe("Labor Day");
+	expect(holiday.meeting).toBe(null);
 	const meetings = lessons.filter((lesson) => lesson.meeting).map((lesson) => lesson.meeting);
-	assert.deepEqual(meetings, meetings.map((_, index) => index + 1));
-	assert.ok(lessons.filter((lesson) => lesson.week === 3).every((lesson) => lesson.testWeek));
+	expect(meetings).toStrictEqual(meetings.map((_, index) => index + 1));
+	expect(lessons.filter((lesson) => lesson.week === 3).every((lesson) => lesson.testWeek)).toBeTruthy();
 });
 
 test("buildLessons falls back to the default meeting days and tolerates no weeks", () => {
 	const term = resolveTerm({ course, dates });
 	const lessons = buildLessons({ course, dates, schedule: { weeks: [{ topics: ["A"] }] }, term });
-	assert.deepEqual([...new Set(lessons.map((lesson) => lesson.weekday))], ["Thursday"]);
-	assert.deepEqual(buildLessons({ course, dates, schedule: {}, term }), []);
+	expect([...new Set(lessons.map((lesson) => lesson.weekday))]).toStrictEqual(["Thursday"]);
+	expect(buildLessons({ course, dates, schedule: {}, term })).toStrictEqual([]);
 });
 
 test("buildLessons carries the meeting room, or null without one", () => {
 	const term = resolveTerm({ course, dates });
 	const withRoom = { ...schedule, meetings: { ...schedule.meetings, room: "Room 262" } };
-	assert.ok(buildLessons({ course, dates, schedule: withRoom, term }).every((lesson) => lesson.room === "Room 262"));
-	assert.equal(buildLessons({ course, dates, schedule, term })[0].room, null);
+	expect(buildLessons({ course, dates, schedule: withRoom, term }).every((lesson) => lesson.room === "Room 262")).toBeTruthy();
+	expect(buildLessons({ course, dates, schedule, term })[0].room).toBe(null);
 });
 
 test("buildLessons reads per-meeting readings and deadlines, and places project milestones", () => {
@@ -90,21 +89,21 @@ test("buildLessons reads per-meeting readings and deadlines, and places project 
 	const project = { title: "Final", url: "/project/", rubric: { criteria: [{ id: "M1", title: "Proposal", due: "2026-08-26" }, { title: "No date" }] } };
 	const lessons = buildLessons({ course, dates, schedule: { meetings: schedule.meetings, weeks: [week] }, project, term });
 	const [first, second] = lessons;
-	assert.equal(first.meetingReadings[0].title, "Ch 1");
-	assert.equal(first.due[0].title, "Quiz");
-	assert.deepEqual(second.meetingReadings, []);
+	expect(first.meetingReadings[0].title).toBe("Ch 1");
+	expect(first.due[0].title).toBe("Quiz");
+	expect(second.meetingReadings).toStrictEqual([]);
 	// The only weeks authored end on the second meeting, the last one on or before M1's date.
-	assert.deepEqual(second.due.map((item) => [item.title, item.href, item.due]), [["M1 · Proposal", "/project/", "2026-08-26"]]);
+	expect(second.due.map((item) => [item.title, item.href, item.due])).toStrictEqual([["M1 · Proposal", "/project/", "2026-08-26"]]);
 });
 
 test("projectMilestones reads components or dated rubric criteria", () => {
-	assert.deepEqual(projectMilestones({ title: "P", components: [{ name: "Plan", date: "2026-11-02", dueTime: "9:00AM" }] }), [
+	expect(projectMilestones({ title: "P", components: [{ name: "Plan", date: "2026-11-02", dueTime: "9:00AM" }] })).toStrictEqual([
 		{ title: "P: Plan", label: "Plan", due: "2026-11-02", dueTime: "9:00AM" },
 	]);
-	assert.deepEqual(projectMilestones({ rubric: { criteria: [{ id: "M1", title: "Proposal", due: "2026-10-23" }, { title: "Undated" }] } }), [
+	expect(projectMilestones({ rubric: { criteria: [{ id: "M1", title: "Proposal", due: "2026-10-23" }, { title: "Undated" }] } })).toStrictEqual([
 		{ title: "M1 · Proposal", label: "M1 · Proposal", due: "2026-10-23", dueTime: undefined },
 	]);
-	assert.deepEqual(projectMilestones(undefined), []);
+	expect(projectMilestones(undefined)).toStrictEqual([]);
 });
 
 test("buildGlossary turns vocab and api slides into tagged terms", () => {
@@ -117,50 +116,50 @@ test("buildGlossary turns vocab and api slides into tagged terms", () => {
 	const term = resolveTerm({ course, dates });
 	const lessons = buildLessons({ course, dates, schedule, term });
 	const glossary = buildGlossary({ lessons, schedule, course, slidesDir });
-	assert.equal(glossary.terms.length, 1);
-	assert.equal(glossary.terms[0].plain, "variable");
-	assert.equal(glossary.terms[0].group, "Basics");
-	assert.deepEqual(glossary.terms[0].tags.topic.map((tag) => tag.label), ["types"]);
-	assert.equal(glossary.terms[0].tags.test[0].label, "Test 1");
-	assert.equal(glossary.az[0].label, "V");
-	assert.equal(buildGlossary({ lessons, schedule, course, slidesDir: path.join(slidesDir, "missing") }), null);
+	expect(glossary.terms.length).toBe(1);
+	expect(glossary.terms[0].plain).toBe("variable");
+	expect(glossary.terms[0].group).toBe("Basics");
+	expect(glossary.terms[0].tags.topic.map((tag) => tag.label)).toStrictEqual(["types"]);
+	expect(glossary.terms[0].tags.test[0].label).toBe("Test 1");
+	expect(glossary.az[0].label).toBe("V");
+	expect(buildGlossary({ lessons, schedule, course, slidesDir: path.join(slidesDir, "missing") })).toBe(null);
 });
 
 test("resolveSite derives the address and metadata", () => {
 	const env = { CONTEXT: "production", URL: "https://cs101.example.edu/", GITHUB_REPOSITORY: "o/r" };
 	const site = resolveSite({ course, pkg: { author: "Ada Lovelace <ada@example.edu> (https://example.edu)" }, institution: { name: "Example College" }, env });
-	assert.equal(site.url, "https://cs101.example.edu");
-	assert.equal(site.hostname, "https://cs101.example.edu");
-	assert.equal(site.preview, false);
-	assert.equal(site.author, "Ada Lovelace");
-	assert.equal(site.description, "Course content for Example College.");
-	assert.equal(site.keywords, "Example College, CS101, Intro, syllabus, course schedule, class resources");
-	assert.equal(resolveSite({ course, site: { keywords: "custom" }, env }).keywords, "custom");
-	assert.equal(resolveSite({ course, institution: { timezone: "America/Chicago" }, env }).timezone, "America/Chicago");
+	expect(site.url).toBe("https://cs101.example.edu");
+	expect(site.hostname).toBe("https://cs101.example.edu");
+	expect(site.preview).toBe(false);
+	expect(site.author).toBe("Ada Lovelace");
+	expect(site.description).toBe("Course content for Example College.");
+	expect(site.keywords).toBe("Example College, CS101, Intro, syllabus, course schedule, class resources");
+	expect(resolveSite({ course, site: { keywords: "custom" }, env }).keywords).toBe("custom");
+	expect(resolveSite({ course, institution: { timezone: "America/Chicago" }, env }).timezone).toBe("America/Chicago");
 });
 
 test("resolveSite falls back to the CI repo for the address", () => {
 	const site = resolveSite({ course, env: { GITHUB_REPOSITORY: "Owner/repo" } });
-	assert.equal(site.hostname, "https://owner.github.io/repo");
-	assert.equal(site.url, "");
-	assert.equal(site.preview, true);
+	expect(site.hostname).toBe("https://owner.github.io/repo");
+	expect(site.url).toBe("");
+	expect(site.preview).toBe(true);
 });
 
 test("audience and PDF follow the build environment", () => {
-	assert.equal(resolveAudience({}).value, "instructor");
-	assert.equal(resolveAudience({ ELEVENTY_ENV: "production" }).student, true);
-	assert.equal(resolveAudience({ ELEVENTY_ENV: "production", AUDIENCE: "instructor" }).instructor, true);
-	assert.equal(resolvePdf({}).available, false);
-	assert.equal(resolvePdf({ BUILD_PDF: "1" }).available, true);
-	assert.equal(resolvePdf({ ELEVENTY_ENV: "production" }).available, true);
+	expect(resolveAudience({}).value).toBe("instructor");
+	expect(resolveAudience({ ELEVENTY_ENV: "production" }).student).toBe(true);
+	expect(resolveAudience({ ELEVENTY_ENV: "production", AUDIENCE: "instructor" }).instructor).toBe(true);
+	expect(resolvePdf({}).available).toBe(false);
+	expect(resolvePdf({ BUILD_PDF: "1" }).available).toBe(true);
+	expect(resolvePdf({ ELEVENTY_ENV: "production" }).available).toBe(true);
 });
 
 test("readCourseData reads the data files and tolerates missing ones", () => {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "course-kit-data-"));
 	fs.writeFileSync(path.join(dir, "course.json"), JSON.stringify(course));
 	const data = readCourseData(dir);
-	assert.equal(data.course.code, "CS101");
-	assert.deepEqual(data.schedule, {});
+	expect(data.course.code).toBe("CS101");
+	expect(data.schedule).toStrictEqual({});
 });
 
 test("courseDefines sees a data file or folder of the same name", async () => {
@@ -168,7 +167,7 @@ test("courseDefines sees a data file or folder of the same name", async () => {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "course-kit-defines-"));
 	fs.writeFileSync(path.join(dir, "site.js"), "export default {};");
 	fs.mkdirSync(path.join(dir, "term"));
-	assert.equal(courseDefines("site", dir), true);
-	assert.equal(courseDefines("term", dir), true);
-	assert.equal(courseDefines("lessons", dir), false);
+	expect(courseDefines("site", dir)).toBe(true);
+	expect(courseDefines("term", dir)).toBe(true);
+	expect(courseDefines("lessons", dir)).toBe(false);
 });

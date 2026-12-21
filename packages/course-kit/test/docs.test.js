@@ -3,11 +3,10 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { expect, test } from "vitest";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const pages = [path.join(root, "README.md"), ...fs.readdirSync(path.join(root, "docs")).filter((name) => name.endsWith(".md")).map((name) => path.join(root, "docs", name)), path.join(root, "examples", "starter", "README.md")].filter((file) => fs.existsSync(file));
@@ -33,5 +32,5 @@ test("every relative link in the README and docs points at a file and heading th
 			}
 		}
 	}
-	assert.deepEqual(broken, []);
+	expect(broken).toStrictEqual([]);
 });

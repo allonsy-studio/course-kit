@@ -12,8 +12,8 @@ Course-kit is a Yarn monorepo. `@allons-y/course-kit` (in `packages/course-kit`)
 | Yarn | 4.18.1, `node-modules` linker | `packageManager`, `.yarnrc.yml`, `.yarn/releases/` |
 | Modules | ESM only, `.js` files | `"type": "module"` |
 | Lint and format | `opx lint` with the `opx-lint-*` presets, SPDX headers | `eslint.config.js`, `.prettierrc`, `.license-header.js` |
-| Tests | `node:test` in `packages/course-kit` today; Vitest (jsdom, Testing Library, axe-core) for the dashboard | `packages/*/test/`, root `vitest.config.ts` |
-| Coverage | c8, Cobertura, 50% floor | root `package.json` `c8` |
+| Tests | Vitest: Node environment for the kit, jsdom with Testing Library and axe-core for the dashboard | `packages/*/test/`, root `vitest.config.ts` (projects), `packages/*/vite*.config.*` |
+| Coverage | `@vitest/coverage-v8` across every project, Cobertura, 50% floor | root `vitest.config.ts` `coverage` |
 | Browser tests | Cypress and cypress-axe | `packages/course-kit/website/cypress/` |
 | TypeScript | 5, strict, `NodeNext`, for new packages | `tsconfig.base.json`, `tsconfig.test.json` (`yarn typecheck`) |
 | Dashboard | React 19, Vite, React Router, TanStack Query | `packages/dashboard` |
@@ -28,8 +28,9 @@ Run every command from the repository root.
 | `yarn install` | Install (Yarn 4, never npm) |
 | `yarn build` / `yarn typecheck` | Build the dashboard into `packages/dashboard/dist`; type-check its source and tests |
 | `yarn dashboard` | Run the dashboard on a Vite dev server with sample data |
-| `yarn test` | Every workspace's tests; for the kit, unit tests plus a real build of `examples/starter` |
-| `yarn coverage` | `yarn test` with c8, writing `coverage/cobertura-coverage.xml` |
+| `yarn test` | Every Vitest project; for the kit, unit tests plus a real build of `examples/starter` |
+| `yarn vitest run --project <name>` | One workspace, such as `--project @allons-y/course-kit`; `yarn vitest` watches every project |
+| `yarn coverage` | `yarn test` with v8 coverage, writing `coverage/cobertura-coverage.xml` |
 | `yarn lint` / `yarn format` | Check, or fix, JS, JSON and Markdown, including license headers |
 | `yarn docs` / `yarn schema` | Regenerate the component reference, copy docs, theme schema and tokens |
 | `yarn pages:build` | Build the landing site and component preview into `packages/course-kit/website/_site` |

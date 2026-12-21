@@ -3,12 +3,11 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { expect, test } from "vitest";
 
 import Eleventy from "@11ty/eleventy";
 
@@ -19,20 +18,20 @@ const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 const starter = path.join(packageRoot, "examples", "starter");
 
 test("courseKit needs the course root, as an absolute folder", () => {
-	assert.throws(() => resolveRoot(undefined), /pass your course folder as `root`/);
-	assert.throws(() => resolveRoot("examples/starter"), /a relative path/);
-	assert.throws(() => resolveRoot(42), /must be a folder path or a file: URL/);
-	assert.throws(() => resolveRoot(path.join(starter, "missing")), /does not exist/);
-	assert.throws(() => resolveRoot(path.join(starter, "eleventy.config.js")), /which is a file/);
-	assert.equal(resolveRoot(starter), starter);
-	assert.equal(resolveRoot(pathToFileURL(starter)), starter);
-	assert.equal(resolveRoot(pathToFileURL(starter).href), starter);
-	assert.doesNotThrow(() => checkOptions({ root: starter }));
+	expect(() => resolveRoot(undefined)).toThrow(/pass your course folder as `root`/);
+	expect(() => resolveRoot("examples/starter")).toThrow(/a relative path/);
+	expect(() => resolveRoot(42)).toThrow(/must be a folder path or a file: URL/);
+	expect(() => resolveRoot(path.join(starter, "missing"))).toThrow(/does not exist/);
+	expect(() => resolveRoot(path.join(starter, "eleventy.config.js"))).toThrow(/which is a file/);
+	expect(resolveRoot(starter)).toBe(starter);
+	expect(resolveRoot(pathToFileURL(starter))).toBe(starter);
+	expect(resolveRoot(pathToFileURL(starter).href)).toBe(starter);
+	expect(() => checkOptions({ root: starter })).not.toThrow();
 });
 
 test("every folder resolves from the root, never the working directory", () => {
 	const dirs = courseDirs({ root: starter });
-	assert.deepEqual(dirs, {
+	expect(dirs).toStrictEqual({
 		root: starter,
 		input: path.join(starter, "content"),
 		output: path.join(starter, "public"),
@@ -42,16 +41,16 @@ test("every folder resolves from the root, never the working directory", () => {
 		pkg: path.join(starter, "package.json"),
 	});
 	const nested = courseDirs({ root: packageRoot, inputDir: "preview/content", dataDir: "preview/_data" });
-	assert.equal(nested.includes, path.join(packageRoot, "preview", "_includes"));
-	assert.equal(nested.data, path.join(packageRoot, "preview", "_data"));
-	assert.equal(forEleventy(path.join(starter, "content"), packageRoot), "examples/starter/content");
-	assert.equal(forEleventy(starter, starter), ".");
+	expect(nested.includes).toBe(path.join(packageRoot, "preview", "_includes"));
+	expect(nested.data).toBe(path.join(packageRoot, "preview", "_data"));
+	expect(forEleventy(path.join(starter, "content"), packageRoot)).toBe("examples/starter/content");
+	expect(forEleventy(starter, starter)).toBe(".");
 });
 
-test("a course builds from any working directory, with its own data and .env", async (t) => {
+test("a course builds from any working directory, with its own data and .env", async ({ onTestFinished }) => {
 	// A copy of the starter with a `.env`, built from the package root instead of the course folder.
 	const course = fs.mkdtempSync(path.join(packageRoot, "test", ".course-root-"));
-	t.after(() => fs.rmSync(course, { recursive: true, force: true }));
+	onTestFinished(() => fs.rmSync(course, { recursive: true, force: true }));
 	fs.cpSync(starter, course, { recursive: true, filter: (source) => !/[\\/](public|node_modules)$/.test(source) });
 	fs.writeFileSync(path.join(course, ".env"), "AUDIENCE=student\n");
 	const configPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "course-kit-root-")), "eleventy.config.mjs");
@@ -70,12 +69,12 @@ export default function (config) {
 	try {
 		const eleventy = new Eleventy(undefined, undefined, { configPath, quietMode: true });
 		const pages = Object.fromEntries((await eleventy.toJSON()).map((page) => [page.url, page.content]));
-		assert.ok("/" in pages && "/schedule/" in pages, `the course's pages were not built; got ${Object.keys(pages).join(", ")}`);
+		expect("/" in pages && "/schedule/" in pages, `the course's pages were not built; got ${Object.keys(pages).join(", ")}`).toBeTruthy();
 		const { code } = JSON.parse(fs.readFileSync(path.join(starter, "_data", "course.json"), "utf8"));
-		assert.ok(pages["/"].includes(code), "the home page does not show the course's own data");
+		expect(pages["/"].includes(code), "the home page does not show the course's own data").toBeTruthy();
 		// `.env` in the course folder made this a student build: the lesson plans stay out.
-		assert.equal(process.env.AUDIENCE, "student");
-		assert.ok(!("/lessons/" in pages), "the course's .env was not read");
+		expect(process.env.AUDIENCE).toBe("student");
+		expect(!("/lessons/" in pages), "the course's .env was not read").toBeTruthy();
 	} finally {
 		process.chdir(cwd);
 		if (audience === undefined) delete process.env.AUDIENCE;
