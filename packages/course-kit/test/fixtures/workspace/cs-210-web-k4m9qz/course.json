@@ -1,0 +1,14 @@
+{
+	"$schema": "../../../../schemas/workspace/course.schema.json",
+	"id": "cs-210-web-k4m9qz",
+	"title": "Web Design",
+	"code": "CS 210",
+	"institutionId": "example-college",
+	"gradeCategories": [
+		{ "id": "projects-3vt8pa", "name": "Projects", "percent": 60 },
+		{ "id": "reflections-x2c7bn", "name": "Reflections", "percent": 25 },
+		{ "id": "participation-9dfk0w", "name": "Participation", "percent": 15 }
+	],
+	"policies": [{ "id": "late-work-r5h1ts", "title": "Late work", "textPath": "grading/late-work.md" }],
+	"settings": { "extensionLimit": 3 }
+}

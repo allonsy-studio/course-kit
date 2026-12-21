@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import { layersFor, resolveSettings } from "../../src/pages/settings/model/cascade.js";
-import { CORE_SETTINGS } from "../../src/pages/settings/model/schema.js";
+import { CORE_SETTINGS, toDefinition } from "../../src/pages/settings/model/schema.js";
 import { matches } from "../../src/pages/settings/model/search.js";
 import { validateChanges, validateSetting } from "../../src/pages/settings/model/validate.js";
 import type { Layer, NumberDefinition, SettingDefinition, TextDefinition } from "../../src/pages/settings/model/types.js";
@@ -50,6 +50,34 @@ describe("resolveSettings", () => {
 
 	it("covers every core setting", () => {
 		expect(resolveSettings(CORE_SETTINGS, [], {}, "instructor")).toHaveLength(CORE_SETTINGS.length);
+	});
+});
+
+describe("CORE_SETTINGS from settings.schema.json", () => {
+	const byKey = Object.fromEntries(CORE_SETTINGS.map((d) => [d.key, d]));
+
+	it("keeps the schema's order and every core setting", () => {
+		expect(CORE_SETTINGS.map((d) => d.key)).toEqual(["teachingAssistant", "teachingAssistantKey", "taSuggestLevels", "taDraftFeedback", "instructorFilePrefix", "extensionLimit", "showTimeEstimates", "gradeScale", "attendance", "privateDataFolder"]);
+	});
+
+	it("maps each control and its annotations", () => {
+		expect(byKey.teachingAssistant).toMatchObject({ type: "boolean", default: false, label: "Teaching assistant", ai: true });
+		expect(byKey.teachingAssistantKey).toMatchObject({ type: "secret", default: "", envVar: "COURSE_KIT_AI_KEY", dependsOn: "teachingAssistant" });
+		expect(byKey.taDraftFeedback).toMatchObject({ plugin: "Grading", dependsOn: "teachingAssistant", ai: true });
+		expect(byKey.instructorFilePrefix).toMatchObject({ type: "text", default: "INSTRUCTOR-ONLY_", field: "Prefix", maxLength: 40, allowEmpty: true });
+		expect(byKey.extensionLimit).toMatchObject({ type: "number", default: 2, min: 0, max: 10, unit: "Per term" });
+		expect(byKey.privateDataFolder).toMatchObject({ type: "path", machineLocal: true });
+	});
+
+	it("summarizes structured values", () => {
+		expect(byKey.gradeScale).toMatchObject({ type: "summary", default: "A 93, A− 90, B+ 87, B 83, B− 80, C+ 77, C 73, C− 70, D 60, F below 60" });
+		expect(byKey.attendance?.default).toBe("0 waived absences; excused counts as absent");
+		expect(toDefinition("attendance", { "x-control": "summary", default: { waivedAbsences: 1, excusedCountsPresent: true } }).default).toBe("1 waived absence; excused counts as present");
+	});
+
+	it("fails loudly for a property the page cannot show", () => {
+		expect(() => toDefinition("odd", { type: "array" })).toThrow(/no control/);
+		expect(toDefinition("required", { type: "string", minLength: 1, default: "x" })).not.toHaveProperty("allowEmpty");
 	});
 });
 

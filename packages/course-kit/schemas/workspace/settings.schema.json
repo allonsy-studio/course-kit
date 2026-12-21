@@ -1,0 +1,103 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "/schemas/workspace/settings.schema.json",
+	"title": "Settings",
+	"description": "Setting values at one level of the cascade: settings.json (the instructor's defaults), an institution, a course or an offering. Each value overrides the less specific levels unless an institution locks it. `default` is the kit default. The `x-` keywords tell the Settings page how to show a setting.",
+	"type": "object",
+	"properties": {
+		"$schema": { "type": "string" },
+		"teachingAssistant": {
+			"type": "boolean",
+			"default": false,
+			"title": "Teaching assistant",
+			"description": "AI help for grading. Each task turns on separately.",
+			"x-ai": true
+		},
+		"teachingAssistantKey": {
+			"$ref": "common.schema.json#/$defs/envVar",
+			"default": "COURSE_KIT_AI_KEY",
+			"title": "Model API key",
+			"description": "Saved to the git-ignored .env file on this computer and never shown again.",
+			"x-control": "secret",
+			"x-dependsOn": "teachingAssistant"
+		},
+		"taSuggestLevels": {
+			"type": "boolean",
+			"default": false,
+			"title": "Suggest rubric levels",
+			"description": "Proposes a level for each rubric row. You confirm every score.",
+			"x-ai": true,
+			"x-dependsOn": "teachingAssistant",
+			"x-plugin": "Grading"
+		},
+		"taDraftFeedback": {
+			"type": "boolean",
+			"default": false,
+			"title": "Draft feedback",
+			"description": "Writes a first draft of feedback for you to edit.",
+			"x-ai": true,
+			"x-dependsOn": "teachingAssistant",
+			"x-plugin": "Grading"
+		},
+		"instructorFilePrefix": {
+			"type": "string",
+			"default": "INSTRUCTOR-ONLY_",
+			"maxLength": 40,
+			"pattern": "^[^\\\\/:*?\"<>|]*$",
+			"title": "Instructor file prefix",
+			"description": "Added to answer keys, plans and notes. Leave empty to turn labelling off.",
+			"x-field": "Prefix"
+		},
+		"extensionLimit": {
+			"type": "integer",
+			"default": 2,
+			"minimum": 0,
+			"maximum": 10,
+			"title": "Extension limit",
+			"description": "Extensions each student may use per term.",
+			"x-unit": "Per term"
+		},
+		"showTimeEstimates": {
+			"type": "boolean",
+			"default": false,
+			"title": "Time estimates",
+			"description": "Shows how long each step usually takes."
+		},
+		"gradeScale": {
+			"$ref": "common.schema.json#/$defs/gradeScale",
+			"default": {
+				"bands": [
+					{ "letter": "A", "minPercent": 93 },
+					{ "letter": "A−", "minPercent": 90 },
+					{ "letter": "B+", "minPercent": 87 },
+					{ "letter": "B", "minPercent": 83 },
+					{ "letter": "B−", "minPercent": 80 },
+					{ "letter": "C+", "minPercent": 77 },
+					{ "letter": "C", "minPercent": 73 },
+					{ "letter": "C−", "minPercent": 70 },
+					{ "letter": "D", "minPercent": 60 },
+					{ "letter": "F", "minPercent": 0 }
+				]
+			},
+			"title": "Grade scale",
+			"description": "Letter cut-offs.",
+			"x-control": "summary"
+		},
+		"attendance": {
+			"$ref": "common.schema.json#/$defs/attendanceRule",
+			"default": { "waivedAbsences": 0, "excusedCountsPresent": false },
+			"title": "Attendance rule",
+			"description": "Absences waived per term, and whether an excused absence counts as present.",
+			"x-control": "summary"
+		},
+		"privateDataFolder": {
+			"type": "string",
+			"minLength": 1,
+			"default": "~/instructor-private",
+			"title": "Private data folder",
+			"description": "Where private.db and student files live.",
+			"x-control": "path",
+			"x-machineLocal": true
+		}
+	}
+}

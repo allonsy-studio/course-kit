@@ -1,0 +1,72 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "/schemas/workspace/course-kit.schema.json",
+	"title": "Workspace",
+	"description": "course-kit.json at the workspace root: the workspace ID and the courses, plugins and college packs it uses. Course folders are listed here and git-ignored, so the workspace repo never tracks their contents.",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["schemaVersion", "id", "courses"],
+	"properties": {
+		"$schema": { "type": "string" },
+		"schemaVersion": {
+			"const": 1,
+			"description": "Version of this file format, so the kit can migrate older workspaces."
+		},
+		"id": {
+			"$ref": "common.schema.json#/$defs/id",
+			"description": "Permanent workspace ID. The private data folder keeps this workspace's data under it."
+		},
+		"name": {
+			"type": "string",
+			"description": "Display name, such as the instructor's name."
+		},
+		"courses": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["id", "path"],
+				"properties": {
+					"id": { "$ref": "common.schema.json#/$defs/id" },
+					"path": {
+						"type": "string",
+						"pattern": "^[^/\\\\.][^/\\\\]*$",
+						"description": "Course folder, directly inside the workspace. Named by course ID by default."
+					},
+					"remote": {
+						"type": "string",
+						"description": "Git remote address, used to fetch the course on another computer."
+					},
+					"archived": { "type": "boolean", "default": false }
+				}
+			}
+		},
+		"plugins": {
+			"type": "array",
+			"description": "Installed plugins. A plugin stays off until it is enabled here.",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["name", "enabled"],
+				"properties": {
+					"name": { "type": "string", "pattern": "^(@[a-z0-9-~][a-z0-9-._~]*/)?[a-z0-9-~][a-z0-9-._~]*$", "description": "npm package name." },
+					"enabled": { "type": "boolean" }
+				}
+			}
+		},
+		"packs": {
+			"type": "array",
+			"description": "College packs, one per institution that publishes one.",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["id", "source", "version"],
+				"properties": {
+					"id": { "$ref": "common.schema.json#/$defs/id" },
+					"source": { "type": "string", "minLength": 1, "description": "npm package name, GitHub repository or the file it was installed from." },
+					"version": { "type": "string", "minLength": 1 }
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,4 @@
+{
+	"$schema": "../../../schemas/workspace/settings.schema.json",
+	"showTimeEstimates": true
+}

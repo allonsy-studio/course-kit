@@ -1,0 +1,107 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "/schemas/workspace/institution.schema.json",
+	"title": "Institution (college pack format)",
+	"description": "One institution: its time zone, LMSs, terms, required policies and settings. A college pack publishes this same shape, and each entry in institutions.json uses it. A pack holds no code, keys or personal details.",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["id", "name", "timezone"],
+	"properties": {
+		"$schema": { "type": "string" },
+		"id": { "$ref": "common.schema.json#/$defs/id" },
+		"name": { "type": "string", "minLength": 1 },
+		"timezone": {
+			"type": "string",
+			"minLength": 1,
+			"description": "IANA time zone, such as America/New_York. Times in offerings are read in it."
+		},
+		"pack": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id", "version"],
+			"description": "Set when this record comes from a college pack.",
+			"properties": {
+				"id": { "$ref": "common.schema.json#/$defs/id" },
+				"version": { "type": "string", "minLength": 1 },
+				"publisher": { "type": "string" },
+				"updated": { "$ref": "common.schema.json#/$defs/date" }
+			}
+		},
+		"lms": {
+			"type": "array",
+			"description": "Learning management systems the institution uses. One is the default for new offerings.",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["id", "name"],
+				"properties": {
+					"id": { "$ref": "common.schema.json#/$defs/id" },
+					"name": { "type": "string", "minLength": 1 },
+					"isDefault": { "type": "boolean", "default": false },
+					"apiUrl": { "$ref": "common.schema.json#/$defs/url" },
+					"docsUrl": { "$ref": "common.schema.json#/$defs/url" },
+					"deprecated": { "type": "boolean", "default": false },
+					"deprecationDate": {
+						"$ref": "common.schema.json#/$defs/date",
+						"description": "Until this date a deprecated LMS can still be chosen for new offerings."
+					},
+					"firstTermId": { "$ref": "common.schema.json#/$defs/id" },
+					"lastTermId": { "$ref": "common.schema.json#/$defs/id" }
+				}
+			}
+		},
+		"terms": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["id", "name", "startDate", "endDate"],
+				"properties": {
+					"id": { "$ref": "common.schema.json#/$defs/id" },
+					"name": { "type": "string", "minLength": 1 },
+					"startDate": { "$ref": "common.schema.json#/$defs/date" },
+					"endDate": { "$ref": "common.schema.json#/$defs/date" },
+					"dates": {
+						"type": "array",
+						"description": "Holidays, breaks, registrar deadlines and exam days.",
+						"items": { "$ref": "common.schema.json#/$defs/termDate" }
+					}
+				}
+			}
+		},
+		"policies": {
+			"type": "array",
+			"description": "Policies every course must carry. Courses add to them and cannot remove them.",
+			"items": { "$ref": "common.schema.json#/$defs/policy" }
+		},
+		"settings": {
+			"$ref": "settings.schema.json",
+			"description": "The institution's (or pack's) setting values."
+		},
+		"lockedSettings": {
+			"$ref": "common.schema.json#/$defs/settingKeys",
+			"description": "Settings that instructors, courses and offerings cannot override."
+		},
+		"localSettings": {
+			"$ref": "settings.schema.json",
+			"description": "The instructor's own changes for this institution. They apply after the pack's values and cannot change a locked setting."
+		},
+		"branding": {
+			"type": "object",
+			"additionalProperties": false,
+			"description": "For instructors who publish a student website. Colors are checked for contrast before use.",
+			"properties": {
+				"logo": { "type": "string", "description": "Image path, relative to this file." },
+				"colors": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"primary": { "$ref": "common.schema.json#/$defs/hexColor" },
+						"secondary": { "$ref": "common.schema.json#/$defs/hexColor" },
+						"accent": { "$ref": "common.schema.json#/$defs/hexColor" }
+					}
+				}
+			}
+		}
+	}
+}

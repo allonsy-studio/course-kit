@@ -16,7 +16,7 @@
   ],
   "scripts": {
     "build": "yarn workspaces foreach -A run build",
-    "typecheck": "tsc -p tsconfig.test.json",
+    "typecheck": "tsc -p tsconfig.test.json && tsc -p packages/course-kit/tsconfig.json",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "lint": "opx lint",
@@ -40,6 +40,7 @@
     "@allons-y/opx-lint-md": "^0.1.0",
     "@allons-y/opx-lint-ts": "^0.1.1",
     "@allons-y/opx-release": "^0.1.1",
+    "@types/node": "^24",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.11.0",
     "eslint-plugin-license-header": "^0.9.0",

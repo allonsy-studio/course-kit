@@ -1,0 +1,400 @@
+{
+	"$schema": "../../../../../schemas/workspace/offering.schema.json",
+	"id": "cs-210-spring-2027-01-wpr894",
+	"courseId": "cs-210-web-k4m9qz",
+	"termId": "2027-spring",
+	"lmsId": "example-canvas",
+	"section": "01",
+	"collegeCode": "CS-210-01",
+	"status": "planned",
+	"meetingTimes": [
+		{
+			"id": "lecture-emkkrn",
+			"label": "Lecture",
+			"days": [
+				"tue",
+				"thu"
+			],
+			"startTime": "09:30",
+			"endTime": "10:45",
+			"building": "Harris Hall",
+			"room": "204"
+		},
+		{
+			"id": "lab-9mxxe9",
+			"label": "Lab",
+			"days": [
+				"sat"
+			],
+			"startTime": "13:00",
+			"endTime": "14:50",
+			"meetingUrl": "https://example.zoom.us/j/123"
+		}
+	],
+	"meetings": [
+		{
+			"id": "bcqn85a12j",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-01-12",
+			"planPath": "plans/INSTRUCTOR-ONLY_week-01-tue.md"
+		},
+		{
+			"id": "7dw1v50z84",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-01-14"
+		},
+		{
+			"id": "a0fq9tacnr",
+			"meetingTimeId": "lab-9mxxe9",
+			"date": "2027-01-16"
+		},
+		{
+			"id": "kaswe8kbn5",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-01-19"
+		},
+		{
+			"id": "z2m2pt3qs6",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-01-21"
+		},
+		{
+			"id": "jcc5097fgy",
+			"meetingTimeId": "lab-9mxxe9",
+			"date": "2027-01-23"
+		},
+		{
+			"id": "e0b6dkzsev",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-01-26"
+		},
+		{
+			"id": "km4wqzdsqm",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-01-28"
+		},
+		{
+			"id": "r14ztxd9y2",
+			"meetingTimeId": "lab-9mxxe9",
+			"date": "2027-01-30"
+		},
+		{
+			"id": "jdda5vdqj7",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-02-02"
+		},
+		{
+			"id": "phkkjnkee7",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-02-04"
+		},
+		{
+			"id": "g9qb73945v",
+			"meetingTimeId": "lab-9mxxe9",
+			"date": "2027-02-06"
+		},
+		{
+			"id": "frb175fxvy",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-02-09"
+		},
+		{
+			"id": "v1zxasgjfe",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-02-11"
+		},
+		{
+			"id": "jjs4vyyvpv",
+			"meetingTimeId": "lab-9mxxe9",
+			"date": "2027-02-13"
+		},
+		{
+			"id": "q1rasjrwsy",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-02-16"
+		},
+		{
+			"id": "7n5fq7xe0s",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-02-18"
+		},
+		{
+			"id": "01gnxr15j6",
+			"meetingTimeId": "lab-9mxxe9",
+			"date": "2027-02-20"
+		},
+		{
+			"id": "sa0zn79tk4",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-02-23"
+		},
+		{
+			"id": "wta2v0j9ke",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-02-25"
+		},
+		{
+			"id": "49871nws4c",
+			"meetingTimeId": "lab-9mxxe9",
+			"date": "2027-02-27"
+		},
+		{
+			"id": "kj6byz7evb",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-03-02"
+		},
+		{
+			"id": "e6qvbgyq65",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-03-04"
+		},
+		{
+			"id": "pmmq4gn1vh",
+			"meetingTimeId": "lab-9mxxe9",
+			"date": "2027-03-06"
+		},
+		{
+			"id": "cs5qftckfz",
+			"meetingTimeId": "lab-9mxxe9",
+			"date": "2027-03-13"
+		},
+		{
+			"id": "e1jscnbq5j",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-03-16"
+		},
+		{
+			"id": "c42x17wjbt",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-03-18"
+		},
+		{
+			"id": "h8wpkmrxjt",
+			"meetingTimeId": "lab-9mxxe9",
+			"date": "2027-03-20"
+		},
+		{
+			"id": "peyq12cfp6",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-03-23"
+		},
+		{
+			"id": "7tmkzjm6sh",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-03-25"
+		},
+		{
+			"id": "ytf9xspwvk",
+			"meetingTimeId": "lab-9mxxe9",
+			"date": "2027-03-27"
+		},
+		{
+			"id": "j6c3k2f0bb",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-03-30"
+		},
+		{
+			"id": "c4xfpm2n8v",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-04-01"
+		},
+		{
+			"id": "pepa74bf34",
+			"meetingTimeId": "lab-9mxxe9",
+			"date": "2027-04-03"
+		},
+		{
+			"id": "jkfdn4rcb7",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-04-06"
+		},
+		{
+			"id": "b2r6hjha0a",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-04-08"
+		},
+		{
+			"id": "rndj2rcnsc",
+			"meetingTimeId": "lab-9mxxe9",
+			"date": "2027-04-10"
+		},
+		{
+			"id": "pj3bg3vfqz",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-04-13"
+		},
+		{
+			"id": "z573n71cfd",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-04-15"
+		},
+		{
+			"id": "8tp4vedb34",
+			"meetingTimeId": "lab-9mxxe9",
+			"date": "2027-04-17"
+		},
+		{
+			"id": "k2pbwmthat",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-04-20"
+		},
+		{
+			"id": "y4z150y0dq",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-04-22"
+		},
+		{
+			"id": "j16r6nkmvz",
+			"meetingTimeId": "lab-9mxxe9",
+			"date": "2027-04-24"
+		},
+		{
+			"id": "mrkc9w4k1g",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-04-27"
+		},
+		{
+			"id": "nmbbnpzab2",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-04-29"
+		},
+		{
+			"id": "pv9wshcwep",
+			"meetingTimeId": "lab-9mxxe9",
+			"date": "2027-05-01"
+		},
+		{
+			"id": "49n5fj4p7v",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-05-04"
+		},
+		{
+			"id": "k9cs7wgzpr",
+			"meetingTimeId": "lecture-emkkrn",
+			"date": "2027-05-06"
+		}
+	],
+	"inForce": {
+		"takenOn": "2026-12-20",
+		"settings": {
+			"teachingAssistant": {
+				"value": false,
+				"from": "kit"
+			},
+			"teachingAssistantKey": {
+				"value": "COURSE_KIT_AI_KEY",
+				"from": "kit"
+			},
+			"taSuggestLevels": {
+				"value": false,
+				"from": "kit"
+			},
+			"taDraftFeedback": {
+				"value": false,
+				"from": "kit"
+			},
+			"instructorFilePrefix": {
+				"value": "INSTRUCTOR-ONLY_",
+				"from": "kit"
+			},
+			"extensionLimit": {
+				"value": 3,
+				"from": "course"
+			},
+			"showTimeEstimates": {
+				"value": true,
+				"from": "instructor"
+			},
+			"gradeScale": {
+				"value": {
+					"name": "Example College scale",
+					"bands": [
+						{
+							"letter": "A",
+							"minPercent": 90
+						},
+						{
+							"letter": "B",
+							"minPercent": 80
+						},
+						{
+							"letter": "C",
+							"minPercent": 70
+						},
+						{
+							"letter": "D",
+							"minPercent": 60
+						},
+						{
+							"letter": "F",
+							"minPercent": 0
+						}
+					]
+				},
+				"from": "institution",
+				"locked": true
+			},
+			"attendance": {
+				"value": {
+					"waivedAbsences": 0,
+					"excusedCountsPresent": false
+				},
+				"from": "kit"
+			}
+		},
+		"gradeCategories": [
+			{
+				"id": "projects-3vt8pa",
+				"name": "Projects",
+				"percent": 60
+			},
+			{
+				"id": "reflections-x2c7bn",
+				"name": "Reflections",
+				"percent": 25
+			},
+			{
+				"id": "participation-9dfk0w",
+				"name": "Participation",
+				"percent": 15
+			}
+		],
+		"policies": [
+			{
+				"id": "academic-integrity",
+				"title": "Academic integrity",
+				"textPath": "policies/academic-integrity.md",
+				"from": "institution"
+			},
+			{
+				"id": "late-work-r5h1ts",
+				"title": "Late work",
+				"textPath": "grading/late-work.md",
+				"from": "course"
+			}
+		],
+		"term": {
+			"name": "Spring 2027",
+			"startDate": "2027-01-11",
+			"endDate": "2027-05-07",
+			"dates": [
+				{
+					"date": "2027-01-18",
+					"kind": "holiday",
+					"label": "Martin Luther King Jr. Day"
+				},
+				{
+					"date": "2027-03-08",
+					"endDate": "2027-03-12",
+					"kind": "break",
+					"label": "Spring break"
+				},
+				{
+					"date": "2027-03-26",
+					"kind": "deadline",
+					"label": "Last day to withdraw"
+				}
+			]
+		}
+	}
+}
