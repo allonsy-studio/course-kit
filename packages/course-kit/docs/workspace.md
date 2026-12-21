@@ -20,10 +20,10 @@ The [sample workspace](../test/fixtures/workspace) used by the tests shows every
 
 | File | Schema | Holds |
 | --- | --- | --- |
-| `course-kit.json` | `course-kit.schema.json` | The workspace ID, the course list (ID, folder, git remote), enabled plugins and installed college packs. The workspace repo git-ignores the course folders. |
+| `course-kit.json` | `course-kit.schema.json` | The workspace ID, the course list (ID, folder, git remote), [plugins](plugins.md) and whether each is on, and installed college packs. The workspace repo git-ignores the course folders. |
 | `settings.json` | `settings.schema.json` | The instructor's own setting values. |
 | `settings.local.json` | `settings.schema.json` | Settings that only make sense on this computer, such as the private data folder. Never committed. |
-| `institutions.json` | `institutions.schema.json` | Each institution: time zone, LMSs, terms with holidays and deadlines, required policies, settings and locks. Each entry uses `institution.schema.json`, the same shape a college pack publishes. |
+| `institutions.json` | `institutions.schema.json` | Each institution: time zone, LMSs (each with the `platform` that picks its [LMS plugin](plugins.md#lms-plugins)), terms with holidays and deadlines, required policies, settings and locks. Each entry uses `institution.schema.json`, the same shape a college pack publishes. |
 | `<course>/course.json` | `course.schema.json` | What carries from term to term: title, catalog code, grade categories, added policies and course settings. |
 | `<course>/offerings/<id>.json` | `offering.schema.json` | One term and section: its LMS, meeting times, class meetings, offering settings and the copy of what was in force. |
 
@@ -51,6 +51,8 @@ Settings cascade like CSS, from least to most specific:
 6. The offering
 
 An institution can lock a setting with `lockedSettings`, such as the grade scale. A locked value holds at every later level, and the check names any file whose value it overrides. Settings marked `x-machineLocal` come only from `settings.local.json`.
+
+Enabled [plugins](plugins.md) add their own settings to the cascade as `<plugin id>.<key>`, such as `grading.lateDays`, and they cascade and lock the same way.
 
 Policies add up instead of cascading: a course adds to the institution's policies and cannot remove them.
 

@@ -24,14 +24,15 @@ const knownZone = (zone) => (zones ??= new Set([...Intl.supportedValuesOf("timeZ
  * @param {Workspace} workspace
  * @param {object} [options]
  * @param {string} [options.today] YYYY-MM-DD, for deprecation warnings; defaults to today in UTC
+ * @param {readonly import("./settings.js").SettingSchema[]} [options.settings] more known settings, such as enabled plugins' (`pluginSettingSchemas`)
  * @returns {Issue[]} problems from loading, then from these checks
  */
-export function checkWorkspace(workspace, { today = new Date().toISOString().slice(0, 10) } = {}) {
+export function checkWorkspace(workspace, { today = new Date().toISOString().slice(0, 10), settings: extra = [] } = {}) {
 	/** @type {Issue[]} */
 	const issues = [...workspace.issues];
 	const index = indexWorkspace(workspace);
-	const known = new Set(settingSchemas().map((s) => s.key));
-	const local = machineKeys();
+	const known = new Set([...settingSchemas(), ...extra].map((s) => s.key));
+	const local = new Set([...machineKeys(), ...extra.filter((s) => s.schema["x-machineLocal"]).map((s) => s.key)]);
 	const rel = (/** @type {string} */ file) => path.relative(workspace.root, file).split(path.sep).join("/");
 	const error = (/** @type {string} */ file, /** @type {string} */ pointer, /** @type {string} */ message) => issues.push({ severity: "error", file, path: pointer, message });
 	const warn = (/** @type {string} */ file, /** @type {string} */ pointer, /** @type {string} */ message) => issues.push({ severity: "warning", file, path: pointer, message });

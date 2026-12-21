@@ -1,0 +1,151 @@
+# Plugins
+
+Features beyond running a course site ship as plugins on top of core: the student website, grading and LMS support so far. A plugin is an npm package. The kit reads its `package.json` to list it, and runs its code only once the instructor turns it on in `course-kit.json`.
+
+A plugin is code running on the instructor's computer. The kit gives it read-only copies of the data and no file paths, but it cannot sandbox it, so install only plugins you trust.
+
+## Turning plugins on
+
+Install the package in the workspace, then list it in `course-kit.json`. A listed plugin stays off until `enabled` is `true`.
+
+```json
+{
+	"plugins": [
+		{ "name": "@allons-y/course-kit-grading", "enabled": true },
+		{ "name": "@allons-y/course-kit-canvas", "enabled": false }
+	]
+}
+```
+
+The Settings page shows each listed plugin with one of these states:
+
+| State | Meaning |
+| --- | --- |
+| `on` | Enabled and loaded |
+| `off` | Installed, not enabled. Its code has not run. |
+| `missing` | Listed but not installed |
+| `incompatible` | Written for another plugin API version |
+| `broken` | Enabled, but its `package.json` or definition has a problem. The message says which. |
+
+One broken plugin never stops the others from loading. Installed plugins that `course-kit.json` does not list yet show up as well, so they can be turned on with one click.
+
+## Writing a plugin
+
+### `package.json`
+
+The `courseKit` field says the package is a plugin. The kit reads it without running anything.
+
+```json
+{
+	"name": "@allons-y/course-kit-grading",
+	"version": "0.1.0",
+	"type": "module",
+	"peerDependencies": { "@allons-y/course-kit": "^1.0.0" },
+	"courseKit": { "id": "grading", "apiVersion": 1, "title": "Grading", "entry": "./dist/plugin.js" }
+}
+```
+
+| Field | What it is |
+| --- | --- |
+| `id` | Short, permanent name: lowercase letters, digits and hyphens. Setting keys, page routes, commands and database tables start with it, so two plugins never clash. Never change it after release. |
+| `apiVersion` | The plugin API version it was written for. This kit provides `1` (`PLUGIN_API_VERSION`). |
+| `title` | The name the instructor sees. |
+| `entry` | The module to import, inside the package. |
+
+Declare the core versions it works with in `peerDependencies`. A plugin cannot run without core.
+
+### The definition
+
+The entry module's default export says what the plugin adds. Every part is optional, and every path is relative to the package folder and must stay inside it.
+
+```js
+import { definePlugin } from "@allons-y/course-kit/plugin-api";
+
+export default definePlugin({
+	settings: {
+		lateDays: { type: "integer", minimum: 0, default: 2, title: "Late days", description: "Days of grace before a penalty." },
+	},
+	schemas: { rubric: { type: "object", required: ["rows"], properties: { rows: { type: "array" } } } },
+	migrations: "./migrations",
+	commands: [{ name: "export", title: "Export grades", run: (context, args) => exportGrades(context, args) }],
+	pages: [{ path: "queue", title: "Grading queue", entry: "./dist/pages/queue.js", nav: "Grading" }],
+	components: ["./components/*.webc"],
+	skills: "./skills",
+});
+```
+
+| Part | What the kit does with it |
+| --- | --- |
+| `settings` | JSON Schema properties, each with `default`, `title` and `description`. They join the [settings cascade](workspace.md#settings-cascade) as `<id>.<key>`, such as `grading.lateDays`, so a college pack can set and lock them like core settings. The Settings page shows them under the plugin's title. |
+| `schemas` | JSON Schemas for the plugin's own data files. A `$ref` to `/schemas/workspace/common.schema.json` reuses the kit's IDs, dates and other building blocks. |
+| `migrations` | A folder of numbered SQL migrations for the plugin's tables in the private database. Name every table with the plugin ID first, such as `grading_score`. |
+| `commands` | Run from the dashboard or as `course-kit <id>:<name>`. `run` gets a [context](#what-a-plugin-can-read) and the arguments. |
+| `pages` | Browser modules served on localhost at `/plugins/<id>/<path>`. They never go into a published site. `nav` lists the page under a side-menu group. |
+| `components` | WebC component globs, for the student website. |
+| `skills` | A folder of skills that read course data and never publish to students. |
+| `lms` | An [LMS adapter](#lms-plugins). |
+
+### What a plugin can read
+
+Plugins read course and college data through core, never by file path. A command's context holds:
+
+| Member | What it gives |
+| --- | --- |
+| `plugin` | Its own ID, package name, title and version |
+| `data` | The read-only data API below |
+| `settings(scope)` | Its own setting values in force, by key without the `<id>.` prefix |
+| `validate(name, data)` | Problems with data checked against one of its `schemas` |
+
+`data` has `workspace()`, `institutions()`, `institution(id)`, `term(id)`, `courses()`, `course(id)`, `offerings({ courseId, status })`, `offering(id)`, `lms(offeringId)` and `settings(scope)` for the core settings. Every record is a frozen copy: changing one throws, and nothing in it names a file. A scope is `{ institutionId, courseId, offeringId }`, and the most specific one given wins.
+
+An offering keeps a copy of the settings in force when it was created. It keeps the plugin's settings too when the plugin was on then; an offering made before the plugin was turned on reads the live values instead.
+
+## LMS plugins
+
+Each learning management system gets its own plugin, so anyone can write one for theirs. The plugin reads the roster from its LMS's files and writes grades and feedback back to them. Grading itself is the same for every LMS. A plugin can start with CSV files and send nothing over the network.
+
+An institution lists its LMSs in `institutions.json`. The `platform` on each record, such as `canvas`, picks the plugin that handles offerings on that LMS. Only one enabled plugin can handle a platform.
+
+```js
+export default definePlugin({
+	lms: {
+		platform: "canvas",
+		name: "Canvas",
+		files: { roster: { label: "Gradebook CSV", steps: ["Open Grades.", "Choose Export, then Export Current Gradebook View."], accept: [".csv"] } },
+		readRoster: (file) => parseRoster(file.data),
+		writeGrades: (request) => ({ name: "grades.csv", mediaType: "text/csv", data: toCsv(request), instructions: ["In Grades, choose Import."] }),
+		writeFeedback: (request) => request.feedback.map(toFeedbackFile),
+	},
+});
+```
+
+| Member | Contract |
+| --- | --- |
+| `files` | What to download from the LMS and where, as numbered steps the dashboard shows |
+| `readRoster(file)` | Gets `{ name, data }` with the file's bytes. Returns one `{ lmsUserId, name }` per student, with `sortableName`, `email`, `sisId` and `section` when the file has them. Rows without an ID or name, repeated IDs and any other fields are dropped. |
+| `writeGrades(request)` | Gets the offering's ID and section, the LMS, the assignments, the downloaded `template` file when there is one, and one `{ lmsUserId, assignmentId, score }` per grade. Returns one file: `{ name, data, mediaType, instructions }`. |
+| `writeFeedback(request)` | The same, with `{ lmsUserId, assignmentId, text }` rows. Returns a list of files. |
+
+The kit passes an LMS plugin only what it needs: LMS user IDs, never student names or emails, and no file paths. It checks every row and file the plugin returns. Files the plugin reads and makes hold student data, so they stay on the instructor's computer and every export shows the FERPA warning.
+
+## Hosting plugins from code
+
+The dashboard server and the `course-kit` command use these. A plugin needs only `definePlugin`.
+
+```js
+import { loadWorkspace, checkWorkspace } from "@allons-y/course-kit/workspace";
+import { checkPluginSettings, collectContributions, loadPlugins, pluginSettingSchemas, runCommand, savePluginEnabled } from "@allons-y/course-kit/plugin-api";
+
+const workspace = await loadWorkspace(root);
+const { statuses, plugins } = await loadPlugins(workspace);
+const issues = [...checkWorkspace(workspace, { settings: pluginSettingSchemas(plugins) }), ...checkPluginSettings(workspace, plugins)];
+const { pages, commands, migrations, lms } = collectContributions(plugins);
+await runCommand(workspace, plugins, "grading:export", { offeringId });
+await savePluginEnabled(workspace, "@allons-y/course-kit-canvas", true);
+```
+
+For LMS work, `lmsPluginFor(workspace, plugins, offeringId)` finds the plugin, and `readRoster`, `writeGrades` and `writeFeedback` call it and check what it returns.
+
+## Keeping the interface stable
+
+Plugins outlive kit releases, so the plugin API changes with care. Adding an optional part keeps `apiVersion` 1. Removing or changing a part raises `PLUGIN_API_VERSION`, and the kit then reports older plugins as `incompatible` with a message to update them.

@@ -25,6 +25,7 @@
  * @typedef {object} Lms
  * @property {string} id
  * @property {string} name
+ * @property {string} [platform] LMS product, such as "canvas"; matches an LMS plugin's `platform`
  * @property {boolean} [isDefault]
  * @property {string} [apiUrl]
  * @property {string} [docsUrl]

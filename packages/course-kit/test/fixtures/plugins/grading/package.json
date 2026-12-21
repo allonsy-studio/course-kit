@@ -1,0 +1,7 @@
+{
+	"name": "@example/course-kit-grading",
+	"version": "0.1.0",
+	"description": "Sample grading plugin for the tests.",
+	"type": "module",
+	"courseKit": { "id": "grading", "apiVersion": 1, "title": "Grading", "entry": "./plugin.js" }
+}

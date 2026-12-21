@@ -74,19 +74,15 @@ function describe(error) {
 }
 
 /**
- * Checks data against a workspace file schema.
- * @param {FileKind} kind
- * @param {unknown} data
- * @returns {SchemaError[]} empty when valid
+ * Turns Ajv errors into plain-language messages, one per value and problem.
+ * @param {import("ajv").ErrorObject[] | null | undefined} errors
+ * @returns {SchemaError[]}
  */
-export function validate(kind, data) {
-	const check = validator().getSchema(`/schemas/workspace/${kind}.schema.json`);
-	if (!check) throw new Error(`No workspace schema "${kind}".`);
-	if (check(data)) return [];
+function toErrors(errors) {
 	/** @type {SchemaError[]} */
 	const out = [];
 	const seen = new Set();
-	for (const error of check.errors ?? []) {
+	for (const error of errors ?? []) {
 		// `anyOf` and `if` repeat the failures of their branches.
 		if (error.keyword === "anyOf" || error.keyword === "if") continue;
 		const message = describe(error);
@@ -96,4 +92,30 @@ export function validate(kind, data) {
 		out.push({ path: error.instancePath, message });
 	}
 	return out;
+}
+
+/**
+ * Checks data against a workspace file schema.
+ * @param {FileKind} kind
+ * @param {unknown} data
+ * @returns {SchemaError[]} empty when valid
+ */
+export function validate(kind, data) {
+	const check = validator().getSchema(`/schemas/workspace/${kind}.schema.json`);
+	if (!check) throw new Error(`No workspace schema "${kind}".`);
+	return check(data) ? [] : toErrors(check.errors);
+}
+
+/**
+ * Checks data against a schema from outside the kit, such as a plugin's. The schema is compiled
+ * once per `$id` beside the workspace schemas, so it can `$ref` `/schemas/workspace/common.schema.json`.
+ * @param {{ $id: string } & Record<string, unknown>} schema
+ * @param {unknown} data
+ * @returns {SchemaError[]} empty when valid
+ * @throws {Error} when the schema itself is invalid
+ */
+export function validateAgainst(schema, data) {
+	const ajv = validator();
+	const check = ajv.getSchema(schema.$id) ?? ajv.compile(schema);
+	return check(data) ? [] : toErrors(check.errors);
 }
