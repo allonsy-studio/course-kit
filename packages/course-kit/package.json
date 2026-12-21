@@ -21,6 +21,7 @@
     "./markdown": "./lib/markdown.js",
     "./package.json": "./package.json",
     "./postcss": "./lib/postcss.js",
+		"./private": "./lib/private/index.js",
     "./schemas/*": "./schemas/*",
     "./theme": "./lib/theme.js",
     "./workspace": "./lib/workspace/index.js",

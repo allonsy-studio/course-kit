@@ -8,5 +8,5 @@
 		"lib": ["ES2024"],
 		"types": ["node"]
 	},
-	"include": ["lib/workspace", "test/workspace"]
+	"include": ["lib/workspace", "lib/private", "test/workspace", "test/private"]
 }

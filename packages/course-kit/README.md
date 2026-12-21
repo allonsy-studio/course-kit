@@ -48,6 +48,7 @@ You need [Node.js](https://nodejs.org) 24 or newer, and a terminal.
 | Set up my first course | [Getting started](docs/getting-started.md) |
 | Know what goes in each data file | [Data files](docs/data-files.md) |
 | Understand the workspace, institution, course and offering files | [Workspace files](docs/workspace.md) |
+| Store student data, check it against the workspace and back it up | [Private store](docs/private-store.md) |
 | Write pages, slides and practice sheets | [Writing content](docs/writing-content.md) |
 | Change the name, time zone, or what the build does | [Configuration](docs/configuration.md) |
 | Change the wording students read | [Copy keys](docs/copy.md) |
