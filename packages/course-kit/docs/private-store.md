@@ -53,7 +53,7 @@ openPrivateStore({
 });
 ```
 
-Its migrations run after core's. Its committed tables are created empty each time the workspace is attached, and it fills them with `fillCommitted`. Its checks run with core's in `checkPrivateStore`, once the tables they need are filled. Backups carry plugin tables like any other.
+A plugin's `migrations` folder from the [plugin API](plugins.md) becomes its migrations with `pluginMigrations(collectContributions(plugins).migrations)`. Its migrations run after core's. Its committed tables are created empty each time the workspace is attached, and it fills them with `fillCommitted`. Its checks run with core's in `checkPrivateStore`, once the tables they need are filled. Backups carry plugin tables like any other.
 
 ## Joining committed data
 

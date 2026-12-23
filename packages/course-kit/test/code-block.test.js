@@ -22,6 +22,12 @@ test("the number column is as wide as the last line's number", () => {
 	expect([2, 9, 10, 120].map(digits)).toStrictEqual(["1", "1", "2", "3"]);
 });
 
+test("markdown escapes text fences instead of passing them through as HTML", () => {
+	const html = markdown.render("```text\n<b>x</b>\n```");
+	expect(html.includes("&lt;b&gt;")).toBeTruthy();
+	expect(!html.includes("<b>x</b>")).toBeTruthy();
+});
+
 test("a one-line or terminal fence gets no line numbers; an unknown language shows its name in capitals", () => {
 	expect(markdown.render("```css\na { color: red; }\n```\n", page())).not.toMatch(/data-line-numbers/);
 	expect(markdown.render("```sh\n$ yarn\n$ yarn build\n```\n", page())).not.toMatch(/data-line-numbers/);

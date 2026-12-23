@@ -37,6 +37,11 @@
 				"properties": {
 					"id": { "$ref": "common.schema.json#/$defs/id" },
 					"name": { "type": "string", "minLength": 1 },
+					"platform": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9-]{0,39}$",
+						"description": "Which LMS product this is, such as canvas, moodle or brightspace. An LMS plugin handles every LMS record with its platform."
+					},
 					"isDefault": { "type": "boolean", "default": false },
 					"apiUrl": { "$ref": "common.schema.json#/$defs/url" },
 					"docsUrl": { "$ref": "common.schema.json#/$defs/url" },

@@ -1,0 +1,6 @@
+{
+	"name": "@example/course-kit-broken",
+	"version": "0.1.0",
+	"type": "module",
+	"courseKit": { "id": "broken", "apiVersion": 1, "title": "Broken", "entry": "./plugin.js" }
+}

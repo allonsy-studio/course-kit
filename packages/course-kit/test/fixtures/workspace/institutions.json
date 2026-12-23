@@ -7,8 +7,8 @@
 			"timezone": "America/New_York",
 			"pack": { "id": "example-college", "version": "3.0.0", "publisher": "Office of the Registrar", "updated": "2026-11-02" },
 			"lms": [
-				{ "id": "example-canvas", "name": "Canvas", "isDefault": true, "apiUrl": "https://example.instructure.com/api/v1", "firstTermId": "2027-spring" },
-				{ "id": "example-moodle", "name": "Moodle", "deprecated": true, "deprecationDate": "2026-06-01" }
+				{ "id": "example-canvas", "name": "Canvas", "platform": "canvas", "isDefault": true, "apiUrl": "https://example.instructure.com/api/v1", "firstTermId": "2027-spring" },
+				{ "id": "example-moodle", "name": "Moodle", "platform": "moodle", "deprecated": true, "deprecationDate": "2026-06-01" }
 			],
 			"terms": [
 				{

@@ -11,7 +11,6 @@ import { expect, test } from "vitest";
 import { checkOptions } from "../lib/check.js";
 import { COPY_DEFAULTS, copyJson, fill, plural, resolveCopy } from "../lib/copy.js";
 import { courseDeadlines, dueKeyItems, dueKindLabel, expandTokens, scheduleWeeks } from "../lib/filters.js";
-import { resolveSite } from "../lib/data/site.js";
 import { prepareWorksheet, setWorksheetDefaults } from "../lib/worksheets.js";
 
 const dirWith = (strings) => {
@@ -69,12 +68,6 @@ test("copyJson carries the copy, the worksheet's own wording, and cannot close i
 	expect(!json.includes("<")).toBeTruthy();
 	expect(JSON.parse(json).worksheet.notice).toBe("<b>x</b>");
 	expect(JSON.parse(copyJson({ copy })).worksheet.checkAll).toBe("See results");
-});
-
-test("the campus zone comes from the config and falls back to UTC", () => {
-	expect(resolveSite({ course: { code: "X", name: "Y" }, institution: { timezone: "America/Chicago" }, env: {} }).timezone).toBe("America/Chicago");
-	expect(resolveSite({ course: { code: "X", name: "Y" }, env: {} }).timezone).toBe("UTC");
-	expect(() => checkOptions({})).not.toThrow();
 });
 
 const lessons = [

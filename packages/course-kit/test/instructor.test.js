@@ -7,12 +7,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
 
-import Ajv2020 from "ajv/dist/2020.js";
-import addFormats from "ajv-formats";
-
 import { COPY_DEFAULTS } from "../lib/copy.js";
 import { packageRoot } from "../lib/paths.js";
 import { PEOPLE, renderInstructor } from "./instructor-render.js";
+import { compileSchema } from "./schema-validator.js";
 
 /** The scope class WebC derives from the component's style: it changes with any CSS edit, so it is not part of the markup being compared. */
 const unscoped = (html) => html.replace(/ class="w[a-z0-9-]{7,9}"/, "");
@@ -94,9 +92,7 @@ test("the card variant ignores the setting", async () => {
 });
 
 test("instructor.json accepts contactLinks rows or icons and nothing else", () => {
-	const schema = JSON.parse(fs.readFileSync(path.join(packageRoot, "schemas", "instructor.schema.json"), "utf8"));
-	const ajv = addFormats(new Ajv2020({ allErrors: true, strict: false }));
-	const validate = ajv.compile(schema);
+	const validate = compileSchema("instructor");
 	const base = { name: "A", office: "B", hours: ["C"], email: "a@example.edu" };
 	expect(validate(base)).toBeTruthy();
 	expect(validate({ ...base, contactLinks: "icons" })).toBeTruthy();
@@ -149,8 +145,7 @@ test("the booking button stays a text link when the contact links are icons, and
 });
 
 test("instructor.json accepts a booking with a url and an optional label", () => {
-	const schema = JSON.parse(fs.readFileSync(path.join(packageRoot, "schemas", "instructor.schema.json"), "utf8"));
-	const validate = addFormats(new Ajv2020({ allErrors: true, strict: false })).compile(schema);
+	const validate = compileSchema("instructor");
 	const base = { name: "A", office: "B", hours: ["C"], email: "a@example.edu" };
 	expect(validate({ ...base, booking: BOOKING })).toBeTruthy();
 	expect(validate({ ...base, booking: { ...BOOKING, label: "Book a time" } })).toBeTruthy();

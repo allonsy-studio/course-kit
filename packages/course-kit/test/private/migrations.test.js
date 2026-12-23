@@ -7,7 +7,7 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
-import { coreMigrations, migrate, readMigrations, schemaVersions } from "../../lib/private/migrations.js";
+import { coreMigrations, migrate, pluginMigrations, readMigrations, schemaVersions } from "../../lib/private/migrations.js";
 import { tempDir } from "./helpers.js";
 
 const plugin = (/** @type {string[]} */ ...sql) => ({ owner: "@allons-y/course-kit-grading", migrations: sql.map((s, i) => ({ version: i + 1, name: `step-${i + 1}`, sql: s })) });
@@ -31,6 +31,14 @@ describe("readMigrations", () => {
 		expect(() => readMigrations(dir)).toThrow(/Migration 0002 is missing or repeated/);
 	});
 
+});
+
+describe("pluginMigrations", () => {
+	it("reads each contributed folder under the plugin's package name", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "0001-badges.sql"), "CREATE TABLE example_badge (id TEXT) STRICT;");
+		expect(pluginMigrations([{ plugin: { name: "@example/badges" }, dir }])).toEqual([{ owner: "@example/badges", migrations: [{ version: 1, name: "badges", sql: "CREATE TABLE example_badge (id TEXT) STRICT;" }] }]);
+	});
 });
 
 describe("migrate", () => {

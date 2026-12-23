@@ -1,0 +1,6 @@
+{
+	"name": "@example/course-kit-canvas",
+	"version": "0.1.0",
+	"type": "module",
+	"courseKit": { "id": "canvas", "apiVersion": 1, "title": "Canvas", "entry": "./plugin.js" }
+}
