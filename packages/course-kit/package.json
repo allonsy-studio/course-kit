@@ -22,6 +22,7 @@
     "./package.json": "./package.json",
     "./plugin-api": "./lib/plugin-api/index.js",
     "./postcss": "./lib/postcss.js",
+    "./private": "./lib/private/index.js",
     "./schemas/*": "./schemas/*",
     "./theme": "./lib/theme.js",
     "./workspace": "./lib/workspace/index.js",

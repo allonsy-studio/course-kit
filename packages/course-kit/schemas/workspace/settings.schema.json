@@ -98,6 +98,14 @@
 			"description": "Where private.db and student files live.",
 			"x-control": "path",
 			"x-machineLocal": true
+		},
+		"backupFolder": {
+			"type": "string",
+			"default": "",
+			"title": "Backup folder",
+			"description": "Where encrypted backups go. Leave empty to keep them in the private data folder; choose a synced or external folder to keep a copy off this computer.",
+			"x-control": "path",
+			"x-machineLocal": true
 		}
 	}
 }

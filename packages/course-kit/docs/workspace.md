@@ -1,6 +1,6 @@
 # Workspace files
 
-A workspace holds every course one instructor teaches, side by side. It is plain JSON, checked against the schemas in [`schemas/workspace/`](../schemas/workspace). Student data never lives here; it goes in the private folder beside the workspace.
+A workspace holds every course one instructor teaches, side by side. It is plain JSON, checked against the schemas in [`schemas/workspace/`](../schemas/workspace). Student data never lives here; it goes in the [private store](private-store.md), a folder outside the workspace.
 
 ```text
 instructor-cnroberts/            the workspace (its own repo, optional)
