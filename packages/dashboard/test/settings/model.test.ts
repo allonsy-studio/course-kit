@@ -57,7 +57,7 @@ describe("CORE_SETTINGS from settings.schema.json", () => {
 	const byKey = Object.fromEntries(CORE_SETTINGS.map((d) => [d.key, d]));
 
 	it("keeps the schema's order and every core setting", () => {
-		expect(CORE_SETTINGS.map((d) => d.key)).toEqual(["teachingAssistant", "teachingAssistantKey", "taSuggestLevels", "taDraftFeedback", "instructorFilePrefix", "extensionLimit", "showTimeEstimates", "gradeScale", "attendance", "privateDataFolder"]);
+		expect(CORE_SETTINGS.map((d) => d.key)).toEqual(["teachingAssistant", "teachingAssistantKey", "taSuggestLevels", "taDraftFeedback", "instructorFilePrefix", "extensionLimit", "showTimeEstimates", "gradeScale", "attendance", "privateDataFolder", "backupFolder"]);
 	});
 
 	it("maps each control and its annotations", () => {
@@ -67,6 +67,7 @@ describe("CORE_SETTINGS from settings.schema.json", () => {
 		expect(byKey.instructorFilePrefix).toMatchObject({ type: "text", default: "INSTRUCTOR-ONLY_", field: "Prefix", maxLength: 40, allowEmpty: true });
 		expect(byKey.extensionLimit).toMatchObject({ type: "number", default: 2, min: 0, max: 10, unit: "Per term" });
 		expect(byKey.privateDataFolder).toMatchObject({ type: "path", machineLocal: true });
+		expect(byKey.backupFolder).toMatchObject({ type: "path", default: "", machineLocal: true });
 	});
 
 	it("summarizes structured values", () => {

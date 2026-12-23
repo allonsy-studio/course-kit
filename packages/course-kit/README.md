@@ -49,6 +49,7 @@ You need [Node.js](https://nodejs.org) 24 or newer, and a terminal.
 | Know what goes in each data file | [Data files](docs/data-files.md) |
 | Understand the workspace, institution, course and offering files | [Workspace files](docs/workspace.md) |
 | Make a workspace, add courses, push them or fetch them on a new computer | [Workspace commands](docs/commands.md) |
+| Store student data, check it against the workspace and back it up | [Private store](docs/private-store.md) |
 | Turn plugins on, or write one | [Plugins](docs/plugins.md) |
 | Write pages, slides and practice sheets | [Writing content](docs/writing-content.md) |
 | Change the name, time zone, or what the build does | [Configuration](docs/configuration.md) |
