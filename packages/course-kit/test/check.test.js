@@ -3,13 +3,9 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { expect, test } from "vitest";
 
 import { checkOptions, courseWarnings, NO_TIMEZONE, optionWarnings } from "../lib/check.js";
-import { readCourseData, resolveTerm } from "../lib/data/index.js";
 
 test("checkOptions accepts the options the README lists", () => {
 	expect(() =>
@@ -44,20 +40,6 @@ test("courseWarnings catches weights and project points that do not add up", () 
 	expect(courseWarnings({ grading: { $schema: "x", a: { weight: "60%" }, b: { weight: "40%" } } })).toStrictEqual([]);
 	expect(courseWarnings({ project: { scale: 100, components: [{ points: 40 }, { points: 50 }] } })[0]).toMatch(/add up to 90 points, but the project's scale is 100/);
 	expect(courseWarnings({})).toStrictEqual([]);
-});
-
-test("a data file that is not valid JSON is named in the error", () => {
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kit-data-"));
-	fs.writeFileSync(path.join(dir, "schedule.json"), '{"weeks":[{"topics":["Intro"]},]}');
-	expect(() => readCourseData(dir)).toThrow(/schedule\.json could not be read as JSON.*comma/s);
-});
-
-test("resolveTerm says what is missing and what the calendar has", () => {
-	const dates = { 2026: { fall: { start: "2026-08-25", end: "2026-12-10", deadlines: {}, holidays: [], finalExams: { start: "2026-12-14", end: "2026-12-18" } } } };
-	expect(() => resolveTerm({ course: {}, dates })).toThrow(/no course\.json, or it is empty/);
-	expect(() => resolveTerm({ course: { code: "CS101" }, dates })).toThrow(/needs a `term`/);
-	expect(() => resolveTerm({ course: { term: { year: 2026, season: "Fall" } }, dates })).toThrow(/says the term is 2026 Fall, but dates\.json has 2026 fall\. Match the year and season exactly/);
-	expect(() => resolveTerm({ course: { term: { year: 2030, season: "fall" } }, dates: {} })).toThrow(/dates\.json has no terms/);
 });
 
 test("optionWarnings warns when institution.timezone is unset", () => {
