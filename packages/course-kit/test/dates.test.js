@@ -9,7 +9,7 @@ import { afterEach, expect, test } from "vitest";
 import { WebC } from "@11ty/webc";
 
 import { checkOptions } from "../lib/check.js";
-import { compactDate, dateIn, dueLabel, examSlot, fullDate, scheduleKeyDates, setDateFormats, timeOfDay } from "../lib/filters.js";
+import { compactDate, dateIn, dateRange, dueLabel, examSlot, fullDate, scheduleKeyDates, setDateFormats, timeOfDay } from "../lib/filters.js";
 import { packageRoot } from "../lib/paths.js";
 
 afterEach(() => setDateFormats());
@@ -28,8 +28,15 @@ test("a date that is empty or not a date passes through, and a Date object works
 	expect(compactDate(new Date("2026-10-23T00:00:00Z"))).toBe("Fri, Oct 23");
 });
 
-test("due labels use the short form", () => {
-	expect(dueLabel({ due: "2026-10-23", dueTime: "12:00 pm" })).toBe("Fri, Oct 23, 12:00PM");
+test("date ranges name the month once when they share it", () => {
+	expect(dateRange("2026-10-17", "2026-10-20")).toBe("October 17–20, 2026");
+	expect(dateRange("2026-11-30", "2026-12-04")).toBe("November 30 – December 4, 2026");
+});
+
+test("due labels use the short form, or nothing when there is no date", () => {
+	expect(dueLabel({ due: "2026-10-27", dueTime: "11:59 pm" })).toBe("Tue, Oct 27, 11:59PM");
+	expect(dueLabel({ due: "2026-10-27" })).toBe("Tue, Oct 27");
+	expect(dueLabel({})).toBe("");
 });
 
 test("setDateFormats changes the named formats and the language, and no argument restores them", () => {

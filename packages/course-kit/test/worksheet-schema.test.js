@@ -7,13 +7,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
 
-import Ajv2020 from "ajv/dist/2020.js";
-import addFormats from "ajv-formats";
-
 import { packageRoot } from "../lib/paths.js";
+import { compileSchema, readSchema } from "./schema-validator.js";
 
-const schema = JSON.parse(fs.readFileSync(path.join(packageRoot, "schemas", "worksheet.schema.json"), "utf8"));
-const validate = addFormats(new Ajv2020({ allErrors: true, strict: false })).compile(schema);
+const schema = readSchema("worksheet");
+const validate = compileSchema("worksheet");
 
 test("the worksheet schema has the `order` that <practice-index> sorts by", () => {
 	expect(schema.properties.order.type).toBe("integer");

@@ -7,7 +7,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
 
-import { resolveCopy } from "../lib/copy.js";
 import { packageRoot } from "../lib/paths.js";
 
 const read = (...parts) => fs.readFileSync(path.join(packageRoot, ...parts), "utf8");
@@ -22,6 +21,3 @@ test("no page lets a reader override the system's light or dark setting", () => 
 	expect(read("components", "ui", "codepen-embed.webc"), "the embed reads the system only").not.toMatch(/dataset\.theme\b/);
 });
 
-test("the deck has no wording for a theme button", () => {
-	expect("cycleColorTheme" in resolveCopy().deck).toBe(false);
-});

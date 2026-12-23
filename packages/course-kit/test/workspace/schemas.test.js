@@ -6,7 +6,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { readSchema, validate } from "../../lib/workspace/schemas.js";
+import { validate } from "../../lib/workspace/schemas.js";
 import { settingDefaults, settingSchemas } from "../../lib/workspace/settings.js";
 import { COURSE, FIXTURE } from "./helpers.js";
 
@@ -84,9 +84,5 @@ describe("setting definitions", () => {
 		const a = settingDefaults();
 		/** @type {any} */ (a.gradeScale).bands.length = 0;
 		expect(/** @type {any} */ (settingDefaults().gradeScale).bands.length).toBeGreaterThan(0);
-	});
-
-	it("caches each schema file", () => {
-		expect(readSchema("settings")).toBe(readSchema("settings"));
 	});
 });

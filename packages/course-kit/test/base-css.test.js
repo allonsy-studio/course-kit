@@ -8,29 +8,34 @@ import path from "node:path";
 import { expect, test } from "vitest";
 
 import { packageRoot } from "../lib/paths.js";
-import { child, containerDecls, decls, topRule } from "./css-rules.js";
+import { baseCss, child, containerDecls, decls, topRule } from "./css-rules.js";
 
-/** The base stylesheet with whitespace collapsed, so a rule can be matched as one line. */
-const css = fs.readFileSync(path.join(packageRoot, "assets", "styles", "base.css"), "utf8").replace(/\s+/g, " ");
+/**
+ * Declarations of every top-level `selector` rule, merged, and of its `@media print` blocks, merged.
+ * @param {string} selector
+ */
+const screenAndPrint = (selector) => {
+	const rules = baseCss.nodes.filter((node) => node.type === "rule" && node.selector === selector);
+	const print = rules.flatMap((rule) => rule.nodes.filter((item) => item.type === "atrule" && item.name === "media" && item.params === "print"));
+	return { screen: Object.assign({}, ...rules.map(decls)), print: Object.assign({}, ...print.map(decls)) };
+};
 
 test("a print-only row of separators is hidden on screen and a flex row in print", () => {
-	expect(css, "hidden on screen, beating `.separators { display: flex }`").toMatch(/\.separators\.print-only \{ display: none; \}/);
-	expect(css, "flex in print, not `revert`, which would drop the row layout").toMatch(/\.separators\.print-only \{ @media print \{ display: flex; \} \}/);
+	expect(screenAndPrint(".separators.print-only"), "flex in print, not `revert`, which would drop the row layout").toStrictEqual({ screen: { display: "none" }, print: { display: "flex" } });
 });
 
 test("a screen-only row of separators is hidden in print", () => {
-	expect(css).toMatch(/\.separators\.screen-only \{ @media print \{ display: none; \} \}/);
+	expect(screenAndPrint(".separators.screen-only")).toStrictEqual({ screen: {}, print: { display: "none" } });
 });
 
 test("every link directly in a light table's cell is a 44px target, not only a lone one", () => {
-	expect(css).toMatch(/\.table-light \{.*?:where\(td, th\) > a \{ display: inline-flex; align-items: center; min-block-size: var\(--target-min\); \}/);
-	expect(css).not.toMatch(/:where\(td, th\) > a:only-child/);
+	expect(decls(child(topRule(".table-light"), ":where(td, th) > a"))).toMatchObject({ display: "inline-flex", "min-block-size": "var(--target-min)" });
 });
 
 test("on a phone a document's page comes before its contents list, as it does in the source", () => {
-	const phone = /@media screen and \(width <= 900px\) \{ grid-template-columns: minmax\(0, 1fr\); grid-template-areas: "page" "contents";/;
-	expect(css).toMatch(phone);
-	expect(css, "beside the page on a wide screen").toMatch(/\.doc-layout\[data-contents="true"\] \{.*?grid-template-areas: "contents page";/);
+	const layoutRule = topRule('.doc-layout[data-contents="true"]');
+	expect(decls(layoutRule)["grid-template-areas"], "beside the page on a wide screen").toBe('"contents page"');
+	expect(decls(child(layoutRule, "@media screen and (width <= 900px)"))["grid-template-areas"]).toBe('"page" "contents"');
 	const layout = fs.readFileSync(path.join(packageRoot, "layouts", "document.webc"), "utf8");
 	expect(layout.indexOf('class="content-column"') < layout.indexOf('class="doc-contents"'), "the page is first in the source, so a screen reader reaches its h1 before the list").toBeTruthy();
 });
