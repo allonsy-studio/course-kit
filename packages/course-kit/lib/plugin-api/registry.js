@@ -4,6 +4,7 @@
  */
 import path from "node:path";
 import { FILES, saveFile } from "../workspace/files.js";
+import { loadPlugins } from "./loader.js";
 
 /** @typedef {import("../workspace/types.js").Workspace} Workspace */
 /** @typedef {import("../workspace/types.js").WorkspaceConfig} WorkspaceConfig */
@@ -31,16 +32,17 @@ export function setPluginEnabled(config, name, enabled) {
 }
 
 /**
- * Turns a plugin on or off and saves course-kit.json safely. The loaded workspace is updated
- * too, so load the plugins again to apply it.
- * @param {Workspace} workspace
+ * Turns a plugin on or off, saves course-kit.json safely, and loads the plugins again so a
+ * Settings switch shows the result at once.
+ * @param {Workspace} workspace updated in place
  * @param {string} name npm package name
  * @param {boolean} enabled
- * @returns {Promise<WorkspaceConfig>} the saved file
+ * @param {import("./loader.js").LoadOptions} [options]
+ * @returns {Promise<import("./loader.js").PluginSet>} the plugins as they now stand
  */
-export async function savePluginEnabled(workspace, name, enabled) {
+export async function savePluginEnabled(workspace, name, enabled, options) {
 	const config = setPluginEnabled(workspace.config, name, enabled);
 	await saveFile("course-kit", path.join(workspace.root, FILES.config), config);
 	workspace.config = config;
-	return config;
+	return loadPlugins(workspace, options);
 }

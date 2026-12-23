@@ -128,12 +128,12 @@ describe("the enable list", () => {
 		expect(setPluginEnabled(setPluginEnabled(config, CANVAS, true), GRADING, false).plugins).toEqual([CANVAS]);
 	});
 
-	it("saves course-kit.json and updates the loaded workspace", async () => {
+	it("saves course-kit.json, updates the loaded workspace and reloads the plugins", async () => {
 		const workspace = await pluginWorkspace({ installed: ["grading"] });
-		await savePluginEnabled(workspace, GRADING, true);
+		const { statuses } = await savePluginEnabled(workspace, GRADING, true);
+		expect(statuses[0]).toMatchObject({ name: GRADING, state: "on" });
 		const saved = JSON.parse(await readFile(path.join(workspace.root, "course-kit.json"), "utf8"));
 		expect(saved.plugins).toEqual([GRADING]);
 		expect(workspace.config.plugins).toEqual(saved.plugins);
-		expect((await loadPlugins(workspace)).plugins).toHaveLength(1);
 	});
 });

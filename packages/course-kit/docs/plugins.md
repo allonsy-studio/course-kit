@@ -153,7 +153,7 @@ const { plugins } = set;
 const issues = [...checkWorkspace(workspace, pluginCheckOptions(set)), ...checkPluginSettings(workspace, plugins), ...checkLmsPlugins(workspace, plugins)];
 const { pages, commands, migrations, lms } = collectContributions(plugins);
 await runCommand(workspace, plugins, "grading:export", { offeringId });
-await savePluginEnabled(workspace, "@allons-y/course-kit-canvas", true);
+const updated = await savePluginEnabled(workspace, "@allons-y/course-kit-canvas", true); // saves, then loads the plugins again
 ```
 
 `checkLmsPlugins` warns when an offering's LMS has no `platform`, or no plugin for it is on. For LMS work, `lmsPluginFor(workspace, plugins, offeringId)` finds the plugin, and `readRoster`, `writeGrades` and `writeFeedback` call it and check what it returns.
