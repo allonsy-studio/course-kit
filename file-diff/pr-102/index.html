@@ -1,0 +1,1565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Site output</title>
+<style>
+/* Styles for the published visual diff page (page.js → renderHtml). Bundled as text. */
+
+/* ---- Tokens ------------------------------------------------------------ */
+:root {
+	color-scheme: light dark;
+
+	--bg: light-dark(#f5f6f8, #0b0d12);
+	--surface: light-dark(#fff, #12151c);
+	--surface-2: light-dark(#f1f3f6, #181c25);
+	--line: light-dark(#e2e5ea, #252a35);
+	--line-strong: light-dark(#cdd2da, #353b48);
+	--fg: light-dark(#151821, #e6e9ef);
+	--muted: light-dark(#5b6372, #98a1b0);
+	--accent: light-dark(#4f46e5, #8f8aff);
+	--accent-soft: light-dark(#eef0ff, #1d1f3a);
+
+	--add: light-dark(#1a7f37, #3fb950);
+	--add-bg: light-dark(#e9f8ee, #10241a);
+	--add-mark: light-dark(#b7ebc6, #1f5130);
+	--del: light-dark(#cf222e, #f85149);
+	--del-bg: light-dark(#fdeeee, #2a1517);
+	--del-mark: light-dark(#f8c4c4, #6b2328);
+	--mod: light-dark(#9a6700, #d29922);
+	--mod-bg: light-dark(#fff6dd, #2a2110);
+	--hunk-bg: light-dark(#f0f4ff, #141b2c);
+
+	--base: light-dark(#9aa3b2, #5d6676);
+	--head: var(--accent);
+	--checker-a: light-dark(#e6e8ec, #2a2f3a);
+	--checker-b: light-dark(#fff, #1b1f28);
+
+	--radius: 10px;
+	--radius-sm: 6px;
+	--shadow: 0 1px 2px light-dark(rgb(16 24 40 / 6%), rgb(0 0 0 / 40%));
+	--topbar: 52px;
+	--font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+	--mono: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* ---- Base -------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--fg);
+	font: var(--font);
+	-webkit-font-smoothing: antialiased;
+}
+
+a {
+	color: var(--accent);
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+svg {
+	inline-size: 16px;
+	block-size: 16px;
+	flex: none;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+kbd {
+	padding: 2px 5px;
+	border: 1px solid var(--line-strong);
+	border-block-end-width: 2px;
+	border-radius: 4px;
+	background: var(--surface);
+	font:
+		11px/1 ui-monospace,
+		monospace;
+}
+
+.sr-only {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.muted {
+	color: var(--muted);
+	font-weight: 400;
+}
+
+.wrap {
+	max-inline-size: 1280px;
+	margin-inline: auto;
+	padding-inline: 16px;
+}
+
+/* ---- Top bar ----------------------------------------------------------- */
+.topbar {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 10;
+	background: color-mix(in srgb, var(--surface) 88%, transparent);
+	backdrop-filter: blur(8px);
+	border-block-end: 1px solid var(--line);
+}
+
+.topbar-inner {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-block-size: var(--topbar);
+}
+
+.brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.brand svg {
+	inline-size: 20px;
+	block-size: 20px;
+	color: var(--accent);
+	stroke: none;
+}
+
+.context {
+	overflow: hidden;
+	color: var(--muted);
+	font: var(--mono);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* ---- Summary cards ----------------------------------------------------- */
+.cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+	gap: 12px;
+	margin-block: 20px 16px;
+}
+
+.card {
+	padding: 14px 16px;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+}
+
+.card h2 {
+	margin: 0;
+	color: var(--muted);
+	font-size: 12px;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.metric {
+	margin: 4px 0 2px;
+	font-size: 24px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.01em;
+}
+
+.sub {
+	margin: 0;
+	color: var(--muted);
+	font-size: 13px;
+}
+
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.chip,
+.pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 8px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+.chip.added,
+.pill.added {
+	background: var(--add-bg);
+	color: var(--add);
+}
+
+.chip.removed,
+.pill.removed {
+	background: var(--del-bg);
+	color: var(--del);
+}
+
+.chip.modified,
+.pill.modified {
+	background: var(--mod-bg);
+	color: var(--mod);
+}
+
+.pill.renamed {
+	background: var(--surface-2);
+	color: var(--muted);
+}
+
+.ratio {
+	display: block;
+	block-size: 6px;
+	margin-block-start: 8px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: var(--del);
+}
+
+.ratio > span {
+	display: block;
+	block-size: 100%;
+	background: var(--add);
+}
+
+.add {
+	color: var(--add);
+}
+
+.del {
+	color: var(--del);
+}
+
+.delta {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.delta small {
+	opacity: 0.75;
+}
+
+.delta.up {
+	color: var(--del);
+}
+
+.delta.down {
+	color: var(--add);
+}
+
+.delta.same {
+	color: var(--muted);
+}
+
+/* ---- Tabs -------------------------------------------------------------- */
+.tablist {
+	display: flex;
+	gap: 4px;
+	overflow-x: auto;
+	border-block-end: 1px solid var(--line);
+	scrollbar-width: none;
+}
+
+[role="tab"] {
+	position: relative;
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 12px;
+	border: 0;
+	background: none;
+	color: var(--muted);
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+[role="tab"]:hover,
+[role="tab"][aria-selected="true"] {
+	color: var(--fg);
+}
+
+/* Underline drawn with a border so it survives forced colors. */
+[role="tab"][aria-selected="true"]::after {
+	content: "";
+	position: absolute;
+	inset: auto 8px -1px;
+	border-block-end: 2px solid var(--accent);
+}
+
+.count {
+	min-inline-size: 20px;
+	padding: 0 6px;
+	border-radius: 999px;
+	background: var(--surface-2);
+	color: var(--muted);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	line-height: 20px;
+	text-align: center;
+}
+
+[role="tab"][aria-selected="true"] .count {
+	background: var(--accent-soft);
+	color: var(--accent);
+}
+
+/* Spacing lives on the inner wrapper: hidden="until-found" panels still render their own box. */
+.panel {
+	padding-block: 16px 32px;
+}
+
+.empty-state {
+	padding: 48px 16px;
+	border: 1px dashed var(--line-strong);
+	border-radius: var(--radius);
+	background: var(--surface);
+	color: var(--muted);
+	text-align: center;
+}
+
+/* ---- Overview table ---------------------------------------------------- */
+.table-card {
+	overflow-x: auto;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--surface);
+	box-shadow: var(--shadow);
+}
+
+.sizes {
+	inline-size: 100%;
+	border-collapse: collapse;
+	font-variant-numeric: tabular-nums;
+}
+
+.sizes th,
+.sizes td {
+	padding: 8px 12px;
+	border-block-end: 1px solid var(--line);
+	text-align: start;
+	white-space: nowrap;
+}
+
+.sizes thead th {
+	color: var(--muted);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.sizes tbody:last-child tr:last-child > * {
+	border-block-end: 0;
+}
+
+.sizes tr.pkg > * {
+	background: var(--surface-2);
+	font-weight: 600;
+}
+
+.sizes .num {
+	text-align: end;
+}
+
+.sizes .file-cell {
+	inline-size: 100%;
+	font: var(--mono);
+}
+
+.sizes td:first-child {
+	inline-size: 1%;
+	padding-inline-end: 0;
+}
+
+.sizes .chart {
+	min-inline-size: 180px;
+}
+
+.bar {
+	display: block;
+	block-size: 6px;
+	margin-block: 3px;
+	border-radius: 999px;
+}
+
+.bar.base,
+.key.base {
+	background: var(--base);
+}
+
+.bar.head,
+.key.head {
+	background: var(--head);
+}
+
+.key {
+	display: inline-block;
+	margin-inline-start: 6px;
+	padding: 0 6px;
+	border-radius: 4px;
+	color: light-dark(#fff, #0b0d12);
+	font-size: 11px;
+	line-height: 18px;
+}
+
+.dot {
+	display: inline-block;
+	flex: none;
+	inline-size: 8px;
+	block-size: 8px;
+	border-radius: 50%;
+	background: var(--muted);
+}
+
+.dot.added {
+	background: var(--add);
+}
+
+.dot.removed {
+	background: var(--del);
+}
+
+.dot.modified {
+	background: var(--mod);
+}
+
+.dot.unchanged {
+	background: transparent;
+	box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+
+/* ---- Two-column layout (code + visual) --------------------------------- */
+.layout {
+	display: grid;
+	grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+	gap: 16px;
+	align-items: start;
+}
+
+.filelist {
+	position: sticky;
+	inset-block-start: calc(var(--topbar) + 12px);
+	max-block-size: calc(100dvh - var(--topbar) - 24px);
+	overflow-y: auto;
+	padding: 6px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--surface);
+	box-shadow: var(--shadow);
+}
+
+@media (width < 860px) {
+	.layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.filelist {
+		position: static;
+		max-block-size: 220px;
+	}
+}
+
+.filelist ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.filelist a,
+.filelist button {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 8px;
+	inline-size: 100%;
+	padding: 6px 8px;
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: none;
+	color: var(--fg);
+	font: inherit;
+	font-size: 13px;
+	text-align: start;
+	cursor: pointer;
+}
+
+.filelist a:hover,
+.filelist button:hover {
+	background: var(--surface-2);
+	text-decoration: none;
+}
+
+.filelist button[aria-current="true"] {
+	background: var(--accent-soft);
+	box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* Long paths truncate from the left so the file name stays visible. */
+.path {
+	min-inline-size: 0;
+	overflow: hidden;
+	direction: rtl;
+	font: var(--mono);
+	text-align: left;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.path > bdi {
+	direction: ltr;
+}
+
+.dir {
+	color: var(--muted);
+}
+
+.name {
+	font-weight: 600;
+}
+
+.meta {
+	color: var(--muted);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* ---- Toolbar + segmented controls -------------------------------------- */
+.toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-block-end: 12px;
+}
+
+.spacer {
+	flex: 1;
+}
+
+.segmented {
+	display: inline-flex;
+	max-inline-size: 100%;
+	padding: 2px;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--surface-2);
+}
+
+.segmented button,
+button.ghost {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-block-size: 28px;
+	padding: 0 10px;
+	border: 1px solid transparent;
+	border-radius: 6px;
+	background: none;
+	color: var(--muted);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.segmented button[aria-pressed="true"] {
+	border-color: var(--line-strong);
+	background: var(--surface);
+	color: var(--fg);
+	box-shadow: var(--shadow);
+}
+
+.segmented button[aria-disabled="true"] {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
+button.ghost {
+	border-color: var(--line);
+	background: var(--surface);
+	color: var(--fg);
+}
+
+@media (hover: hover) {
+	.segmented button:not([aria-pressed="true"], [aria-disabled="true"]):hover {
+		color: var(--fg);
+	}
+
+	button.ghost:hover {
+		border-color: var(--line-strong);
+	}
+}
+
+@media (pointer: coarse) {
+	.segmented button,
+	button.ghost {
+		min-block-size: 36px;
+	}
+}
+
+/* Narrow screens: mode buttons keep their icons, and the label stays for screen readers and as a tooltip. */
+@media (width < 560px) {
+	.modes button span {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+
+/* ---- Code diffs -------------------------------------------------------- */
+.file {
+	margin-block-end: 12px;
+	overflow: hidden;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--surface);
+	box-shadow: var(--shadow);
+	scroll-margin-block-start: calc(var(--topbar) + 12px);
+	/* Skip layout and paint for files scrolled out of view; the size is remembered once they render. */
+	content-visibility: auto;
+	contain-intrinsic-size: auto none auto 150px;
+}
+
+.file summary {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 12px;
+	background: var(--surface-2);
+	cursor: pointer;
+	list-style: none;
+}
+
+.file summary::-webkit-details-marker {
+	display: none;
+}
+
+.file details[open] > summary {
+	border-block-end: 1px solid var(--line);
+}
+
+.file summary .path {
+	flex: 1;
+}
+
+.chev svg {
+	display: block;
+	color: var(--muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.chev svg {
+		transition: rotate 0.15s;
+	}
+}
+
+.file details[open] .chev svg {
+	rotate: 90deg;
+}
+
+.note {
+	margin: 0;
+	padding: 12px;
+	color: var(--muted);
+}
+
+.diff-scroll {
+	overflow-x: auto;
+}
+
+.diff {
+	inline-size: 100%;
+	border-collapse: collapse;
+	font: var(--mono);
+	tab-size: 4;
+}
+
+.diff td {
+	padding: 0 10px;
+	vertical-align: top;
+}
+
+.diff .code {
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+
+.diff .ln {
+	inline-size: 1%;
+	color: var(--muted);
+	text-align: end;
+	white-space: nowrap;
+	opacity: 0.8;
+	user-select: none;
+}
+
+.diff .sign {
+	display: inline-block;
+	inline-size: 1.5ch;
+	color: var(--muted);
+	user-select: none;
+}
+
+.diff tr.add,
+.diff td.add {
+	background: var(--add-bg);
+}
+
+.diff tr.del,
+.diff td.del {
+	background: var(--del-bg);
+}
+
+.diff tr.add .sign {
+	color: var(--add);
+}
+
+.diff tr.del .sign {
+	color: var(--del);
+}
+
+.diff mark {
+	border-radius: 3px;
+	color: inherit;
+}
+
+.diff tr.add mark,
+.diff td.add mark {
+	background: var(--add-mark);
+}
+
+.diff tr.del mark,
+.diff td.del mark {
+	background: var(--del-mark);
+}
+
+.diff tr.hunk td,
+.diff tr.meta td {
+	padding-block: 4px;
+	background: var(--hunk-bg);
+	color: var(--muted);
+}
+
+.diff td.empty {
+	background: repeating-linear-gradient(-45deg, transparent 0 6px, var(--surface-2) 6px 12px);
+}
+
+.diff.split {
+	table-layout: fixed;
+}
+
+.diff.split .ln-col {
+	inline-size: 52px;
+}
+
+.diff.split td.code + td.ln {
+	border-inline-start: 1px solid var(--line);
+}
+
+/* ---- Visual viewer ----------------------------------------------------- */
+.viewer {
+	padding: 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--surface);
+	box-shadow: var(--shadow);
+}
+
+.image-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	margin-block-end: 10px;
+}
+
+.image-head .path {
+	flex: 1 1 200px;
+}
+
+.dims {
+	display: inline-flex;
+	gap: 8px;
+}
+
+.dims span:empty {
+	display: none;
+}
+
+/* Always rendered so switching modes doesn't shift the image. */
+.sliders {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	min-block-size: 28px;
+	margin-block-end: 10px;
+}
+
+.slider-field,
+.sliders .hint {
+	display: none;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	color: var(--muted);
+	font-size: 13px;
+}
+
+.viewer[data-mode="overlay"] .opacity-field,
+.viewer[data-mode="swipe"] .swipe-field,
+.viewer[data-mode="diff"] .diff-hint,
+.viewer[data-mode="side"] .side-hint {
+	display: flex;
+}
+
+.slider-field output {
+	min-inline-size: 4ch;
+	color: var(--fg);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Native range input with custom track, fill and thumb. */
+input[type="range"] {
+	--slider-track-size: 4px;
+	--slider-thumb-size: 16px;
+	--slider-track-color: var(--line-strong);
+	--slider-fill-color: var(--accent);
+	--attr-min: 0;
+	--attr-max: 100;
+	--control-value: 50;
+	--slider-progress: calc((var(--control-value) - var(--attr-min)) / (var(--attr-max) - var(--attr-min)) * 100%);
+
+	appearance: none;
+	inline-size: min(280px, 50vw);
+	block-size: 28px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+	block-size: var(--slider-track-size);
+	border-radius: 999px;
+	background: linear-gradient(to right, var(--slider-fill-color) var(--slider-progress), var(--slider-track-color) var(--slider-progress));
+}
+
+input[type="range"]::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	inline-size: var(--slider-thumb-size);
+	block-size: var(--slider-thumb-size);
+	margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+	border: 2px solid var(--surface);
+	border-radius: 50%;
+	background: var(--slider-fill-color);
+	box-shadow: 0 0 0 1px var(--slider-fill-color);
+}
+
+input[type="range"]::-moz-range-track {
+	block-size: var(--slider-track-size);
+	border-radius: 999px;
+	background: var(--slider-track-color);
+}
+
+input[type="range"]::-moz-range-progress {
+	block-size: var(--slider-track-size);
+	border-radius: 999px;
+	background: var(--slider-fill-color);
+}
+
+input[type="range"]::-moz-range-thumb {
+	inline-size: var(--slider-thumb-size);
+	block-size: var(--slider-thumb-size);
+	border: 2px solid var(--surface);
+	border-radius: 50%;
+	background: var(--slider-fill-color);
+}
+
+input[type="range"]:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 4px;
+}
+
+/* Stage + layers. Side by side: two cells. Other modes: one stacked cell. */
+.stage {
+	display: grid;
+	place-items: center;
+	min-block-size: 260px;
+	padding: 16px;
+	overflow: auto;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-sm);
+	background: var(--surface-2);
+}
+
+.layers {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(2, auto);
+	gap: 16px;
+	align-items: start;
+	max-inline-size: 100%;
+	touch-action: pan-y;
+}
+
+.layer {
+	display: grid;
+	justify-items: center;
+	gap: 6px;
+	min-inline-size: 0;
+	margin: 0;
+}
+
+.layer img {
+	display: block;
+	max-inline-size: 100%;
+	block-size: auto;
+	border-radius: 2px;
+}
+
+/* Script sets each image's width; zoomed images may exceed the stage and scroll. */
+.viewer:not([data-zoom="fit"]) .layer img {
+	max-inline-size: none;
+}
+
+.layer img.upscaled {
+	image-rendering: pixelated;
+}
+
+.layer figcaption {
+	color: var(--muted);
+	font-size: 12px;
+}
+
+.layer.missing {
+	place-items: center;
+	min-inline-size: 160px;
+	min-block-size: 120px;
+	border: 1px dashed var(--line-strong);
+	border-radius: var(--radius-sm);
+}
+
+/* Image backgrounds: checker shows transparency. */
+.viewer[data-bg="checker"] .layer img {
+	background: repeating-conic-gradient(var(--checker-a) 0 25%, var(--checker-b) 0 50%) 0 0 / 16px 16px;
+}
+
+.viewer[data-bg="light"] :is(.layer img, .stage) {
+	background: #fff;
+}
+
+.viewer[data-bg="dark"] :is(.layer img, .stage) {
+	background: #111;
+}
+
+/* Stacked modes: base and head share one grid cell. */
+.viewer:is([data-mode="overlay"], [data-mode="swipe"], [data-mode="diff"]) .image-item:not([data-single]) {
+	.layers {
+		grid-template-columns: auto;
+		gap: 0;
+	}
+
+	.layer {
+		grid-area: 1 / 1;
+	}
+
+	.layer figcaption {
+		display: none;
+	}
+
+	/* Only the base draws a background, so it can't hide behind the head. */
+	.layer.head img {
+		background: none;
+	}
+}
+
+.viewer[data-mode="overlay"] .image-item:not([data-single]) .layer.head {
+	opacity: var(--opacity);
+}
+
+.viewer[data-mode="swipe"] .image-item:not([data-single]) {
+	.layers {
+		cursor: ew-resize;
+		touch-action: none;
+	}
+
+	.layer.head {
+		clip-path: inset(0 0 0 var(--pos));
+	}
+
+	.divider,
+	.tag {
+		display: block;
+	}
+
+	.divider {
+		inset-inline-start: var(--pos);
+	}
+}
+
+.viewer[data-mode="diff"] .image-item:not([data-single]) {
+	.stage,
+	.layer.base img {
+		background: #000;
+	}
+
+	.layer.head {
+		mix-blend-mode: difference;
+	}
+}
+
+/* Single-version images always show one cell. */
+.image-item[data-single] .layer.missing {
+	display: none;
+}
+
+.divider {
+	position: absolute;
+	inset-block: 0;
+	display: none;
+	inline-size: 2px;
+	margin-inline-start: -1px;
+	background: var(--accent);
+	box-shadow: 0 0 0 1px light-dark(rgb(255 255 255 / 70%), rgb(0 0 0 / 60%));
+	pointer-events: none;
+}
+
+.divider::after {
+	content: "";
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: 50%;
+	inline-size: 14px;
+	block-size: 28px;
+	border: 2px solid var(--surface);
+	border-radius: 999px;
+	background: var(--accent);
+	translate: -50% -50%;
+}
+
+.tag {
+	position: absolute;
+	inset-block-start: 6px;
+	display: none;
+	padding: 0 6px;
+	border-radius: 4px;
+	background: rgb(0 0 0 / 60%);
+	color: #fff;
+	font-size: 11px;
+	line-height: 18px;
+	pointer-events: none;
+}
+
+.tag-base {
+	inset-inline-start: 6px;
+}
+
+.tag-head {
+	inset-inline-end: 6px;
+}
+
+.pager {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-block-start: 12px;
+}
+
+.pager-count,
+.pager .hint {
+	color: var(--muted);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
+
+.pager .hint {
+	margin-inline-start: auto;
+}
+
+/* ---- Footer ------------------------------------------------------------ */
+.footer {
+	padding-block: 8px 32px;
+	color: var(--muted);
+	font-size: 12px;
+}
+
+@media (forced-colors: active) {
+	.bar,
+	.dot,
+	.ratio > span {
+		forced-color-adjust: none;
+	}
+}
+
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap topbar-inner"><span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="12" height="12" rx="3" fill="currentColor" opacity=".35"/><rect x="9" y="9" width="12" height="12" rx="3" fill="currentColor"/></svg><span>Site output</span></span><span class="context">allonsy-studio/course-kit#102 @ d1ec1a9</span></div></header>
+<main class="wrap">
+<section class="cards" aria-label="Summary">
+<article class="card"><h2>Total size</h2><p class="metric">20.22 MB</p><p class="sub">20.22 MB on base <span class="delta same">—</span></p></article>
+<article class="card"><h2>Files changed</h2><p class="metric">23</p><p class="sub chips"><span class="chip modified">23 modified</span></p></article>
+<article class="card"><h2>Lines</h2><p class="metric"><span class="add">+24</span> <span class="del">−24</span></p><p class="sub"><span class="ratio" role="img" aria-label="24 added, 24 removed"><span style="inline-size:50.0%"></span></span></p></article>
+<article class="card"><h2>Visual</h2><p class="metric">0</p><p class="sub">images changed</p></article>
+</section>
+<div class="tabs">
+<div class="tablist" role="tablist" aria-label="Report sections"><button type="button" role="tab" id="tab-overview" aria-selected="true" tabindex="0">Overview<span class="count">232</span></button><button type="button" role="tab" id="tab-code" aria-selected="false" tabindex="-1">Code<span class="count">23</span></button></div>
+<div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview"><div class="panel"><div class="table-card"><table class="sizes">
+<thead><tr><th scope="col"><span class="sr-only">Status</span></th><th scope="col">File</th><th scope="col" class="num">Base</th><th scope="col" class="num">Head</th><th scope="col" class="num">Change</th><th scope="col" class="chart">Size <span class="muted">(log)</span> <span class="key base">base</span><span class="key head">head</span></th></tr></thead>
+<tbody><tr class="pkg"><th scope="rowgroup" colspan="2">website <span class="muted">232 files</span></th><td class="num">20.22 MB</td><td class="num">20.22 MB</td><td class="num"><span class="delta same">—</span></td><td></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">assets/fonts/instrument-sans-italic-var.woff2</td><td class="num">31.04 KB</td><td class="num">31.04 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:83.9%"></span><span class="bar head" style="inline-size:83.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">assets/fonts/instrument-sans-var.woff2</td><td class="num">29.20 KB</td><td class="num">29.20 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:83.4%"></span><span class="bar head" style="inline-size:83.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">assets/fonts/pt-mono.woff2</td><td class="num">9.79 KB</td><td class="num">9.79 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:74.6%"></span><span class="bar head" style="inline-size:74.6%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">assets/fonts/yellowtail.woff2</td><td class="num">17.88 KB</td><td class="num">17.88 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:79.5%"></span><span class="bar head" style="inline-size:79.5%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">assets/icons/blocks.svg</td><td class="num">0.22 KB</td><td class="num">0.22 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:44.0%"></span><span class="bar head" style="inline-size:44.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">assets/icons/calendar.svg</td><td class="num">0.22 KB</td><td class="num">0.22 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:43.9%"></span><span class="bar head" style="inline-size:43.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">assets/icons/github.svg</td><td class="num">0.58 KB</td><td class="num">0.58 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:51.7%"></span><span class="bar head" style="inline-size:51.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">assets/icons/lock.svg</td><td class="num">0.22 KB</td><td class="num">0.22 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:43.8%"></span><span class="bar head" style="inline-size:43.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">assets/icons/palette.svg</td><td class="num">0.28 KB</td><td class="num">0.28 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:45.7%"></span><span class="bar head" style="inline-size:45.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">assets/icons/slides.svg</td><td class="num">0.22 KB</td><td class="num">0.22 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:43.8%"></span><span class="bar head" style="inline-size:43.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">assets/icons/worksheet.svg</td><td class="num">0.24 KB</td><td class="num">0.24 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:44.4%"></span><span class="bar head" style="inline-size:44.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">assets/scripts/copy.js</td><td class="num">4.41 KB</td><td class="num">4.41 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:68.1%"></span><span class="bar head" style="inline-size:68.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">assets/styles/project.css</td><td class="num">2.54 KB</td><td class="num">2.54 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:63.7%"></span><span class="bar head" style="inline-size:63.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">bundle/pbVOy5bsn-.css</td><td class="num">37.59 KB</td><td class="num">37.59 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:85.5%"></span><span class="bar head" style="inline-size:85.5%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-0">components/404.html</a></td><td class="num">28.92 KB</td><td class="num">28.92 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:83.4%"></span><span class="bar head" style="inline-size:83.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/assets/fonts/instrument-sans-italic-var.woff2</td><td class="num">31.04 KB</td><td class="num">31.04 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:83.9%"></span><span class="bar head" style="inline-size:83.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/assets/fonts/instrument-sans-var.woff2</td><td class="num">29.20 KB</td><td class="num">29.20 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:83.4%"></span><span class="bar head" style="inline-size:83.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/assets/fonts/pt-mono.woff2</td><td class="num">9.79 KB</td><td class="num">9.79 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:74.6%"></span><span class="bar head" style="inline-size:74.6%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/assets/fonts/yellowtail.woff2</td><td class="num">17.88 KB</td><td class="num">17.88 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:79.5%"></span><span class="bar head" style="inline-size:79.5%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/practice/check-controls/index.html</td><td class="num">129.14 KB</td><td class="num">129.14 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.5%"></span><span class="bar head" style="inline-size:95.5%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/practice/choice-list/index.html</td><td class="num">133.15 KB</td><td class="num">133.15 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.7%"></span><span class="bar head" style="inline-size:95.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/practice/cite-panel/index.html</td><td class="num">133.99 KB</td><td class="num">133.99 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.8%"></span><span class="bar head" style="inline-size:95.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/practice/practice-figure/index.html</td><td class="num">136.03 KB</td><td class="num">136.03 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.9%"></span><span class="bar head" style="inline-size:95.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/practice/practice-fill/index.html</td><td class="num">138.20 KB</td><td class="num">138.20 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:96.0%"></span><span class="bar head" style="inline-size:96.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/practice/practice-grid/index.html</td><td class="num">134.02 KB</td><td class="num">134.02 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.8%"></span><span class="bar head" style="inline-size:95.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/practice/practice-judge/index.html</td><td class="num">144.15 KB</td><td class="num">144.15 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:96.4%"></span><span class="bar head" style="inline-size:96.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/practice/practice-match/index.html</td><td class="num">139.26 KB</td><td class="num">139.26 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:96.1%"></span><span class="bar head" style="inline-size:96.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/practice/practice-question/index.html</td><td class="num">137.73 KB</td><td class="num">137.73 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:96.0%"></span><span class="bar head" style="inline-size:96.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/practice/practice-selfcheck/index.html</td><td class="num">128.56 KB</td><td class="num">128.56 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.4%"></span><span class="bar head" style="inline-size:95.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/practice/practice-terms/index.html</td><td class="num">133.86 KB</td><td class="num">133.86 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.8%"></span><span class="bar head" style="inline-size:95.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/practice/practice-tree/index.html</td><td class="num">135.02 KB</td><td class="num">135.02 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.8%"></span><span class="bar head" style="inline-size:95.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/practice/practice-worksheet/index.html</td><td class="num">131.14 KB</td><td class="num">131.14 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.6%"></span><span class="bar head" style="inline-size:95.6%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/book-appointment/index.html</td><td class="num">135.96 KB</td><td class="num">135.96 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.9%"></span><span class="bar head" style="inline-size:95.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/copyright/index.html</td><td class="num">122.67 KB</td><td class="num">122.67 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.1%"></span><span class="bar head" style="inline-size:95.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/course-documents/index.html</td><td class="num">128.41 KB</td><td class="num">128.41 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.4%"></span><span class="bar head" style="inline-size:95.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/course-now/index.html</td><td class="num">132.76 KB</td><td class="num">132.76 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.7%"></span><span class="bar head" style="inline-size:95.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/course-summary/index.html</td><td class="num">123.57 KB</td><td class="num">123.57 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.1%"></span><span class="bar head" style="inline-size:95.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/demo-weeks/index.html</td><td class="num">132.71 KB</td><td class="num">132.71 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.7%"></span><span class="bar head" style="inline-size:95.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/glossary-entry/index.html</td><td class="num">129.60 KB</td><td class="num">129.60 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.5%"></span><span class="bar head" style="inline-size:95.5%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/glossary-panel/index.html</td><td class="num">145.01 KB</td><td class="num">145.01 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:96.4%"></span><span class="bar head" style="inline-size:96.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/glossary/index.html</td><td class="num">122.81 KB</td><td class="num">122.81 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.1%"></span><span class="bar head" style="inline-size:95.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/grading/index.html</td><td class="num">121.53 KB</td><td class="num">121.53 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.0%"></span><span class="bar head" style="inline-size:95.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/instructor/index.html</td><td class="num">225.60 KB</td><td class="num">225.60 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:100.0%"></span><span class="bar head" style="inline-size:100.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/masthead/index.html</td><td class="num">154.10 KB</td><td class="num">154.10 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:96.9%"></span><span class="bar head" style="inline-size:96.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/nav-links/index.html</td><td class="num">166.55 KB</td><td class="num">166.55 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:97.5%"></span><span class="bar head" style="inline-size:97.5%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/policies/index.html</td><td class="num">121.55 KB</td><td class="num">121.55 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.0%"></span><span class="bar head" style="inline-size:95.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/practice-index/index.html</td><td class="num">121.69 KB</td><td class="num">121.69 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.0%"></span><span class="bar head" style="inline-size:95.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/schedule-overview/index.html</td><td class="num">203.95 KB</td><td class="num">203.95 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:99.2%"></span><span class="bar head" style="inline-size:99.2%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/schedule-weeks/index.html</td><td class="num">135.77 KB</td><td class="num">135.77 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.9%"></span><span class="bar head" style="inline-size:95.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/site-footer/index.html</td><td class="num">124.17 KB</td><td class="num">124.17 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.2%"></span><span class="bar head" style="inline-size:95.2%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/slide-timetable/index.html</td><td class="num">130.19 KB</td><td class="num">130.19 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.5%"></span><span class="bar head" style="inline-size:95.5%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/site/syllabus/index.html</td><td class="num">152.69 KB</td><td class="num">152.69 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:96.8%"></span><span class="bar head" style="inline-size:96.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/styles/button/index.html</td><td class="num">165.71 KB</td><td class="num">165.71 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:97.5%"></span><span class="bar head" style="inline-size:97.5%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/styles/callout/index.html</td><td class="num">135.71 KB</td><td class="num">135.71 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.9%"></span><span class="bar head" style="inline-size:95.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/styles/chip/index.html</td><td class="num">144.85 KB</td><td class="num">144.85 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:96.4%"></span><span class="bar head" style="inline-size:96.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/styles/eyebrow/index.html</td><td class="num">136.41 KB</td><td class="num">136.41 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.9%"></span><span class="bar head" style="inline-size:95.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/styles/letter/index.html</td><td class="num">128.34 KB</td><td class="num">128.34 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.4%"></span><span class="bar head" style="inline-size:95.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/ui/arrow-link/index.html</td><td class="num">122.90 KB</td><td class="num">122.90 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.1%"></span><span class="bar head" style="inline-size:95.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/ui/assigned-list/index.html</td><td class="num">175.07 KB</td><td class="num">175.07 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:97.9%"></span><span class="bar head" style="inline-size:97.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/ui/callout/index.html</td><td class="num">176.89 KB</td><td class="num">176.89 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:98.0%"></span><span class="bar head" style="inline-size:98.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/ui/card-list/index.html</td><td class="num">150.52 KB</td><td class="num">150.52 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:96.7%"></span><span class="bar head" style="inline-size:96.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/ui/codepen-embed/index.html</td><td class="num">134.68 KB</td><td class="num">134.68 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.8%"></span><span class="bar head" style="inline-size:95.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/ui/download-button/index.html</td><td class="num">141.67 KB</td><td class="num">141.67 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:96.2%"></span><span class="bar head" style="inline-size:96.2%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/ui/eyebrow/index.html</td><td class="num">121.45 KB</td><td class="num">121.45 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.0%"></span><span class="bar head" style="inline-size:95.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/ui/link-list/index.html</td><td class="num">158.49 KB</td><td class="num">158.49 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:97.1%"></span><span class="bar head" style="inline-size:97.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/ui/link-section/index.html</td><td class="num">137.23 KB</td><td class="num">137.23 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:96.0%"></span><span class="bar head" style="inline-size:96.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/ui/meeting-card/index.html</td><td class="num">130.98 KB</td><td class="num">130.98 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.6%"></span><span class="bar head" style="inline-size:95.6%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/ui/meeting-decks/index.html</td><td class="num">143.19 KB</td><td class="num">143.19 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:96.3%"></span><span class="bar head" style="inline-size:96.3%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/ui/table-rubric/index.html</td><td class="num">160.98 KB</td><td class="num">160.98 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:97.3%"></span><span class="bar head" style="inline-size:97.3%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/ui/today-link/index.html</td><td class="num">134.01 KB</td><td class="num">134.01 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.8%"></span><span class="bar head" style="inline-size:95.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/ui/today-marker/index.html</td><td class="num">95.40 KB</td><td class="num">95.40 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/components/ui/week-block/index.html</td><td class="num">143.97 KB</td><td class="num">143.97 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:96.4%"></span><span class="bar head" style="inline-size:96.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-1">components/examples/document/index.html</a></td><td class="num">29.97 KB</td><td class="num">29.97 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:83.7%"></span><span class="bar head" style="inline-size:83.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-2">components/examples/glossary/index.html</a></td><td class="num">90.17 KB</td><td class="num">90.17 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.6%"></span><span class="bar head" style="inline-size:92.6%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-3">components/examples/home/index.html</a></td><td class="num">100.04 KB</td><td class="num">100.04 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.4%"></span><span class="bar head" style="inline-size:93.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-4">components/examples/practice-index/index.html</a></td><td class="num">29.44 KB</td><td class="num">29.44 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:83.5%"></span><span class="bar head" style="inline-size:83.5%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-5">components/examples/practice/index.html</a></td><td class="num">86.85 KB</td><td class="num">86.85 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.3%"></span><span class="bar head" style="inline-size:92.3%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-6">components/examples/schedule/index.html</a></td><td class="num">66.96 KB</td><td class="num">66.96 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:90.2%"></span><span class="bar head" style="inline-size:90.2%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/fonts/instrument-sans-italic-var.woff2</td><td class="num">31.04 KB</td><td class="num">31.04 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:83.9%"></span><span class="bar head" style="inline-size:83.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/fonts/instrument-sans-var.woff2</td><td class="num">29.20 KB</td><td class="num">29.20 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:83.4%"></span><span class="bar head" style="inline-size:83.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/fonts/pt-mono.woff2</td><td class="num">9.79 KB</td><td class="num">9.79 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:74.6%"></span><span class="bar head" style="inline-size:74.6%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/practice/check-controls/default/index.html</td><td class="num">94.68 KB</td><td class="num">94.68 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/practice/choice-list/default/index.html</td><td class="num">96.15 KB</td><td class="num">96.15 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.1%"></span><span class="bar head" style="inline-size:93.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/practice/cite-panel/default/index.html</td><td class="num">96.54 KB</td><td class="num">96.54 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.1%"></span><span class="bar head" style="inline-size:93.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/practice/practice-figure/default/index.html</td><td class="num">94.96 KB</td><td class="num">94.96 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/practice/practice-fill/default/index.html</td><td class="num">98.41 KB</td><td class="num">98.41 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.3%"></span><span class="bar head" style="inline-size:93.3%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/practice/practice-grid/default/index.html</td><td class="num">97.02 KB</td><td class="num">97.02 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.2%"></span><span class="bar head" style="inline-size:93.2%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/practice/practice-judge/default/index.html</td><td class="num">102.61 KB</td><td class="num">102.61 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.6%"></span><span class="bar head" style="inline-size:93.6%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/practice/practice-match/default/index.html</td><td class="num">99.05 KB</td><td class="num">99.05 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.3%"></span><span class="bar head" style="inline-size:93.3%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/practice/practice-question/default/index.html</td><td class="num">102.08 KB</td><td class="num">102.08 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.6%"></span><span class="bar head" style="inline-size:93.6%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/practice/practice-selfcheck/default/index.html</td><td class="num">95.08 KB</td><td class="num">95.08 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/practice/practice-terms/default/index.html</td><td class="num">97.06 KB</td><td class="num">97.06 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.2%"></span><span class="bar head" style="inline-size:93.2%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/practice/practice-tree/default/index.html</td><td class="num">96.52 KB</td><td class="num">96.52 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.1%"></span><span class="bar head" style="inline-size:93.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/practice/practice-worksheet/default/index.html</td><td class="num">151.21 KB</td><td class="num">151.21 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:96.8%"></span><span class="bar head" style="inline-size:96.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/book-appointment/default/index.html</td><td class="num">94.47 KB</td><td class="num">94.47 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/book-appointment/label/index.html</td><td class="num">94.48 KB</td><td class="num">94.48 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/book-appointment/no-booking/index.html</td><td class="num">94.44 KB</td><td class="num">94.44 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.9%"></span><span class="bar head" style="inline-size:92.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/copyright/default/index.html</td><td class="num">94.28 KB</td><td class="num">94.28 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.9%"></span><span class="bar head" style="inline-size:92.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/course-documents/default/index.html</td><td class="num">94.56 KB</td><td class="num">94.56 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/course-now/default/index.html</td><td class="num">109.12 KB</td><td class="num">109.12 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:94.1%"></span><span class="bar head" style="inline-size:94.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/course-summary/default/index.html</td><td class="num">148.66 KB</td><td class="num">148.66 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:96.6%"></span><span class="bar head" style="inline-size:96.6%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/demo-weeks/default/index.html</td><td class="num">104.88 KB</td><td class="num">104.88 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.8%"></span><span class="bar head" style="inline-size:93.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/glossary-entry/default/index.html</td><td class="num">94.82 KB</td><td class="num">94.82 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/glossary-panel/default/index.html</td><td class="num">149.25 KB</td><td class="num">149.25 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:96.7%"></span><span class="bar head" style="inline-size:96.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/glossary/default/index.html</td><td class="num">154.48 KB</td><td class="num">154.48 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:96.9%"></span><span class="bar head" style="inline-size:96.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/grading/default/index.html</td><td class="num">95.98 KB</td><td class="num">95.98 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.1%"></span><span class="bar head" style="inline-size:93.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/instructor/all-rows/index.html</td><td class="num">104.37 KB</td><td class="num">104.37 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.8%"></span><span class="bar head" style="inline-size:93.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/instructor/booking-card/index.html</td><td class="num">103.60 KB</td><td class="num">103.60 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.7%"></span><span class="bar head" style="inline-size:93.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/instructor/booking-icon-links/index.html</td><td class="num">105.83 KB</td><td class="num">105.83 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.9%"></span><span class="bar head" style="inline-size:93.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/instructor/booking-label/index.html</td><td class="num">104.00 KB</td><td class="num">104.00 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.7%"></span><span class="bar head" style="inline-size:93.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/instructor/booking/index.html</td><td class="num">104.38 KB</td><td class="num">104.38 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.8%"></span><span class="bar head" style="inline-size:93.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/instructor/card/index.html</td><td class="num">103.32 KB</td><td class="num">103.32 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.7%"></span><span class="bar head" style="inline-size:93.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/instructor/default/index.html</td><td class="num">103.75 KB</td><td class="num">103.75 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.7%"></span><span class="bar head" style="inline-size:93.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/instructor/icon-links-all-no-photo/index.html</td><td class="num">105.54 KB</td><td class="num">105.54 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.8%"></span><span class="bar head" style="inline-size:93.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/instructor/icon-links-all/index.html</td><td class="num">105.94 KB</td><td class="num">105.94 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.9%"></span><span class="bar head" style="inline-size:93.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/instructor/icon-links-blog/index.html</td><td class="num">104.33 KB</td><td class="num">104.33 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.8%"></span><span class="bar head" style="inline-size:93.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/instructor/icon-links-long-address/index.html</td><td class="num">105.52 KB</td><td class="num">105.52 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.8%"></span><span class="bar head" style="inline-size:93.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/instructor/icon-links-message/index.html</td><td class="num">104.23 KB</td><td class="num">104.23 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.7%"></span><span class="bar head" style="inline-size:93.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/instructor/icon-links-photo/index.html</td><td class="num">104.47 KB</td><td class="num">104.47 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.8%"></span><span class="bar head" style="inline-size:93.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/instructor/icon-links/index.html</td><td class="num">104.27 KB</td><td class="num">104.27 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.8%"></span><span class="bar head" style="inline-size:93.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-7">components/frames/site/masthead/booking-link/index.html</a></td><td class="num">104.25 KB</td><td class="num">104.25 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.7%"></span><span class="bar head" style="inline-size:93.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-8">components/frames/site/masthead/default/index.html</a></td><td class="num">104.09 KB</td><td class="num">104.09 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.7%"></span><span class="bar head" style="inline-size:93.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-9">components/frames/site/masthead/one-column-menu/index.html</a></td><td class="num">104.10 KB</td><td class="num">104.10 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.7%"></span><span class="bar head" style="inline-size:93.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-10">components/frames/site/masthead/two-column-menu/index.html</a></td><td class="num">104.12 KB</td><td class="num">104.12 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.7%"></span><span class="bar head" style="inline-size:93.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/nav-links/default/index.html</td><td class="num">99.91 KB</td><td class="num">99.91 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.4%"></span><span class="bar head" style="inline-size:93.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/nav-links/empty-navigation-fallback/index.html</td><td class="num">99.76 KB</td><td class="num">99.76 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.4%"></span><span class="bar head" style="inline-size:93.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/nav-links/footer/index.html</td><td class="num">99.93 KB</td><td class="num">99.93 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.4%"></span><span class="bar head" style="inline-size:93.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/nav-links/group/index.html</td><td class="num">100.27 KB</td><td class="num">100.27 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.4%"></span><span class="bar head" style="inline-size:93.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/nav-links/links-in-slot/index.html</td><td class="num">99.75 KB</td><td class="num">99.75 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.4%"></span><span class="bar head" style="inline-size:93.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/policies/default/index.html</td><td class="num">95.41 KB</td><td class="num">95.41 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/practice-index/default/index.html</td><td class="num">94.95 KB</td><td class="num">94.95 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-11">components/frames/site/schedule-overview/default/index.html</a></td><td class="num">110.02 KB</td><td class="num">110.02 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:94.2%"></span><span class="bar head" style="inline-size:94.2%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-12">components/frames/site/schedule-overview/short-dates/index.html</a></td><td class="num">110.04 KB</td><td class="num">110.04 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:94.2%"></span><span class="bar head" style="inline-size:94.2%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-13">components/frames/site/schedule-overview/sticky-row/index.html</a></td><td class="num">148.14 KB</td><td class="num">148.14 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:96.6%"></span><span class="bar head" style="inline-size:96.6%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/schedule-weeks/default/index.html</td><td class="num">120.85 KB</td><td class="num">120.85 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:94.9%"></span><span class="bar head" style="inline-size:94.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/site-footer/default/index.html</td><td class="num">103.78 KB</td><td class="num">103.78 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.7%"></span><span class="bar head" style="inline-size:93.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/slide-timetable/default/index.html</td><td class="num">103.52 KB</td><td class="num">103.52 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.7%"></span><span class="bar head" style="inline-size:93.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/syllabus/default/index.html</td><td class="num">108.14 KB</td><td class="num">108.14 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:94.0%"></span><span class="bar head" style="inline-size:94.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/syllabus/with-additional-outcomes/index.html</td><td class="num">108.48 KB</td><td class="num">108.48 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:94.1%"></span><span class="bar head" style="inline-size:94.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/syllabus/without-contents/index.html</td><td class="num">107.61 KB</td><td class="num">107.61 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:94.0%"></span><span class="bar head" style="inline-size:94.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/site/syllabus/without-grading/index.html</td><td class="num">105.00 KB</td><td class="num">105.00 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.8%"></span><span class="bar head" style="inline-size:93.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/styles/button/disabled/index.html</td><td class="num">94.17 KB</td><td class="num">94.17 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.9%"></span><span class="bar head" style="inline-size:92.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/styles/button/long-label/index.html</td><td class="num">94.15 KB</td><td class="num">94.15 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.9%"></span><span class="bar head" style="inline-size:92.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/styles/button/primary/index.html</td><td class="num">94.10 KB</td><td class="num">94.10 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.9%"></span><span class="bar head" style="inline-size:92.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/styles/button/secondary/index.html</td><td class="num">94.16 KB</td><td class="num">94.16 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.9%"></span><span class="bar head" style="inline-size:92.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/styles/button/with-icon/index.html</td><td class="num">94.47 KB</td><td class="num">94.47 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/styles/callout/tone/index.html</td><td class="num">94.76 KB</td><td class="num">94.76 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/styles/chip/context/index.html</td><td class="num">94.49 KB</td><td class="num">94.49 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/styles/chip/tone/index.html</td><td class="num">94.39 KB</td><td class="num">94.39 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.9%"></span><span class="bar head" style="inline-size:92.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/styles/eyebrow/default/index.html</td><td class="num">94.08 KB</td><td class="num">94.08 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.9%"></span><span class="bar head" style="inline-size:92.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/styles/eyebrow/elements/index.html</td><td class="num">94.37 KB</td><td class="num">94.37 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.9%"></span><span class="bar head" style="inline-size:92.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/styles/letter/default/index.html</td><td class="num">94.12 KB</td><td class="num">94.12 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.9%"></span><span class="bar head" style="inline-size:92.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/arrow-link/default/index.html</td><td class="num">94.35 KB</td><td class="num">94.35 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.9%"></span><span class="bar head" style="inline-size:92.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/assigned-list/chips/index.html</td><td class="num">97.14 KB</td><td class="num">97.14 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.2%"></span><span class="bar head" style="inline-size:93.2%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/assigned-list/default/index.html</td><td class="num">96.66 KB</td><td class="num">96.66 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.1%"></span><span class="bar head" style="inline-size:93.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/assigned-list/definition-list/index.html</td><td class="num">96.64 KB</td><td class="num">96.64 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.1%"></span><span class="bar head" style="inline-size:93.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/assigned-list/empty-items-fallback/index.html</td><td class="num">96.45 KB</td><td class="num">96.45 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.1%"></span><span class="bar head" style="inline-size:93.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/assigned-list/long-title/index.html</td><td class="num">96.89 KB</td><td class="num">96.89 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.2%"></span><span class="bar head" style="inline-size:93.2%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/assigned-list/matrix/index.html</td><td class="num">97.89 KB</td><td class="num">97.89 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.2%"></span><span class="bar head" style="inline-size:93.2%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/callout/custom-label/index.html</td><td class="num">94.20 KB</td><td class="num">94.20 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.9%"></span><span class="bar head" style="inline-size:92.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/callout/default/index.html</td><td class="num">94.17 KB</td><td class="num">94.17 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.9%"></span><span class="bar head" style="inline-size:92.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/callout/error/index.html</td><td class="num">94.19 KB</td><td class="num">94.19 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.9%"></span><span class="bar head" style="inline-size:92.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/callout/long/index.html</td><td class="num">94.53 KB</td><td class="num">94.53 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/callout/matrix/index.html</td><td class="num">95.29 KB</td><td class="num">95.29 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/callout/no-label/index.html</td><td class="num">94.14 KB</td><td class="num">94.14 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.9%"></span><span class="bar head" style="inline-size:92.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/callout/success/index.html</td><td class="num">94.21 KB</td><td class="num">94.21 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.9%"></span><span class="bar head" style="inline-size:92.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/callout/warning/index.html</td><td class="num">94.22 KB</td><td class="num">94.22 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.9%"></span><span class="bar head" style="inline-size:92.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/card-list/cards-in-slot/index.html</td><td class="num">96.08 KB</td><td class="num">96.08 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.1%"></span><span class="bar head" style="inline-size:93.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/card-list/default/index.html</td><td class="num">96.46 KB</td><td class="num">96.46 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.1%"></span><span class="bar head" style="inline-size:93.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/card-list/empty-items-fallback/index.html</td><td class="num">95.91 KB</td><td class="num">95.91 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.1%"></span><span class="bar head" style="inline-size:93.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/code-block/default/index.html</td><td class="num">95.61 KB</td><td class="num">95.61 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/codepen-embed/default/index.html</td><td class="num">96.71 KB</td><td class="num">96.71 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.1%"></span><span class="bar head" style="inline-size:93.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/download-button/default/index.html</td><td class="num">94.73 KB</td><td class="num">94.73 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/download-button/long-label/index.html</td><td class="num">94.77 KB</td><td class="num">94.77 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/download-button/page-style-call/index.html</td><td class="num">95.33 KB</td><td class="num">95.33 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/eyebrow/default/index.html</td><td class="num">94.04 KB</td><td class="num">94.04 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:92.9%"></span><span class="bar head" style="inline-size:92.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/link-list/default/index.html</td><td class="num">97.19 KB</td><td class="num">97.19 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.2%"></span><span class="bar head" style="inline-size:93.2%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/link-list/definition-list-in-slot/index.html</td><td class="num">96.99 KB</td><td class="num">96.99 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.2%"></span><span class="bar head" style="inline-size:93.2%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/link-list/empty-items-fallback/index.html</td><td class="num">96.94 KB</td><td class="num">96.94 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.2%"></span><span class="bar head" style="inline-size:93.2%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/link-list/list-in-slot/index.html</td><td class="num">97.03 KB</td><td class="num">97.03 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.2%"></span><span class="bar head" style="inline-size:93.2%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/link-section/default/index.html</td><td class="num">95.06 KB</td><td class="num">95.06 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/link-section/empty/index.html</td><td class="num">94.49 KB</td><td class="num">94.49 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/meeting-card/default/index.html</td><td class="num">95.66 KB</td><td class="num">95.66 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.1%"></span><span class="bar head" style="inline-size:93.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/meeting-decks/addendum-only/index.html</td><td class="num">94.87 KB</td><td class="num">94.87 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/meeting-decks/default/index.html</td><td class="num">95.02 KB</td><td class="num">95.02 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/meeting-decks/slides-only/index.html</td><td class="num">94.86 KB</td><td class="num">94.86 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/table-rubric/levels/index.html</td><td class="num">100.52 KB</td><td class="num">100.52 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.5%"></span><span class="bar head" style="inline-size:93.5%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/table-rubric/milestones-full-dates/index.html</td><td class="num">100.60 KB</td><td class="num">100.60 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.5%"></span><span class="bar head" style="inline-size:93.5%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/table-rubric/milestones/index.html</td><td class="num">100.55 KB</td><td class="num">100.55 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.5%"></span><span class="bar head" style="inline-size:93.5%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/today-link/default/index.html</td><td class="num">94.98 KB</td><td class="num">94.98 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/today-link/no-target/index.html</td><td class="num">94.73 KB</td><td class="num">94.73 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/week-block/default/index.html</td><td class="num">95.18 KB</td><td class="num">95.18 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/week-block/long-label/index.html</td><td class="num">95.26 KB</td><td class="num">95.26 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.0%"></span><span class="bar head" style="inline-size:93.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/frames/ui/week-block/matrix/index.html</td><td class="num">95.87 KB</td><td class="num">95.87 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:93.1%"></span><span class="bar head" style="inline-size:93.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/images/instructor-sample.svg</td><td class="num">0.28 KB</td><td class="num">0.28 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:45.8%"></span><span class="bar head" style="inline-size:45.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/images/topography.svg</td><td class="num">6.13 KB</td><td class="num">6.13 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:70.8%"></span><span class="bar head" style="inline-size:70.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/index.html</td><td class="num">117.46 KB</td><td class="num">117.46 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:94.7%"></span><span class="bar head" style="inline-size:94.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/js/copy.js</td><td class="num">12.98 KB</td><td class="num">12.98 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:76.9%"></span><span class="bar head" style="inline-size:76.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/js/deck.js</td><td class="num">13.22 KB</td><td class="num">13.22 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:77.0%"></span><span class="bar head" style="inline-size:77.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/js/email.js</td><td class="num">2.31 KB</td><td class="num">2.31 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:62.9%"></span><span class="bar head" style="inline-size:62.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/js/practice.js</td><td class="num">78.85 KB</td><td class="num">78.85 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:91.5%"></span><span class="bar head" style="inline-size:91.5%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/js/prism-command-line.js</td><td class="num">7.72 KB</td><td class="num">7.72 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:72.7%"></span><span class="bar head" style="inline-size:72.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/js/prism-copy-to-clipboard.js</td><td class="num">3.84 KB</td><td class="num">3.84 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:67.0%"></span><span class="bar head" style="inline-size:67.0%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/js/prism-toolbar.js</td><td class="num">4.10 KB</td><td class="num">4.10 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:67.6%"></span><span class="bar head" style="inline-size:67.6%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/js/prism-treeview.js</td><td class="num">1.40 KB</td><td class="num">1.40 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:58.8%"></span><span class="bar head" style="inline-size:58.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/js/theme-panel.js</td><td class="num">61.01 KB</td><td class="num">61.01 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:89.4%"></span><span class="bar head" style="inline-size:89.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-14">components/lessons/index.html</a></td><td class="num">36.80 KB</td><td class="num">36.80 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:85.3%"></span><span class="bar head" style="inline-size:85.3%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-15">components/lessons/week-1/day-1/index.html</a></td><td class="num">33.78 KB</td><td class="num">33.78 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:84.6%"></span><span class="bar head" style="inline-size:84.6%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-16">components/lessons/week-1/day-2/index.html</a></td><td class="num">33.86 KB</td><td class="num">33.86 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:84.6%"></span><span class="bar head" style="inline-size:84.6%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-17">components/lessons/week-2/day-1/index.html</a></td><td class="num">33.87 KB</td><td class="num">33.87 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:84.6%"></span><span class="bar head" style="inline-size:84.6%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-18">components/lessons/week-2/day-2/index.html</a></td><td class="num">33.87 KB</td><td class="num">33.87 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:84.6%"></span><span class="bar head" style="inline-size:84.6%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-19">components/lessons/week-3/day-1/index.html</a></td><td class="num">33.43 KB</td><td class="num">33.43 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:84.5%"></span><span class="bar head" style="inline-size:84.5%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-20">components/lessons/week-3/day-2/index.html</a></td><td class="num">33.69 KB</td><td class="num">33.69 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:84.6%"></span><span class="bar head" style="inline-size:84.6%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-21">components/practice/algorithm-basics/index.html</a></td><td class="num">28.56 KB</td><td class="num">28.56 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:83.3%"></span><span class="bar head" style="inline-size:83.3%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell"><a href="#f-22">components/practice/binary-basics/index.html</a></td><td class="num">28.55 KB</td><td class="num">28.55 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:83.3%"></span><span class="bar head" style="inline-size:83.3%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/preview-assets/canvas.js</td><td class="num">6.62 KB</td><td class="num">6.62 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:71.4%"></span><span class="bar head" style="inline-size:71.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/preview-assets/images/instructor-sample.svg</td><td class="num">0.28 KB</td><td class="num">0.28 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:45.8%"></span><span class="bar head" style="inline-size:45.8%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/preview-assets/shell.css</td><td class="num">12.56 KB</td><td class="num">12.56 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:76.6%"></span><span class="bar head" style="inline-size:76.6%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/preview-assets/tokens.js</td><td class="num">1.50 KB</td><td class="num">1.50 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:59.4%"></span><span class="bar head" style="inline-size:59.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/styles/base.css</td><td class="num">159.36 KB</td><td class="num">159.36 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:97.2%"></span><span class="bar head" style="inline-size:97.2%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/styles/deck.css</td><td class="num">66.21 KB</td><td class="num">66.21 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:90.1%"></span><span class="bar head" style="inline-size:90.1%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/styles/font.css</td><td class="num">3.59 KB</td><td class="num">3.59 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:66.5%"></span><span class="bar head" style="inline-size:66.5%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/styles/notes.css</td><td class="num">6.01 KB</td><td class="num">6.01 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:70.7%"></span><span class="bar head" style="inline-size:70.7%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/styles/print.css</td><td class="num">20.41 KB</td><td class="num">20.41 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:80.5%"></span><span class="bar head" style="inline-size:80.5%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/styles/prism-command-line.css</td><td class="num">0.93 KB</td><td class="num">0.93 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:55.5%"></span><span class="bar head" style="inline-size:55.5%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/styles/prism-dark.css</td><td class="num">6.62 KB</td><td class="num">6.62 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:71.4%"></span><span class="bar head" style="inline-size:71.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/styles/prism-light.css</td><td class="num">6.62 KB</td><td class="num">6.62 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:71.4%"></span><span class="bar head" style="inline-size:71.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/styles/prism-toolbar.css</td><td class="num">1.53 KB</td><td class="num">1.53 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:59.6%"></span><span class="bar head" style="inline-size:59.6%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/styles/prism-treeview.css</td><td class="num">7.92 KB</td><td class="num">7.92 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:72.9%"></span><span class="bar head" style="inline-size:72.9%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/styles/shell.css</td><td class="num">33.44 KB</td><td class="num">33.44 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:84.5%"></span><span class="bar head" style="inline-size:84.5%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">components/theme/index.html</td><td class="num">128.35 KB</td><td class="num">128.35 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:95.4%"></span><span class="bar head" style="inline-size:95.4%"></span></td></tr><tr><td><span class="dot unchanged" title="unchanged"></span><span class="sr-only">unchanged</span></td><td class="file-cell">index.html</td><td class="num">78.73 KB</td><td class="num">78.73 KB</td><td class="num"><span class="delta same">—</span></td><td class="chart" aria-hidden="true"><span class="bar base" style="inline-size:91.5%"></span><span class="bar head" style="inline-size:91.5%"></span></td></tr></tbody></table></div></div></div>
+<div role="tabpanel" id="panel-code" aria-labelledby="tab-code" hidden="until-found"><div class="panel"><div class="layout"><nav class="filelist" aria-label="Changed files"><ul><li><a href="#f-0"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/</span><span class="name">404.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-1"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/examples/document/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-2"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/examples/glossary/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-3"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/examples/home/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-4"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/examples/practice-index/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-5"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/examples/practice/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-6"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/examples/schedule/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+2</span> <span class="del">−2</span></span></a></li><li><a href="#f-7"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/frames/site/masthead/booking-link/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-8"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/frames/site/masthead/default/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-9"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/frames/site/masthead/one-column-menu/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-10"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/frames/site/masthead/two-column-menu/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-11"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/frames/site/schedule-overview/default/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-12"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/frames/site/schedule-overview/short-dates/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-13"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/frames/site/schedule-overview/sticky-row/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-14"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/lessons/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-15"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/lessons/week-1/day-1/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-16"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/lessons/week-1/day-2/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-17"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/lessons/week-2/day-1/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-18"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/lessons/week-2/day-2/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-19"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/lessons/week-3/day-1/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-20"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/lessons/week-3/day-2/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-21"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/practice/algorithm-basics/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li><li><a href="#f-22"><span class="dot modified" title="modified"></span><span class="path"><bdi><span class="dir">website/_site/components/practice/binary-basics/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></a></li></ul></nav><div class="main code-main" data-view="unified">
+<div class="toolbar" role="toolbar" aria-label="Diff options">
+<div class="segmented" role="group" aria-label="Diff layout"><button type="button" data-view="unified" aria-pressed="true">Unified</button><button type="button" data-view="split" aria-pressed="false">Split</button></div>
+<span class="spacer"></span>
+<button type="button" class="ghost" data-action="collapse">Collapse all</button>
+</div>
+<noscript><p class="note">Diffs are drawn by script. Enable JavaScript to see them.</p></noscript>
+<section class="file" id="f-0"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/</span><span class="name">404.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -430,7 +430,7 @@","o":430,"n":430,"l":["           \u003cp class=\"meta separators\">","             \u003cspan>Tuesday &amp; Thursday\u003c/span>","             \u003cspan>10:00AM–11:15AM\u003c/span>","-            \u003cspan>Science Hall 210\u003c/span>","+            \u003cspan>Science Hall 101\u003c/span>","           \u003c/p>","         \u003c/div>","         \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[31,34],"4":[31,34]}}]</script></div></details></section><section class="file" id="f-1"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/examples/document/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -430,7 +430,7 @@","o":430,"n":430,"l":["           \u003cp class=\"meta separators\">","             \u003cspan>Tuesday &amp; Thursday\u003c/span>","             \u003cspan>10:00AM–11:15AM\u003c/span>","-            \u003cspan>Science Hall 210\u003c/span>","+            \u003cspan>Science Hall 101\u003c/span>","           \u003c/p>","         \u003c/div>","         \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[31,34],"4":[31,34]}}]</script></div></details></section><section class="file" id="f-2"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/examples/glossary/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -1038,7 +1038,7 @@","o":1038,"n":1038,"l":["           \u003cp class=\"meta separators\">","             \u003cspan>Tuesday &amp; Thursday\u003c/span>","             \u003cspan>10:00AM–11:15AM\u003c/span>","-            \u003cspan>Science Hall 210\u003c/span>","+            \u003cspan>Science Hall 101\u003c/span>","           \u003c/p>","         \u003c/div>","         \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[31,34],"4":[31,34]}}]</script></div></details></section><section class="file" id="f-3"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/examples/home/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -1593,7 +1593,7 @@","o":1593,"n":1593,"l":["           \u003cp class=\"meta separators\">","             \u003cspan>Tuesday &amp; Thursday\u003c/span>","             \u003cspan>10:00AM–11:15AM\u003c/span>","-            \u003cspan>Science Hall 210\u003c/span>","+            \u003cspan>Science Hall 101\u003c/span>","           \u003c/p>","         \u003c/div>","         \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[31,34],"4":[31,34]}}]</script></div></details></section><section class="file" id="f-4"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/examples/practice-index/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -430,7 +430,7 @@","o":430,"n":430,"l":["           \u003cp class=\"meta separators\">","             \u003cspan>Tuesday &amp; Thursday\u003c/span>","             \u003cspan>10:00AM–11:15AM\u003c/span>","-            \u003cspan>Science Hall 210\u003c/span>","+            \u003cspan>Science Hall 101\u003c/span>","           \u003c/p>","         \u003c/div>","         \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[31,34],"4":[31,34]}}]</script></div></details></section><section class="file" id="f-5"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/examples/practice/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -1377,7 +1377,7 @@","o":1377,"n":1377,"l":["           \u003cp class=\"meta separators\">","             \u003cspan>Tuesday &amp; Thursday\u003c/span>","             \u003cspan>10:00AM–11:15AM\u003c/span>","-            \u003cspan>Science Hall 210\u003c/span>","+            \u003cspan>Science Hall 101\u003c/span>","           \u003c/p>","         \u003c/div>","         \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[31,34],"4":[31,34]}}]</script></div></details></section><section class="file" id="f-6"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/examples/schedule/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+2</span> <span class="del">−2</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -1011,7 +1011,7 @@","o":1011,"n":1011,"l":["           \u003cp class=\"meta separators\">","             \u003cspan>Tuesday &amp; Thursday\u003c/span>","             \u003cspan>10:00AM–11:15AM\u003c/span>","-            \u003cspan>Science Hall 210\u003c/span>","+            \u003cspan>Science Hall 101\u003c/span>","           \u003c/p>","         \u003c/div>","         \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[31,34],"4":[31,34]}},{"h":"@@ -1033,7 +1033,7 @@","o":1033,"n":1033,"l":["           \u003cp class=\"meets\">","             \u003cspan>Tuesday &amp; Thursday\u003c/span>","             \u003cspan>10:00AM–11:15AM\u003c/span>","-            \u003cspan>Science Hall 210\u003c/span>","+            \u003cspan>Science Hall 101\u003c/span>","           \u003c/p>"," ","           \u003csection aria-labelledby=\"schedule-key-dates\" class=\"key-dates\">"],"p":[[3,4]],"m":{"3":[31,34],"4":[31,34]}}]</script></div></details></section><section class="file" id="f-7"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/frames/site/masthead/booking-link/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -315,7 +315,7 @@","o":315,"n":315,"l":["             \u003cp class=\"meta separators\">","               \u003cspan>Tuesday &amp; Thursday\u003c/span>","               \u003cspan>10:00AM–11:15AM\u003c/span>","-              \u003cspan>Science Hall 210\u003c/span>","+              \u003cspan>Science Hall 101\u003c/span>","             \u003c/p>","             \u003cp class=\"booking\">","               \u003ca href=\"https://calendar.example.edu/appointments/sam\">Book an appointment\u003c/a>"],"p":[[3,4]],"m":{"3":[33,36],"4":[33,36]}}]</script></div></details></section><section class="file" id="f-8"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/frames/site/masthead/default/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -315,7 +315,7 @@","o":315,"n":315,"l":["             \u003cp class=\"meta separators\">","               \u003cspan>Tuesday &amp; Thursday\u003c/span>","               \u003cspan>10:00AM–11:15AM\u003c/span>","-              \u003cspan>Science Hall 210\u003c/span>","+              \u003cspan>Science Hall 101\u003c/span>","             \u003c/p>","           \u003c/div>","           \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[33,36],"4":[33,36]}}]</script></div></details></section><section class="file" id="f-9"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/frames/site/masthead/one-column-menu/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -315,7 +315,7 @@","o":315,"n":315,"l":["             \u003cp class=\"meta separators\">","               \u003cspan>Tuesday &amp; Thursday\u003c/span>","               \u003cspan>10:00AM–11:15AM\u003c/span>","-              \u003cspan>Science Hall 210\u003c/span>","+              \u003cspan>Science Hall 101\u003c/span>","             \u003c/p>","           \u003c/div>","           \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[33,36],"4":[33,36]}}]</script></div></details></section><section class="file" id="f-10"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/frames/site/masthead/two-column-menu/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -315,7 +315,7 @@","o":315,"n":315,"l":["             \u003cp class=\"meta separators\">","               \u003cspan>Tuesday &amp; Thursday\u003c/span>","               \u003cspan>10:00AM–11:15AM\u003c/span>","-              \u003cspan>Science Hall 210\u003c/span>","+              \u003cspan>Science Hall 101\u003c/span>","             \u003c/p>","           \u003c/div>","           \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[33,36],"4":[33,36]}}]</script></div></details></section><section class="file" id="f-11"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/frames/site/schedule-overview/default/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -304,7 +304,7 @@","o":304,"n":304,"l":["         \u003cp class=\"meets\">","           \u003cspan>Tuesday &amp; Thursday\u003c/span>","           \u003cspan>10:00AM–11:15AM\u003c/span>","-          \u003cspan>Science Hall 210\u003c/span>","+          \u003cspan>Science Hall 101\u003c/span>","         \u003c/p>"," ","         \u003csection aria-labelledby=\"schedule-key-dates\" class=\"key-dates\">"],"p":[[3,4]],"m":{"3":[29,32],"4":[29,32]}}]</script></div></details></section><section class="file" id="f-12"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/frames/site/schedule-overview/short-dates/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -304,7 +304,7 @@","o":304,"n":304,"l":["         \u003cp class=\"meets\">","           \u003cspan>Tuesday &amp; Thursday\u003c/span>","           \u003cspan>10:00AM–11:15AM\u003c/span>","-          \u003cspan>Science Hall 210\u003c/span>","+          \u003cspan>Science Hall 101\u003c/span>","         \u003c/p>"," ","         \u003csection aria-labelledby=\"schedule-key-dates\" class=\"key-dates\">"],"p":[[3,4]],"m":{"3":[29,32],"4":[29,32]}}]</script></div></details></section><section class="file" id="f-13"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/frames/site/schedule-overview/sticky-row/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -605,7 +605,7 @@","o":605,"n":605,"l":["           \u003cp class=\"meets\">","             \u003cspan>Tuesday &amp; Thursday\u003c/span>","             \u003cspan>10:00AM–11:15AM\u003c/span>","-            \u003cspan>Science Hall 210\u003c/span>","+            \u003cspan>Science Hall 101\u003c/span>","           \u003c/p>"," ","           \u003csection aria-labelledby=\"schedule-key-dates\" class=\"key-dates\">"],"p":[[3,4]],"m":{"3":[31,34],"4":[31,34]}}]</script></div></details></section><section class="file" id="f-14"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/lessons/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -495,7 +495,7 @@","o":495,"n":495,"l":["           \u003cp class=\"meta separators\">","             \u003cspan>Tuesday &amp; Thursday\u003c/span>","             \u003cspan>10:00AM–11:15AM\u003c/span>","-            \u003cspan>Science Hall 210\u003c/span>","+            \u003cspan>Science Hall 101\u003c/span>","           \u003c/p>","         \u003c/div>","         \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[31,34],"4":[31,34]}}]</script></div></details></section><section class="file" id="f-15"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/lessons/week-1/day-1/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -441,7 +441,7 @@","o":441,"n":441,"l":["           \u003cp class=\"meta separators\">","             \u003cspan>Tuesday &amp; Thursday\u003c/span>","             \u003cspan>10:00AM–11:15AM\u003c/span>","-            \u003cspan>Science Hall 210\u003c/span>","+            \u003cspan>Science Hall 101\u003c/span>","           \u003c/p>","         \u003c/div>","         \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[31,34],"4":[31,34]}}]</script></div></details></section><section class="file" id="f-16"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/lessons/week-1/day-2/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -441,7 +441,7 @@","o":441,"n":441,"l":["           \u003cp class=\"meta separators\">","             \u003cspan>Tuesday &amp; Thursday\u003c/span>","             \u003cspan>10:00AM–11:15AM\u003c/span>","-            \u003cspan>Science Hall 210\u003c/span>","+            \u003cspan>Science Hall 101\u003c/span>","           \u003c/p>","         \u003c/div>","         \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[31,34],"4":[31,34]}}]</script></div></details></section><section class="file" id="f-17"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/lessons/week-2/day-1/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -441,7 +441,7 @@","o":441,"n":441,"l":["           \u003cp class=\"meta separators\">","             \u003cspan>Tuesday &amp; Thursday\u003c/span>","             \u003cspan>10:00AM–11:15AM\u003c/span>","-            \u003cspan>Science Hall 210\u003c/span>","+            \u003cspan>Science Hall 101\u003c/span>","           \u003c/p>","         \u003c/div>","         \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[31,34],"4":[31,34]}}]</script></div></details></section><section class="file" id="f-18"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/lessons/week-2/day-2/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -441,7 +441,7 @@","o":441,"n":441,"l":["           \u003cp class=\"meta separators\">","             \u003cspan>Tuesday &amp; Thursday\u003c/span>","             \u003cspan>10:00AM–11:15AM\u003c/span>","-            \u003cspan>Science Hall 210\u003c/span>","+            \u003cspan>Science Hall 101\u003c/span>","           \u003c/p>","         \u003c/div>","         \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[31,34],"4":[31,34]}}]</script></div></details></section><section class="file" id="f-19"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/lessons/week-3/day-1/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -441,7 +441,7 @@","o":441,"n":441,"l":["           \u003cp class=\"meta separators\">","             \u003cspan>Tuesday &amp; Thursday\u003c/span>","             \u003cspan>10:00AM–11:15AM\u003c/span>","-            \u003cspan>Science Hall 210\u003c/span>","+            \u003cspan>Science Hall 101\u003c/span>","           \u003c/p>","         \u003c/div>","         \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[31,34],"4":[31,34]}}]</script></div></details></section><section class="file" id="f-20"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/lessons/week-3/day-2/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -441,7 +441,7 @@","o":441,"n":441,"l":["           \u003cp class=\"meta separators\">","             \u003cspan>Tuesday &amp; Thursday\u003c/span>","             \u003cspan>10:00AM–11:15AM\u003c/span>","-            \u003cspan>Science Hall 210\u003c/span>","+            \u003cspan>Science Hall 101\u003c/span>","           \u003c/p>","         \u003c/div>","         \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[31,34],"4":[31,34]}}]</script></div></details></section><section class="file" id="f-21"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/practice/algorithm-basics/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -430,7 +430,7 @@","o":430,"n":430,"l":["           \u003cp class=\"meta separators\">","             \u003cspan>Tuesday &amp; Thursday\u003c/span>","             \u003cspan>10:00AM–11:15AM\u003c/span>","-            \u003cspan>Science Hall 210\u003c/span>","+            \u003cspan>Science Hall 101\u003c/span>","           \u003c/p>","         \u003c/div>","         \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[31,34],"4":[31,34]}}]</script></div></details></section><section class="file" id="f-22"><details open><summary><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pill modified">modified</span><span class="path"><bdi><span class="dir">website/_site/components/practice/binary-basics/</span><span class="name">index.html</span></bdi></span><span class="meta"><span class="add">+1</span> <span class="del">−1</span></span></summary><div class="diff-scroll"><script type="application/json">[{"h":"@@ -430,7 +430,7 @@","o":430,"n":430,"l":["           \u003cp class=\"meta separators\">","             \u003cspan>Tuesday &amp; Thursday\u003c/span>","             \u003cspan>10:00AM–11:15AM\u003c/span>","-            \u003cspan>Science Hall 210\u003c/span>","+            \u003cspan>Science Hall 101\u003c/span>","           \u003c/p>","         \u003c/div>","         \u003cdiv class=\"links\">"],"p":[[3,4]],"m":{"3":[31,34],"4":[31,34]}}]</script></div></details></section></div></div></div></div>
+</div>
+</main>
+<footer class="wrap footer">Generated by <a href="https://github.com/allonsy-studio/actions-file-diff">actions-file-diff</a></footer>
+<script>
+/**
+ * SPDX-License-Identifier: MPL-2.0
+ * Copyright 2025 Allons-y Studio
+ */
+
+/* Browser script for the visual diff page (inlined by page.js). */
+(() => {
+	const $ = (sel, root = document) => root.querySelector(sel);
+	const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+	const store = {
+		get(key) {
+			try {
+				return localStorage.getItem(`file-diff:${key}`);
+			} catch {
+				return null;
+			}
+		},
+		set(key, value) {
+			try {
+				localStorage.setItem(`file-diff:${key}`, value);
+			} catch {
+				// Storage blocked; the choice still applies to this view.
+			}
+		},
+	};
+
+	const code = $(".code-main");
+
+	/** Index an arrow, Home or End key moves to in a horizontal list, or undefined for other keys. */
+	function targetIndex(key, i, length, rtl) {
+		const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[key];
+		if (step) return (i + step + length) % length;
+		if (key === "Home") return 0;
+		if (key === "End") return length - 1;
+		return undefined;
+	}
+
+	/* ---- Tabs: selection follows focus, roving tabindex ------------------ */
+	const tablist = $('[role="tablist"]');
+	const tabs = $$('[role="tab"]', tablist);
+	const panelFor = (tab) => document.getElementById(tab.id.replace(/^tab-/, "panel-"));
+
+	function selectTab(tab, { focus = false, push = true } = {}) {
+		tabs.forEach((t) => {
+			const on = t === tab;
+			t.setAttribute("aria-selected", String(on));
+			t.tabIndex = on ? 0 : -1;
+			const panel = panelFor(t);
+			if (on) panel.removeAttribute("hidden");
+			else panel.setAttribute("hidden", "until-found");
+		});
+		if (focus) tab.focus();
+		tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+		if (push) history.replaceState(null, "", `#${tab.id.slice(4)}`);
+	}
+
+	tablist.addEventListener("click", (e) => {
+		const tab = e.target.closest('[role="tab"]');
+		if (tab) selectTab(tab);
+	});
+	tablist.addEventListener("keydown", (e) => {
+		const i = tabs.indexOf(document.activeElement);
+		const next = i < 0 ? undefined : targetIndex(e.key, i, tabs.length, getComputedStyle(tablist).direction === "rtl");
+		if (next === undefined) return;
+		e.preventDefault();
+		selectTab(tabs[next], { focus: true });
+	});
+	// Find-in-page revealed a hidden panel: select its tab.
+	$$('[role="tabpanel"]').forEach((panel) =>
+		panel.addEventListener("beforematch", () => {
+			const tab = document.getElementById(panel.getAttribute("aria-labelledby"));
+			if (tab) selectTab(tab, { push: false });
+		}),
+	);
+
+	/** Shows the tab holding an element, then scrolls to it. */
+	function reveal(el) {
+		const panel = el.closest('[role="tabpanel"]');
+		const tab = panel && document.getElementById(panel.getAttribute("aria-labelledby"));
+		if (tab && tab.getAttribute("aria-selected") !== "true") selectTab(tab, { push: false });
+		const details = el.querySelector("details");
+		if (details) {
+			details.open = true;
+			renderFile(el);
+		}
+		el.scrollIntoView({ block: "start" });
+	}
+
+	document.addEventListener("click", (e) => {
+		const link = e.target.closest('a[href^="#f-"]');
+		if (!link) return;
+		const target = document.getElementById(link.hash.slice(1));
+		if (!target) return;
+		e.preventDefault();
+		reveal(target);
+		history.replaceState(null, "", link.hash);
+	});
+
+	/* ---- Toolbars: one tab stop, arrow keys move (focusgroup fallback) --- */
+	$$('[role="toolbar"]').forEach((bar) => {
+		if ("focusGroup" in HTMLElement.prototype) return bar.setAttribute("focusgroup", "toolbar wrap");
+		const items = () => $$("button", bar);
+		items().forEach((b, i) => (b.tabIndex = i ? -1 : 0));
+		bar.addEventListener("focusin", ({ target }) => {
+			if (items().includes(target)) items().forEach((b) => (b.tabIndex = b === target ? 0 : -1));
+		});
+		bar.addEventListener("keydown", (e) => {
+			const list = items();
+			const i = list.indexOf(document.activeElement);
+			const next = i < 0 ? undefined : targetIndex(e.key, i, list.length, getComputedStyle(bar).direction === "rtl");
+			if (next === undefined) return;
+			e.preventDefault();
+			list[next].focus();
+		});
+	});
+
+	/** Presses one button in a segmented group. */
+	function press(group, button) {
+		$$("button", group).forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+	}
+
+	/* ---- Code: rows are built from JSON when a file opens ----------------- */
+	const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+	const esc = (text) => text.replace(/[&<>"']/g, (c) => ESCAPES[c]);
+
+	/** Escapes a line, wrapping the changed `[start, end, …]` ranges in <mark>. */
+	function markup(text, ranges) {
+		if (!ranges) return esc(text);
+		let out = "";
+		let at = 0;
+		for (let k = 0; k < ranges.length; k += 2) {
+			out += `${esc(text.slice(at, ranges[k]))}<mark>${esc(text.slice(ranges[k], ranges[k + 1]))}</mark>`;
+			at = ranges[k + 1];
+		}
+		return out + esc(text.slice(at));
+	}
+
+	/** Old and new line numbers for every line of a hunk (null where a side has none). */
+	function numbers({ o, n, l }) {
+		let oldNo = o;
+		let newNo = n;
+		return l.map((line) => (line[0] === "-" ? [oldNo++, null] : line[0] === "+" ? [null, newNo++] : line[0] === "\\" ? [null, null] : [oldNo++, newNo++]));
+	}
+
+	const metaRow = (line, cols) => `<tr class="meta"><td colspan="${cols}">${esc(line)}</td></tr>`;
+
+	function unifiedRows(hunk) {
+		const nos = numbers(hunk);
+		const rows = [`<tr class="hunk"><td colspan="3">${esc(hunk.h)}</td></tr>`];
+		hunk.l.forEach((line, i) => {
+			const sign = line[0];
+			if (sign === "\\") return rows.push(metaRow(line, 3));
+			const kind = sign === "-" ? "del" : sign === "+" ? "add" : "ctx";
+			rows.push(`<tr class="${kind}"><td class="ln">${nos[i][0] ?? ""}</td><td class="ln">${nos[i][1] ?? ""}</td><td class="code"><span class="sign">${sign}</span>${markup(line.slice(1), hunk.m[i])}</td></tr>`);
+		});
+		return rows;
+	}
+
+	const EMPTY_CELLS = '<td class="ln empty"></td><td class="code empty"></td>';
+
+	/** Side-by-side rows. Edited line pairs share a row; other changes fill the gaps between them. */
+	function splitRows(hunk) {
+		const nos = numbers(hunk);
+		const pairOf = new Map(hunk.p);
+		const cells = (i, kind, no) => (i < 0 ? EMPTY_CELLS : `<td class="ln ${kind}">${no}</td><td class="code ${kind}">${markup(hunk.l[i].slice(1), hunk.m[i])}</td>`);
+		const rows = [`<tr class="hunk"><td colspan="4">${esc(hunk.h)}</td></tr>`];
+
+		for (let i = 0; i < hunk.l.length; ) {
+			const sign = hunk.l[i][0];
+			if (sign === "\\") {
+				rows.push(metaRow(hunk.l[i++], 4));
+			} else if (sign !== "-" && sign !== "+") {
+				const text = markup(hunk.l[i].slice(1));
+				rows.push(`<tr class="ctx"><td class="ln">${nos[i][0]}</td><td class="code">${text}</td><td class="ln">${nos[i][1]}</td><td class="code">${text}</td></tr>`);
+				i++;
+			} else {
+				const dels = [];
+				const adds = [];
+				const notes = [];
+				while (hunk.l[i]?.[0] === "-") dels.push(i++);
+				while (hunk.l[i]?.[0] === "\\") notes.push(i++);
+				while (hunk.l[i]?.[0] === "+") adds.push(i++);
+
+				const pairs = [];
+				let di = 0;
+				let ai = 0;
+				const fill = (dEnd, aEnd) => {
+					for (let k = 0, n = Math.max(dEnd - di, aEnd - ai); k < n; k++) pairs.push([di + k < dEnd ? dels[di + k] : -1, ai + k < aEnd ? adds[ai + k] : -1]);
+					di = dEnd;
+					ai = aEnd;
+				};
+				dels.forEach((d, dPos) => {
+					const aPos = adds.indexOf(pairOf.get(d));
+					if (aPos < ai) return;
+					fill(dPos, aPos);
+					pairs.push([d, adds[aPos]]);
+					di = dPos + 1;
+					ai = aPos + 1;
+				});
+				fill(dels.length, adds.length);
+
+				pairs.forEach(([d, a]) => rows.push(`<tr>${cells(d, "del", nos[d]?.[0])}${cells(a, "add", nos[a]?.[1])}</tr>`));
+				notes.forEach((n) => rows.push(metaRow(hunk.l[n], 4)));
+			}
+		}
+		return rows;
+	}
+
+	const parsed = new WeakMap();
+
+	/** Builds a file's diff table for the current layout, once per layout. */
+	function renderFile(section) {
+		const scroll = section && $(".diff-scroll", section);
+		if (!scroll || !code) return;
+		const view = code.dataset.view;
+		if (scroll.dataset.view === view) return;
+		if (!parsed.has(scroll)) parsed.set(scroll, JSON.parse($('script[type="application/json"]', scroll).textContent));
+		const rows = parsed.get(scroll).flatMap((hunk) => (view === "split" ? splitRows(hunk) : unifiedRows(hunk)));
+		const table = view === "split" ? `<table class="diff split"><colgroup><col class="ln-col"><col><col class="ln-col"><col></colgroup>${rows.join("")}</table>` : `<table class="diff unified">${rows.join("")}</table>`;
+		$(".rendered", scroll)?.remove();
+		scroll.insertAdjacentHTML("beforeend", `<div class="rendered">${table}</div>`);
+		scroll.dataset.view = view;
+	}
+
+	if (code) {
+		const sections = $$(".file", code);
+		const renderOpen = () => sections.filter((section) => $("details", section).open).forEach(renderFile);
+		const layout = $('[aria-label="Diff layout"]', code);
+		const collapse = $('[data-action="collapse"]', code);
+		const syncCollapse = () => (collapse.textContent = sections.every((section) => $("details", section).open) ? "Collapse all" : "Expand all");
+
+		const setView = (view) => {
+			code.dataset.view = view;
+			press(layout, $(`button[data-view="${view}"]`, code));
+			renderOpen();
+		};
+
+		layout.addEventListener("click", (e) => {
+			const b = e.target.closest("button[data-view]");
+			if (!b) return;
+			setView(b.dataset.view);
+			store.set("view", b.dataset.view);
+		});
+		collapse.addEventListener("click", () => {
+			const open = collapse.textContent.startsWith("Expand");
+			sections.forEach((section) => ($("details", section).open = open));
+			syncCollapse();
+		});
+		// `toggle` doesn't bubble, so listen while it travels down.
+		code.addEventListener(
+			"toggle",
+			(e) => {
+				if (e.target.open) renderFile(e.target.closest(".file"));
+				syncCollapse();
+			},
+			true,
+		);
+
+		setView(store.get("view") === "split" ? "split" : "unified");
+		syncCollapse();
+	}
+
+	/* ---- Visual: modes, sliders, swipe drag, zoom, pager ----------------- */
+	const viewer = $(".viewer");
+	if (viewer) {
+		const items = $$(".image-item", viewer);
+		const listButtons = $$(".filelist button", viewer.parentElement);
+		const modes = $(".modes", viewer);
+		let index = 0;
+
+		const current = () => items[index];
+
+		const FIT_HEIGHT = 420;
+
+		/** Sizes both versions by one scale so stacked modes stay aligned. Fit fills the stage. */
+		function applyZoom() {
+			const item = current();
+			const imgs = $$("img", item);
+			if (!imgs.every((img) => img.complete && img.naturalWidth)) {
+				imgs.forEach((img) => img.addEventListener("load", applyZoom, { once: true }));
+				return;
+			}
+			const zoom = viewer.dataset.zoom;
+			let scale = Number(zoom);
+			if (zoom === "fit") {
+				const stage = $(".stage", item);
+				const pad = parseFloat(getComputedStyle(stage).paddingLeft) * 2;
+				const columns = viewer.dataset.mode === "side" && !item.hasAttribute("data-single") ? 2 : 1;
+				const width = (stage.clientWidth - pad - (columns - 1) * 16) / columns;
+				// The stage has no size while its tab is hidden; the ResizeObserver reruns this once it shows.
+				if (width <= 0) return;
+				const maxW = Math.max(...imgs.map((img) => img.naturalWidth));
+				const maxH = Math.max(...imgs.map((img) => img.naturalHeight));
+				scale = Math.min(width / maxW, FIT_HEIGHT / maxH);
+			}
+			imgs.forEach((img) => {
+				img.style.inlineSize = `${Math.round(img.naturalWidth * scale)}px`;
+				img.classList.toggle("upscaled", scale > 1);
+			});
+		}
+		new ResizeObserver(() => viewer.dataset.zoom === "fit" && applyZoom()).observe(viewer);
+
+		function syncModes() {
+			const single = current().hasAttribute("data-single");
+			$$("button", modes).forEach((b) => {
+				if (b.dataset.mode === "side") return;
+				if (single) b.setAttribute("aria-disabled", "true");
+				else b.removeAttribute("aria-disabled");
+			});
+		}
+
+		function show(i) {
+			index = (i + items.length) % items.length;
+			items.forEach((item, k) => (item.hidden = k !== index));
+			listButtons.forEach((b, k) => (k === index ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+			$(".pager-count", viewer).textContent = `${index + 1} of ${items.length}`;
+			syncModes();
+			applyZoom();
+		}
+
+		// Natural dimensions under each image header.
+		items.forEach((item) =>
+			$$("img", item).forEach((img) => {
+				const write = () => {
+					const out = $(`[data-dims="${img.dataset.side}"]`, item);
+					if (out) out.textContent = `${img.dataset.side} ${img.naturalWidth}×${img.naturalHeight}`;
+				};
+				if (img.complete && img.naturalWidth) write();
+				else img.addEventListener("load", write, { once: true });
+			}),
+		);
+
+		$(".toolbar", viewer).addEventListener("click", (e) => {
+			const b = e.target.closest("button");
+			if (!b || b.getAttribute("aria-disabled") === "true") return;
+			for (const key of ["mode", "bg", "zoom"]) {
+				if (b.dataset[key] === undefined) continue;
+				viewer.dataset[key] = b.dataset[key];
+				press(b.parentElement, b);
+				if (key !== "bg") applyZoom();
+				if (key !== "zoom") store.set(key, b.dataset[key]);
+			}
+		});
+		for (const key of ["mode", "bg"]) {
+			const saved = store.get(key);
+			const b = saved && $(`button[data-${key}="${saved}"]`, viewer);
+			if (b) {
+				viewer.dataset[key] = saved;
+				press(b.parentElement, b);
+			}
+		}
+
+		// Range inputs drive --opacity / --pos; keep the filled track in sync.
+		$$('input[type="range"]', viewer).forEach((input) => {
+			const output = input.nextElementSibling;
+			const sync = () => {
+				const v = Number(input.value);
+				input.style.setProperty("--control-value", v);
+				input.style.setProperty("--attr-min", input.min || 0);
+				input.style.setProperty("--attr-max", input.max || 100);
+				viewer.style.setProperty(input.dataset.control === "opacity" ? "--opacity" : "--pos", input.dataset.control === "opacity" ? v / 100 : `${v}%`);
+				output.textContent = `${v}%`;
+			};
+			input.addEventListener("input", sync);
+			sync();
+		});
+
+		// Drag directly on the image in swipe mode.
+		const swipeInput = $('input[data-control="pos"]', viewer);
+		items.forEach((item) => {
+			const layers = $(".layers", item);
+			const move = (e) => {
+				const box = layers.getBoundingClientRect();
+				swipeInput.value = String(Math.round(Math.min(100, Math.max(0, ((e.clientX - box.left) / box.width) * 100))));
+				swipeInput.dispatchEvent(new Event("input"));
+			};
+			layers.addEventListener("pointerdown", (e) => {
+				if (viewer.dataset.mode !== "swipe" || item.hasAttribute("data-single")) return;
+				layers.setPointerCapture(e.pointerId);
+				move(e);
+				layers.addEventListener("pointermove", move);
+				// Fires after pointerup and pointercancel alike, so the listener never outlives the drag.
+				layers.addEventListener("lostpointercapture", () => layers.removeEventListener("pointermove", move), { once: true });
+			});
+		});
+
+		listButtons.forEach((b, k) => b.addEventListener("click", () => show(k)));
+		$$("[data-step]", viewer).forEach((b) => b.addEventListener("click", () => show(index + Number(b.dataset.step))));
+		document.addEventListener("keydown", (e) => {
+			if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+			if ($("#panel-visual")?.hidden || e.target.closest("input, textarea, select, [contenteditable]")) return;
+			if (e.key === "j" || e.key === "k") show(index + (e.key === "j" ? 1 : -1));
+		});
+
+		show(0);
+	}
+
+	/* ---- Open the tab or file named in the URL ---------------------------- */
+	const initial = location.hash.slice(1);
+	const initialTab = document.getElementById(`tab-${initial}`);
+	if (initialTab) selectTab(initialTab, { push: false });
+	else if (initial && document.getElementById(initial)) reveal(document.getElementById(initial));
+})();
+
+</script>
+</body>
+</html>
