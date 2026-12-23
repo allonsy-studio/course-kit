@@ -30,7 +30,13 @@
  * @property {string} name lowercase words joined by hyphens
  * @property {string} title
  * @property {string} [description]
- * @property {(context: PluginContext, args: Record<string, unknown>) => unknown} run
+ * @property {(context: PluginContext, args: Record<string, unknown>) => CommandResult | void | Promise<CommandResult | void>} run
+ */
+
+/**
+ * @typedef {object} CommandResult what a command hands back; the kit checks it and drops anything else
+ * @property {string} [message] one sentence for the instructor, such as "Made grades.csv for CS 210."
+ * @property {OutputFile[]} [files] files for the instructor to save or upload
  */
 
 /**
@@ -131,17 +137,17 @@
 
 /**
  * @typedef {"on" | "off" | "missing" | "incompatible" | "broken"} PluginState
- * - on: enabled and loaded
- * - off: installed, not enabled; its code was not run
- * - missing: listed in course-kit.json but not installed
+ * - on: listed in course-kit.json and loaded
+ * - off: installed but not listed; its code was not run
+ * - missing: listed but not installed
  * - incompatible: written for another plugin API version
  * - broken: enabled, but its manifest or module has problems
  */
 
 /**
- * @typedef {object} PluginStatus one plugin in course-kit.json, as the Settings page lists it
+ * @typedef {object} PluginStatus one plugin, as the Settings page lists it
  * @property {string} name npm package name
- * @property {boolean} enabled as course-kit.json says
+ * @property {boolean} enabled listed in course-kit.json
  * @property {PluginState} state
  * @property {string} [id]
  * @property {string} [title]

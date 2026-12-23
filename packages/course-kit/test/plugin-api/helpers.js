@@ -29,7 +29,7 @@ export const CANVAS = SAMPLES.canvas[0];
  * A throwaway sample workspace with sample plugins installed in its node_modules.
  * @param {object} options
  * @param {(keyof typeof SAMPLES)[]} [options.installed] installed and in package.json
- * @param {{ name: string, enabled: boolean }[]} [options.listed] course-kit.json `plugins`
+ * @param {string[]} [options.listed] course-kit.json `plugins`, the ones that are on
  */
 export async function pluginWorkspace({ installed = [], listed = [] } = {}) {
 	const root = await copyFixture();

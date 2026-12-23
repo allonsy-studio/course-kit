@@ -17,7 +17,7 @@ export default {
 		{
 			name: "summary",
 			title: "Summarize offerings",
-			run: (context, args) => ({ plugin: context.plugin.id, offerings: context.data.offerings().length, lateDays: context.settings(args.scope).lateDays }),
+			run: (context, args) => ({ message: `${context.plugin.id}: ${context.data.offerings().length} offerings, ${context.settings(args.scope).lateDays} late days` }),
 		},
 		{
 			name: "tamper",

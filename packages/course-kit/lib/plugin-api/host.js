@@ -10,6 +10,7 @@ import { createDataApi } from "./data.js";
 import { resolvePluginSettings } from "./settings.js";
 
 /** @typedef {import("./types.js").Command} Command */
+/** @typedef {import("./types.js").CommandResult} CommandResult */
 /** @typedef {import("./types.js").DataApi} DataApi */
 /** @typedef {import("./types.js").FeedbackRow} FeedbackRow */
 /** @typedef {import("./types.js").GradeRow} GradeRow */
@@ -76,17 +77,24 @@ export function createContext(workspace, plugin, data = createDataApi(workspace)
 }
 
 /**
- * Runs a plugin command by its full name, such as "grading:export".
+ * Runs a plugin command by its full name, such as "grading:export", and checks what it hands
+ * back: a message and files, nothing else.
  * @param {Workspace} workspace
  * @param {readonly LoadedPlugin[]} plugins
  * @param {string} name `<id>:<command>`
  * @param {Record<string, unknown>} [args]
- * @returns {Promise<unknown>} what the command returns
+ * @returns {Promise<CommandResult>}
  */
 export async function runCommand(workspace, plugins, name, args = {}) {
 	const found = collectContributions(plugins).commands.get(name);
-	if (!found) throw new Error(`No command "${name}". Is its plugin enabled?`);
-	return found.command.run(createContext(workspace, found.plugin), args);
+	if (!found) throw new Error(`No command "${name}". Is its plugin turned on?`);
+	const { plugin } = found;
+	const result = /** @type {unknown} */ (await found.command.run(createContext(workspace, plugin), structuredClone(args)));
+	if (result === undefined) return {};
+	const r = /** @type {Partial<CommandResult>} */ (result);
+	if (typeof r !== "object" || r === null || (r.message !== undefined && typeof r.message !== "string") || (r.files !== undefined && !Array.isArray(r.files)))
+		throw new Error(`${plugin.name} returned something other than a message and a list of files from "${name}".`);
+	return { ...(r.message && { message: r.message }), ...(r.files && { files: r.files.map((file) => checkFile(plugin, file)) }) };
 }
 
 /**
@@ -161,16 +169,18 @@ function exportTarget(workspace, offeringId) {
 }
 
 /**
- * Checks a file a plugin made.
+ * Checks a file any plugin made: a plain file name with no folder, data, a media type and
+ * instructions. Returns only those fields.
  * @param {LoadedPlugin} plugin
  * @param {unknown} file
  * @returns {OutputFile}
  */
-function checkOutput(plugin, file) {
+export function checkFile(plugin, file) {
 	const f = /** @type {Partial<OutputFile> | undefined} */ (file);
 	const ok = f && text(f.name) && path.basename(/** @type {string} */ (f.name)) === f.name && (typeof f.data === "string" || f.data instanceof Uint8Array) && text(f.mediaType) && Array.isArray(f.instructions);
 	if (!ok) throw new Error(`${plugin.name} returned a file without a plain file name, data, media type and instructions.`);
-	return /** @type {OutputFile} */ (f);
+	const { name, data, mediaType, instructions } = /** @type {OutputFile} */ (f);
+	return { name, data, mediaType, instructions: instructions.map(String) };
 }
 
 /**
@@ -186,7 +196,7 @@ export async function writeGrades(workspace, plugin, { offeringId, assignments, 
 	if (!write) throw new Error(`${plugin.name} cannot write grades.`);
 	const target = exportTarget(workspace, offeringId);
 	const rows = grades.map(({ lmsUserId, assignmentId, score, excused }) => ({ lmsUserId, assignmentId, score, ...(excused && { excused }) }));
-	return checkOutput(plugin, await write({ ...target, ...(template && { template }), assignments: structuredClone(assignments), grades: rows }));
+	return checkFile(plugin, await write({ ...target, ...(template && { template }), assignments: structuredClone(assignments), grades: rows }));
 }
 
 /**
@@ -203,5 +213,5 @@ export async function writeFeedback(workspace, plugin, { offeringId, assignments
 	const rows = feedback.map(({ lmsUserId, assignmentId, text: body }) => ({ lmsUserId, assignmentId, text: body }));
 	const files = await write({ ...target, ...(template && { template }), assignments: structuredClone(assignments), feedback: rows });
 	if (!Array.isArray(files)) throw new Error(`${plugin.name} did not return a list of files.`);
-	return files.map((file) => checkOutput(plugin, file));
+	return files.map((file) => checkFile(plugin, file));
 }

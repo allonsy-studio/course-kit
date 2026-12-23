@@ -2,32 +2,39 @@
 
 Features beyond running a course site ship as plugins on top of core: the student website, grading and LMS support so far. A plugin is an npm package. The kit reads its `package.json` to list it, and runs its code only once the instructor turns it on in `course-kit.json`.
 
-A plugin is code running on the instructor's computer. The kit gives it read-only copies of the data and no file paths, but it cannot sandbox it, so install only plugins you trust.
+A plugin is code running on the instructor's computer. The kit cannot sandbox it, so install only plugins you trust. What the kit does is the same for every plugin: see [What every plugin gets, and what the kit checks](#what-every-plugin-gets-and-what-the-kit-checks).
 
 ## Turning plugins on
 
-Install the package in the workspace, then list it in `course-kit.json`. A listed plugin stays off until `enabled` is `true`.
+Install the package in the workspace, then list it in `course-kit.json`. A listed plugin is on. To turn it off, take it out of the list; its settings stay, so listing it again brings them back.
 
 ```json
 {
-	"plugins": [
-		{ "name": "@allons-y/course-kit-grading", "enabled": true },
-		{ "name": "@allons-y/course-kit-canvas", "enabled": false }
-	]
+	"plugins": ["@allons-y/course-kit-grading", "@allons-y/course-kit-canvas"]
 }
 ```
 
-The Settings page shows each listed plugin with one of these states:
+The Settings page shows every plugin with one of these states:
 
 | State | Meaning |
 | --- | --- |
-| `on` | Enabled and loaded |
-| `off` | Installed, not enabled. Its code has not run. |
+| `on` | Listed and loaded |
+| `off` | Installed but not listed. Its code has not run. |
 | `missing` | Listed but not installed |
 | `incompatible` | Written for another plugin API version |
-| `broken` | Enabled, but its `package.json` or definition has a problem. The message says which. |
+| `broken` | Listed, but its `package.json` or definition has a problem. The message says which. |
 
-One broken plugin never stops the others from loading. Installed plugins that `course-kit.json` does not list yet show up as well, so they can be turned on with one click.
+One broken plugin never stops the others from loading.
+
+## What every plugin gets, and what the kit checks
+
+These rules hold for every plugin, whatever it adds.
+
+- **Only what it needs.** A plugin reads data only through the [read-only data API](#what-a-plugin-can-read): frozen copies, with no file paths and no student names or emails. An [LMS plugin](#lms-plugins) gets LMS user IDs and scores, never names.
+- **Nothing runs until it is on.** The kit reads an off plugin's `package.json` and nothing else.
+- **Paths stay inside the package.** Every entry, page, folder and component glob must resolve inside the plugin's own folder.
+- **Everything it hands back is checked.** A command returns at most a `message` and a list of `files`; anything else is dropped. Every file needs a plain file name with no folder, its data, a media type and upload instructions. Settings values are checked against the plugin's schema, and roster rows against the LMS contract.
+- **Student data stays local.** Files a plugin reads or makes stay on the instructor's computer, and every export shows the FERPA warning.
 
 ## Writing a plugin
 
@@ -79,7 +86,7 @@ export default definePlugin({
 | `settings` | JSON Schema properties, each with `default`, `title` and `description`. They join the [settings cascade](workspace.md#settings-cascade) as `<id>.<key>`, such as `grading.lateDays`, so a college pack can set and lock them like core settings. The Settings page shows them under the plugin's title. |
 | `schemas` | JSON Schemas for the plugin's own data files. A `$ref` to `/schemas/workspace/common.schema.json` reuses the kit's IDs, dates and other building blocks. |
 | `migrations` | A folder of numbered SQL migrations for the plugin's tables in the private database. Name every table with the plugin ID first, such as `grading_score`. |
-| `commands` | Run from the dashboard or as `course-kit <id>:<name>`. `run` gets a [context](#what-a-plugin-can-read) and the arguments. |
+| `commands` | Run from the dashboard or as `course-kit <id>:<name>`. `run` gets a [context](#what-a-plugin-can-read) and the arguments, and returns `{ message, files }` or nothing. |
 | `pages` | Browser modules served on localhost at `/plugins/<id>/<path>`. They never go into a published site. `nav` lists the page under a side-menu group. |
 | `components` | WebC component globs, for the student website. |
 | `skills` | A folder of skills that read course data and never publish to students. |
@@ -126,7 +133,7 @@ export default definePlugin({
 | `writeGrades(request)` | Gets the offering's ID and section, the LMS, the assignments, the downloaded `template` file when there is one, and one `{ lmsUserId, assignmentId, score }` per grade. Returns one file: `{ name, data, mediaType, instructions }`. |
 | `writeFeedback(request)` | The same, with `{ lmsUserId, assignmentId, text }` rows. Returns a list of files. |
 
-The kit passes an LMS plugin only what it needs: LMS user IDs, never student names or emails, and no file paths. It checks every row and file the plugin returns. Files the plugin reads and makes hold student data, so they stay on the instructor's computer and every export shows the FERPA warning.
+Like every plugin, an LMS plugin gets only what it needs and has everything it returns checked; see [What every plugin gets, and what the kit checks](#what-every-plugin-gets-and-what-the-kit-checks).
 
 ## Hosting plugins from code
 

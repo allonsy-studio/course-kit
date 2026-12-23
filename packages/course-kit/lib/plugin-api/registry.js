@@ -9,36 +9,24 @@ import { FILES, saveFile } from "../workspace/files.js";
 /** @typedef {import("../workspace/types.js").WorkspaceConfig} WorkspaceConfig */
 
 /**
- * Whether course-kit.json turns a plugin on. Off until enabled.
+ * Whether a plugin is on: listed in course-kit.json.
  * @param {WorkspaceConfig} config
  * @param {string} name npm package name
  */
-export const isEnabled = (config, name) => (config.plugins ?? []).some((p) => p.name === name && p.enabled);
+export const isEnabled = (config, name) => (config.plugins ?? []).includes(name);
 
 /**
- * course-kit.json with a plugin turned on or off. A plugin not yet listed is added at the end.
- * Returns a new object and leaves the given one as it was.
+ * course-kit.json with a plugin turned on (added to the list) or off (taken out). Its settings
+ * stay in the settings files, so turning it on again brings them back. Returns a new object.
  * @param {WorkspaceConfig} config
  * @param {string} name npm package name
  * @param {boolean} enabled
  * @returns {WorkspaceConfig}
  */
 export function setPluginEnabled(config, name, enabled) {
-	const plugins = config.plugins ?? [];
-	const listed = plugins.some((p) => p.name === name);
-	return { ...config, plugins: listed ? plugins.map((p) => (p.name === name ? { ...p, enabled } : p)) : [...plugins, { name, enabled }] };
-}
-
-/**
- * course-kit.json without a plugin, for after it is uninstalled. Its settings stay in the
- * settings files, so installing it again brings them back.
- * @param {WorkspaceConfig} config
- * @param {string} name
- * @returns {WorkspaceConfig}
- */
-export function removePlugin(config, name) {
-	const { plugins, ...rest } = config;
-	const kept = (plugins ?? []).filter((p) => p.name !== name);
+	const { plugins = [], ...rest } = config;
+	const kept = plugins.filter((p) => p !== name);
+	if (enabled) kept.push(name);
 	return kept.length ? { ...rest, plugins: kept } : rest;
 }
 

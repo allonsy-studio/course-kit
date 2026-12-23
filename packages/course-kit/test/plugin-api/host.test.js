@@ -27,7 +27,7 @@ const OFFERING = "cs-210-spring-2027-01-wpr894";
 
 /** The sample workspace with the grading and Canvas plugins on. */
 async function setup() {
-	const workspace = await pluginWorkspace({ installed: ["grading", "canvas"], listed: [{ name: GRADING, enabled: true }, { name: CANVAS, enabled: true }] });
+	const workspace = await pluginWorkspace({ installed: ["grading", "canvas"], listed: [GRADING, CANVAS] });
 	const { plugins } = await loadPlugins(workspace);
 	const [grading, canvas] = plugins;
 	return { workspace, plugins, grading, canvas };
@@ -136,9 +136,20 @@ describe("contributions and commands", () => {
 	it("run a command with the data API and the plugin's own settings", async () => {
 		const { workspace, plugins } = await setup();
 		workspace.settings["grading.lateDays"] = 3;
-		expect(await runCommand(workspace, plugins, "grading:summary")).toEqual({ plugin: "grading", offerings: 1, lateDays: 3 });
+		expect(await runCommand(workspace, plugins, "grading:summary")).toEqual({ message: "grading: 1 offerings, 3 late days" });
 		await expect(runCommand(workspace, plugins, "grading:tamper")).rejects.toThrow(TypeError);
-		await expect(runCommand(workspace, plugins, "grading:nope")).rejects.toThrow('No command "grading:nope". Is its plugin enabled?');
+		await expect(runCommand(workspace, plugins, "grading:nope")).rejects.toThrow('No command "grading:nope". Is its plugin turned on?');
+	});
+
+	it("check what a command hands back, as for every plugin: a message and plain files, nothing else", async () => {
+		const { workspace, grading } = await setup();
+		/** @param {any} result */
+		const returning = (result) => [{ ...grading, definition: { commands: [{ name: "go", title: "Go", run: () => result }] } }];
+		const file = { name: "report.csv", data: "a,b", mediaType: "text/csv", instructions: ["Save it."], extra: "dropped" };
+		expect(await runCommand(workspace, returning(undefined), "grading:go")).toEqual({});
+		expect(await runCommand(workspace, returning({ message: "Done.", files: [file], students: ["Ada"] }), "grading:go")).toEqual({ message: "Done.", files: [{ name: "report.csv", data: "a,b", mediaType: "text/csv", instructions: ["Save it."] }] });
+		await expect(runCommand(workspace, returning({ files: [{ ...file, name: "../../escape.csv" }] }), "grading:go")).rejects.toThrow("without a plain file name");
+		await expect(runCommand(workspace, returning("text"), "grading:go")).rejects.toThrow("returned something other than a message and a list of files");
 	});
 
 	it("validate data against a plugin's own schemas", async () => {
@@ -178,7 +189,7 @@ describe("the LMS contract", () => {
 		const grades = /** @type {any[]} */ ([{ lmsUserId: "101", assignmentId: "essay-1", score: 9, name: "Ada Lovelace" }]);
 		const out = /** @type {any} */ (await writeGrades(workspace, canvas, { offeringId: OFFERING, assignments, grades }));
 		expect(out.data).toBe("ID,Essay 1\n101,9");
-		expect(out.seen).toEqual(["offering", "lms", "assignments", "grades"]);
+		expect(out.instructions[1]).toBe("Got offering, lms, assignments, grades.");
 		const feedback = await writeFeedback(workspace, canvas, { offeringId: OFFERING, assignments, feedback: [{ lmsUserId: "101", assignmentId: "essay-1", text: "Clear thesis." }] });
 		expect(feedback.map((f) => f.name)).toEqual(["101.txt"]);
 		await expect(writeGrades(workspace, grading, { offeringId: OFFERING, assignments, grades })).rejects.toThrow("cannot write grades");
