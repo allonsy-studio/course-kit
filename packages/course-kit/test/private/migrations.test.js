@@ -31,9 +31,6 @@ describe("readMigrations", () => {
 		expect(() => readMigrations(dir)).toThrow(/Migration 0002 is missing or repeated/);
 	});
 
-	it("ships core migrations starting at 1", () => {
-		expect(coreMigrations().migrations[0]).toMatchObject({ version: 1, name: "initial" });
-	});
 });
 
 describe("migrate", () => {

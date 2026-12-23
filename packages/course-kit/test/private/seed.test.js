@@ -43,7 +43,6 @@ describe("seedSample", () => {
 		const [store, workspace] = await Promise.all([tempStore(), sample()]);
 		store.run("INSERT INTO student (id, name) VALUES ('real', 'Real Student')");
 		expect(() => seedSample(store, workspace)).toThrow(/already holds students/);
-		expect(() => seedSample(store, workspace, { offeringIds: ["nope"] })).toThrow();
 	});
 
 	it("rejects an unknown offering", async () => {

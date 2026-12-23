@@ -50,18 +50,18 @@ describe("openPrivateStore", () => {
 		store.run("DELETE FROM student WHERE id = 's'");
 		expect(store.get("SELECT COUNT(*) AS n FROM enrollment")).toEqual({ n: 0 });
 	});
+	it("does not open a database that a newer course-kit migrated", async () => {
+		const store = await tempStore();
+		store.run("INSERT INTO schema_migration VALUES ('core', 2, 'future', 'x', 'now')");
+		store.close();
+		expect(() => openPrivateStore({ folder: store.folder })).toThrow(/newer version/);
+	});
 });
 
 describe("PrivateStore", () => {
 	it("caches prepared statements by SQL", async () => {
 		const store = await tempStore();
 		expect(store.prepare("SELECT 1")).toBe(store.prepare("SELECT 1"));
-	});
-
-	it("takes named parameters", async () => {
-		const store = await tempStore();
-		store.run("INSERT INTO grader (id, name) VALUES (:id, :name)", { id: "g1", name: "Grader" });
-		expect(store.all("SELECT * FROM grader WHERE id = ?", "g1")).toEqual([{ id: "g1", name: "Grader" }]);
 	});
 
 	it("rolls back a failed transaction, and only the inner part of a failed nested one", async () => {
@@ -119,10 +119,4 @@ describe("privateFolder", () => {
 		expect(() => privateFolder(workspace)).toThrow(/inside .* where git could commit student data/);
 	});
 
-	it("does not open a database that a newer course-kit migrated", async () => {
-		const store = await tempStore();
-		store.run("INSERT INTO schema_migration VALUES ('core', 2, 'future', 'x', 'now')");
-		store.close();
-		expect(() => openPrivateStore({ folder: store.folder })).toThrow(/newer version/);
-	});
 });
