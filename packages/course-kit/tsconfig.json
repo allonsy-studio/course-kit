@@ -8,5 +8,5 @@
 		"lib": ["ES2024"],
 		"types": ["node"]
 	},
-	"include": ["bin", "lib/cli", "lib/commands", "lib/workspace", "test/commands", "test/workspace"]
+	"include": ["bin", "lib/cli", "lib/commands", "lib/plugin-api", "lib/workspace", "test/commands", "test/plugin-api", "test/workspace"]
 }

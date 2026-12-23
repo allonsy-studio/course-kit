@@ -22,6 +22,7 @@
     "./filters": "./lib/filters.js",
     "./markdown": "./lib/markdown.js",
     "./package.json": "./package.json",
+    "./plugin-api": "./lib/plugin-api/index.js",
     "./postcss": "./lib/postcss.js",
     "./schemas/*": "./schemas/*",
     "./theme": "./lib/theme.js",

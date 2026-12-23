@@ -4,6 +4,6 @@
 	"id": "instructor-sample-7hq2xd",
 	"name": "Sample instructor",
 	"courses": [{ "id": "cs-210-web-k4m9qz", "path": "cs-210-web-k4m9qz", "remote": "git@github.com:example/instructor-cs-210.git" }],
-	"plugins": [{ "name": "@allons-y/course-kit-grading", "enabled": false }],
+	"plugins": ["@allons-y/course-kit-grading"],
 	"packs": [{ "id": "example-college", "source": "@example-college/course-kit-pack", "version": "3.0.0" }]
 }

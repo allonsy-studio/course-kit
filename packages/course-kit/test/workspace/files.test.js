@@ -36,7 +36,7 @@ describe("loadWorkspace", () => {
 		expect(workspace.issues).toEqual([
 			{ severity: "error", file: "ghost/course.json", path: "", message: "is missing" },
 			{ severity: "error", file: "settings.json", path: "", message: expect.stringMatching(/^is not valid JSON/) },
-			{ severity: "error", file: "settings.local.json", path: "/extensionLimit", message: "must be integer" },
+			{ severity: "error", file: "settings.local.json", path: "/extensionLimit", message: "must be a whole number" },
 		]);
 		expect(workspace.courses).toHaveLength(1);
 	});
@@ -70,7 +70,7 @@ describe("saving", () => {
 	it("refuses to save a file that fails its schema, and writes nothing", async () => {
 		const dir = await copyFixture();
 		const file = path.join(dir, "bad.json");
-		await expect(saveFile("course", file, { id: "Bad ID" })).rejects.toThrow(/^bad.json was not saved:\n {2}\(file\) is missing "title"\n {2}\/id must match pattern/);
+		await expect(saveFile("course", file, { id: "Bad ID" })).rejects.toThrow(/^bad.json was not saved:\n {2}\(file\) is missing "title"\n {2}\/id is not in the expected form/);
 		expect(await readdir(dir)).not.toContain("bad.json");
 	});
 

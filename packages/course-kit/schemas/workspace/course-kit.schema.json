@@ -43,16 +43,9 @@
 		},
 		"plugins": {
 			"type": "array",
-			"description": "Installed plugins. A plugin stays off until it is enabled here.",
-			"items": {
-				"type": "object",
-				"additionalProperties": false,
-				"required": ["name", "enabled"],
-				"properties": {
-					"name": { "type": "string", "pattern": "^(@[a-z0-9-~][a-z0-9-._~]*/)?[a-z0-9-~][a-z0-9-._~]*$", "description": "npm package name." },
-					"enabled": { "type": "boolean" }
-				}
-			}
+			"description": "Plugins that are on, by npm package name. A plugin is on when it is listed here; an installed plugin that is not listed stays off.",
+			"uniqueItems": true,
+			"items": { "type": "string", "pattern": "^(@[a-z0-9-~][a-z0-9-._~]*/)?[a-z0-9-~][a-z0-9-._~]*$" }
 		},
 		"packs": {
 			"type": "array",

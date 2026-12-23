@@ -6,24 +6,25 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import postcss from "postcss";
 import { expect, test } from "vitest";
 
 import { PDF_MARGIN } from "../lib/pdf.js";
 import { packageRoot } from "../lib/paths.js";
 import { checkPdf } from "../scripts/check-pdf.js";
+import { child, decls } from "./css-rules.js";
 
-const printCss = fs.readFileSync(path.join(packageRoot, "assets", "styles", "print.css"), "utf8");
+const print = child(postcss.parse(fs.readFileSync(path.join(packageRoot, "assets", "styles", "print.css"), "utf8")), "@media print");
 
 test("print.css's @page margins are the PDF's margins, so the page footer sits in the margin and never over the text", () => {
-	const margin = /@page\s*\{[^}]*margin:\s*([^;]+);/.exec(printCss)?.[1].trim();
-	expect(margin, "top, sides, bottom (the left matches the right)").toBe(`${PDF_MARGIN.top} ${PDF_MARGIN.right} ${PDF_MARGIN.bottom}`);
+	expect(decls(child(print, "@page")).margin, "top, sides, bottom (the left matches the right)").toBe(`${PDF_MARGIN.top} ${PDF_MARGIN.right} ${PDF_MARGIN.bottom}`);
 	expect(PDF_MARGIN.left).toBe(PDF_MARGIN.right);
 });
 
 test("print lifts the reading measure and prints headings in the hosted text face", () => {
-	const root = /:root\s*\{([^}]*)\}/.exec(printCss.slice(printCss.indexOf("@media print")))?.[1] ?? "";
-	expect(root, "the 68ch cap would narrow every paragraph on paper").toMatch(/--measure:\s*none;/);
-	expect(root, "the display serif stack is not hosted, so its fallback differs by machine").toMatch(/--display-font:\s*var\(--sans-font\);/);
+	const root = decls(child(print, ":root"));
+	expect(root["--measure"], "the 68ch cap would narrow every paragraph on paper").toBe("none");
+	expect(root["--display-font"], "the display serif stack is not hosted, so its fallback differs by machine").toBe("var(--sans-font)");
 });
 
 const hasTool = (command, args) => {

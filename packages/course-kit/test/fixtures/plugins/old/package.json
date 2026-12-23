@@ -1,0 +1,5 @@
+{
+	"name": "@example/course-kit-old",
+	"version": "0.0.1",
+	"courseKit": { "id": "old", "apiVersion": 0, "title": "Old", "entry": "./plugin.js" }
+}

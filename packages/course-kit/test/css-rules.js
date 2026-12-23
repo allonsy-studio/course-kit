@@ -62,3 +62,29 @@ export function containerDecls(condition, selector = ".chip") {
 	if (found.length !== 1) throw new Error(`expected one "${selector}" in "@container ${condition}", found ${found.length}`);
 	return decls(found[0]);
 }
+
+/**
+ * The `<style>` blocks of a WebC component, parsed.
+ * @param {...string} parts path from the package root, such as `components`, `site`, `slide-timetable.webc`
+ * @returns {import("postcss").Root}
+ */
+export function componentCss(...parts) {
+	const source = fs.readFileSync(path.join(packageRoot, ...parts), "utf8");
+	return postcss.parse([...source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((match) => match[1]).join("\n"));
+}
+
+/**
+ * The declarations of the one rule anywhere in `root` whose selector is exactly `selector`. Throws when there is none, or more than one.
+ * @param {import("postcss").Root} root
+ * @param {string} selector
+ * @returns {Record<string, string>}
+ */
+export function ruleDecls(root, selector) {
+	/** @type {import("postcss").Rule[]} */
+	const found = [];
+	root.walkRules((rule) => {
+		if (tidy(rule.selector) === tidy(selector)) found.push(rule);
+	});
+	if (found.length !== 1) throw new Error(`expected one "${selector}" rule, found ${found.length}`);
+	return decls(found[0]);
+}

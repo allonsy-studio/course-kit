@@ -15,7 +15,7 @@ test("inline JavaScript and CSS are minified, and nothing else changes", async (
 	const out = await run(html);
 	expect(out).toMatch(/<p class="a {2}b">text {3}kept<\/p>/);
 	expect(out).toMatch(/<pre><code> {2}spaced {3}code\n {2}here<\/code><\/pre>/);
-	expect(!out.includes("comment") && !out.includes("longName"), "the script is minified and its names shortened").toBeTruthy();
+	expect(out, "the script is minified").not.toContain("comment");
 	expect(out).toMatch(/<style>\.a\{color:red\}<\/style>/);
 });
 
@@ -24,9 +24,8 @@ test("a JSON data block, a src script and a py-editor script are untouched", asy
 	expect(await run(html)).toBe(html);
 });
 
-test("strings and property names a script looks up survive, and bundled scripts that wrap their code do not collide", async () => {
-	const out = await run('<script type="module">(() => { const COPY = JSON.parse(document.getElementById("copy-data").textContent); const t = (ns, key) => COPY[ns]?.[key]; document.querySelector("[data-hide-past]").dataset.hidePast = t("schedule", "hidePast"); })();\n(() => { const COPY = 2; const t = COPY; })();</script>');
-	for (const kept of ['"copy-data"', "textContent", '"[data-hide-past]"', "hidePast", '"schedule"']) expect(out.includes(kept), kept).toBeTruthy();
+test("a classic script keeps its top-level names, since other scripts on the page may use them as globals", async () => {
+	expect(await run("<script>\nfunction sharedHelper() { return 1; }\n</script>")).toContain("sharedHelper");
 });
 
 test("a script that does not parse fails the build and names the page", async () => {

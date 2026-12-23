@@ -136,7 +136,11 @@ test("every transition and animation in a deck can be turned off, runs once and 
 		expect(times.reduce((sum, time) => sum + seconds(time), 0) < 1, `"${selector}" runs for a second or more`).toBeTruthy();
 	});
 	expect(moving.length >= 4, `found ${moving.length} of the deck's transitions and animations`).toBeTruthy();
-	expect(read("assets", "styles", "deck.css"), "the slide scroll is instant for a reader who asked for less motion").not.toMatch(/scroll-behavior:\s*smooth(?![\s\S]*prefers-reduced-motion: reduce[\s\S]*scroll-behavior:\s*auto)/);
+	css.walkDecls("scroll-behavior", (decl) => {
+		if (decl.value !== "smooth") return;
+		const reduced = decl.parent.nodes.find((item) => item.type === "atrule" && item.params.replace(/\s+/g, " ") === "(prefers-reduced-motion: reduce)");
+		expect(reduced?.nodes.some((item) => item.type === "decl" && item.prop === "scroll-behavior" && item.value === "auto"), "the slide scroll is instant for a reader who asked for less motion").toBe(true);
+	});
 });
 
 test("no deck animation blinks: each keyframe set moves one way and changes no color", () => {

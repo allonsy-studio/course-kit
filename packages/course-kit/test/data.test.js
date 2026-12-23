@@ -42,8 +42,12 @@ test("resolveTerm labels the term and sorts the key dates", () => {
 	expect(term.instructorDates.map((item) => item.label)).toStrictEqual(["Grades due"]);
 });
 
-test("resolveTerm names the missing term", () => {
-	expect(() => resolveTerm({ course: { term: { year: 2027, season: "spring" } }, dates })).toThrow(/2027 spring/);
+test("resolveTerm says what is missing and what the calendar has", () => {
+	const dates = { 2026: { fall: { start: "2026-08-25", end: "2026-12-10", deadlines: {}, holidays: [], finalExams: { start: "2026-12-14", end: "2026-12-18" } } } };
+	expect(() => resolveTerm({ course: {}, dates })).toThrow(/no course\.json, or it is empty/);
+	expect(() => resolveTerm({ course: { code: "CS101" }, dates })).toThrow(/needs a `term`/);
+	expect(() => resolveTerm({ course: { term: { year: 2026, season: "Fall" } }, dates })).toThrow(/says the term is 2026 Fall, but dates\.json has 2026 fall\. Match the year and season exactly/);
+	expect(() => resolveTerm({ course: { term: { year: 2030, season: "fall" } }, dates: {} })).toThrow(/dates\.json has no terms/);
 });
 
 test("buildLessons lays meetings on the calendar and skips days before the term", () => {
@@ -136,6 +140,7 @@ test("resolveSite derives the address and metadata", () => {
 	expect(site.keywords).toBe("Example College, CS101, Intro, syllabus, course schedule, class resources");
 	expect(resolveSite({ course, site: { keywords: "custom" }, env }).keywords).toBe("custom");
 	expect(resolveSite({ course, institution: { timezone: "America/Chicago" }, env }).timezone).toBe("America/Chicago");
+	expect(resolveSite({ course, env }).timezone).toBe("UTC");
 });
 
 test("resolveSite falls back to the CI repo for the address", () => {
@@ -160,6 +165,12 @@ test("readCourseData reads the data files and tolerates missing ones", () => {
 	const data = readCourseData(dir);
 	expect(data.course.code).toBe("CS101");
 	expect(data.schedule).toStrictEqual({});
+});
+
+test("a data file that is not valid JSON is named in the error", () => {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kit-data-"));
+	fs.writeFileSync(path.join(dir, "schedule.json"), '{"weeks":[{"topics":["Intro"]},]}');
+	expect(() => readCourseData(dir)).toThrow(/schedule\.json could not be read as JSON.*comma/s);
 });
 
 test("courseDefines sees a data file or folder of the same name", async () => {

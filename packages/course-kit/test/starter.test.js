@@ -9,21 +9,17 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, expect, test } from "vitest";
 
 import Eleventy from "@11ty/eleventy";
-import Ajv from "ajv";
-import Ajv2020 from "ajv/dist/2020.js";
-import addFormats from "ajv-formats";
+
+import { readSchema, validator } from "./schema-validator.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const starter = path.join(root, "examples", "starter");
 
 const SCHEMAS = ["course", "dates", "grading", "instructor", "policies", "scale", "schedule"];
 
-/** A validator for the JSON Schema dialect a schema declares. */
-const validator = (schema) => addFormats(new (String(schema.$schema).includes("2020-12") ? Ajv2020 : Ajv)({ allErrors: true, strict: false }));
-
 test("the starter's data files match the shipped schemas", () => {
 	for (const name of SCHEMAS) {
-		const schema = JSON.parse(fs.readFileSync(path.join(root, "schemas", `${name}.schema.json`), "utf8"));
+		const schema = readSchema(name);
 		const ajv = validator(schema);
 		const data = JSON.parse(fs.readFileSync(path.join(starter, "_data", `${name}.json`), "utf8"));
 		const validate = ajv.compile(schema);
@@ -31,10 +27,10 @@ test("the starter's data files match the shipped schemas", () => {
 	}
 });
 
-test("every shipped schema is valid JSON Schema", () => {
+test("every shipped schema is valid JSON Schema with no unknown keywords", () => {
 	for (const file of fs.readdirSync(path.join(root, "schemas")).filter((name) => name.endsWith(".json"))) {
-		const schema = JSON.parse(fs.readFileSync(path.join(root, "schemas", file), "utf8"));
-		expect(() => validator(schema).compile(schema), file).not.toThrow();
+		const schema = readSchema(file.replace(/\.schema\.json$/, ""));
+		expect(() => validator(schema, { strict: true }).compile(schema), file).not.toThrow();
 	}
 });
 
