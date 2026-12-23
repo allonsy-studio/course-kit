@@ -16,7 +16,7 @@ import { coreMigrations } from "./migrations.js";
 import { DB_FILE, expandHome, privateFolder } from "./store.js";
 
 /** @typedef {import("../workspace/types.js").Workspace} Workspace */
-/** @typedef {import("./migrations.js").MigrationSet} MigrationSet */
+/** @typedef {import("./store.js").PrivatePlugin} PrivatePlugin */
 /** @typedef {import("./store.js").PrivateStore} PrivateStore */
 
 const derive = /** @type {(password: string, salt: Buffer, length: number, options: import("node:crypto").ScryptOptions) => Promise<Buffer>} */ (promisify(scrypt));
@@ -296,10 +296,10 @@ async function unpack(source, into) {
  * @param {string} file
  * @param {string} passphrase
  * @param {string} into
- * @param {MigrationSet[]} [migrations] plugin migrations this kit knows
+ * @param {PrivatePlugin[]} [plugins] enabled plugins, whose migrations this kit knows
  * @returns {Promise<BackupHeader>}
  */
-async function extract(file, passphrase, into, migrations = []) {
+async function extract(file, passphrase, into, plugins = []) {
 	const { header, prefix, key, size } = await unlock(file, passphrase);
 	const handle = await open(file, "r");
 	const tag = Buffer.alloc(TAG_LENGTH);
@@ -324,7 +324,7 @@ async function extract(file, passphrase, into, migrations = []) {
 	} finally {
 		db.close();
 	}
-	const known = new Map([coreMigrations(), ...migrations].map((s) => [s.owner, s.migrations.length]));
+	const known = new Map([[coreMigrations().owner, coreMigrations().migrations.length], ...plugins.map((p) => /** @type {[string, number]} */ ([p.owner, p.migrations?.length ?? 0]))]);
 	for (const [owner, version] of Object.entries(header.versions)) {
 		if (version > (known.get(owner) ?? 0)) throw new Error(`${path.basename(file)} was made by a newer course-kit (${owner} migration ${version}). Update course-kit before restoring it.`);
 	}
@@ -341,13 +341,13 @@ async function extract(file, passphrase, into, migrations = []) {
  * Decrypts a backup to a temporary folder, verifies it and reports what it holds, then removes
  * the plaintext. Pass the open store to compare row counts with the current data.
  * @param {string} file
- * @param {{ passphrase: string, compareWith?: PrivateStore, migrations?: MigrationSet[] }} options
+ * @param {{ passphrase: string, compareWith?: PrivateStore, plugins?: PrivatePlugin[] }} options
  * @returns {Promise<BackupSummary>}
  */
-export async function inspectBackup(file, { passphrase, compareWith, migrations }) {
+export async function inspectBackup(file, { passphrase, compareWith, plugins = compareWith?.plugins }) {
 	const dir = await mkdtemp(path.join(os.tmpdir(), "course-kit-inspect-"));
 	try {
-		const header = await extract(file, passphrase, dir, migrations);
+		const header = await extract(file, passphrase, dir, plugins);
 		const current = compareWith ? tableCounts(compareWith) : {};
 		/** @type {BackupSummary["tables"]} */
 		const tables = {};
@@ -363,14 +363,14 @@ export async function inspectBackup(file, { passphrase, compareWith, migrations 
  * there moves to a `.before-restore-<time>` folder beside the data, so a restore can be undone.
  * Backups in the folder stay where they are.
  * @param {string} file
- * @param {{ passphrase: string, folder: string, migrations?: MigrationSet[], now?: Date }} options
+ * @param {{ passphrase: string, folder: string, plugins?: PrivatePlugin[], now?: Date }} options
  * @returns {Promise<{ header: BackupHeader, previous: string }>} `previous` holds the replaced data
  */
-export async function restoreBackup(file, { passphrase, folder, migrations, now = new Date() }) {
+export async function restoreBackup(file, { passphrase, folder, plugins, now = new Date() }) {
 	await mkdir(folder, { recursive: true, mode: 0o700 });
 	const staging = await mkdtemp(path.join(folder, ".restore-"));
 	try {
-		const header = await extract(file, passphrase, staging, migrations);
+		const header = await extract(file, passphrase, staging, plugins);
 		const previous = path.join(folder, `.before-restore-${now.toISOString().replace(/\.\d+Z$/, "Z").replaceAll(":", "-")}`);
 		await mkdir(previous, { mode: 0o700 });
 		const keep = new Set([BACKUP_FOLDER]);

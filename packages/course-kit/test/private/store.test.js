@@ -37,7 +37,7 @@ describe("openPrivateStore", () => {
 		const first = await tempStore();
 		first.close();
 		const store = await tempStore({ folder: first.folder, readOnly: true });
-		expect(() => store.run("INSERT INTO grader (id, name) VALUES ('g', 'G')")).toThrow(/readonly/);
+		expect(() => store.run("INSERT INTO student (id, name) VALUES ('g', 'G')")).toThrow(/readonly/);
 	});
 
 	it("enforces the schema's rules", async () => {
@@ -68,30 +68,30 @@ describe("PrivateStore", () => {
 		const store = await tempStore();
 		expect(() =>
 			store.transaction(() => {
-				store.run("INSERT INTO grader (id, name) VALUES ('a', 'A')");
+				store.run("INSERT INTO student (id, name) VALUES ('a', 'A')");
 				throw new Error("stop");
 			}),
 		).toThrow("stop");
-		expect(store.all("SELECT id FROM grader")).toEqual([]);
+		expect(store.all("SELECT id FROM student")).toEqual([]);
 
 		const result = store.transaction(() => {
-			store.run("INSERT INTO grader (id, name) VALUES ('outer', 'O')");
+			store.run("INSERT INTO student (id, name) VALUES ('outer', 'O')");
 			expect(() =>
 				store.transaction(() => {
-					store.run("INSERT INTO grader (id, name) VALUES ('inner', 'I')");
+					store.run("INSERT INTO student (id, name) VALUES ('inner', 'I')");
 					throw new Error("inner");
 				}),
 			).toThrow("inner");
 			return "kept";
 		});
 		expect(result).toBe("kept");
-		expect(store.all("SELECT id FROM grader")).toEqual([{ id: "outer" }]);
+		expect(store.all("SELECT id FROM student")).toEqual([{ id: "outer" }]);
 	});
 
 	it("refuses an async function in a transaction and rolls it back", async () => {
 		const store = await tempStore();
-		expect(() => store.transaction(async () => store.run("INSERT INTO grader (id, name) VALUES ('a', 'A')"))).toThrow(/synchronous/);
-		expect(store.all("SELECT id FROM grader")).toEqual([]);
+		expect(() => store.transaction(async () => store.run("INSERT INTO student (id, name) VALUES ('a', 'A')"))).toThrow(/synchronous/);
+		expect(store.all("SELECT id FROM student")).toEqual([]);
 	});
 
 	it("closes once, also through `using`", async () => {

@@ -13,7 +13,23 @@ import { coreMigrations, migrate, schemaVersions } from "./migrations.js";
 /** @typedef {import("node:sqlite").StatementSync} StatementSync */
 /** @typedef {import("../workspace/types.js").Workspace} Workspace */
 /** @typedef {import("./migrations.js").Applied} Applied */
-/** @typedef {import("./migrations.js").MigrationSet} MigrationSet */
+/** @typedef {import("./migrations.js").Migration} Migration */
+
+/**
+ * @typedef {object} CrossCheck a query that returns nothing when all is well
+ * @property {string} name
+ * @property {string[]} needs committed tables it reads; skipped until all are loaded
+ * @property {"error" | "warning"} severity
+ * @property {string} sql returns `at` (a JSON pointer into private.db) and `message`
+ */
+
+/**
+ * @typedef {object} PrivatePlugin what a plugin adds to the private store
+ * @property {string} owner the plugin's package name
+ * @property {Migration[]} [migrations] numbered SQL for its own tables
+ * @property {Record<string, { columns: string[], sql: string }>} [committed] its tables in the `c` schema; `sql` creates `c.<name>`
+ * @property {CrossCheck[]} [checks] links its tables must keep, run by checkPrivateStore
+ */
 
 /** The database file inside the private data folder. */
 export const DB_FILE = "private.db";
@@ -55,7 +71,7 @@ export function privateFolder(workspace) {
 /**
  * @typedef {object} OpenOptions
  * @property {string} folder the private data folder; created if missing
- * @property {MigrationSet[]} [migrations] plugin migrations, applied after core
+ * @property {PrivatePlugin[]} [plugins] what enabled plugins add: migrations, committed tables and checks
  * @property {boolean} [readOnly] open without migrating or writing
  */
 
@@ -75,9 +91,10 @@ export class PrivateStore {
 	 * @param {DatabaseSync} db
 	 * @param {string} folder
 	 * @param {Applied[]} applied
+	 * @param {PrivatePlugin[]} [plugins]
 	 * @param {boolean} [readOnly]
 	 */
-	constructor(db, folder, applied, readOnly = false) {
+	constructor(db, folder, applied, plugins = [], readOnly = false) {
 		this.#db = db;
 		/** The private data folder. */
 		this.folder = folder;
@@ -85,6 +102,8 @@ export class PrivateStore {
 		this.file = path.join(folder, DB_FILE);
 		/** Migrations applied when this store was opened. */
 		this.applied = applied;
+		/** The plugins this store was opened with. */
+		this.plugins = plugins;
 		/** Whether the store was opened read-only. */
 		this.readOnly = readOnly;
 		/** Committed tables loaded into the `c` schema, by name. */
@@ -193,16 +212,17 @@ export class PrivateStore {
  * @param {OpenOptions} options
  * @returns {PrivateStore}
  */
-export function openPrivateStore({ folder, migrations = [], readOnly = false }) {
+export function openPrivateStore({ folder, plugins = [], readOnly = false }) {
 	if (!readOnly) mkdirSync(folder, { recursive: true, mode: FOLDER_MODE });
 	const file = path.join(folder, DB_FILE);
 	const db = new DatabaseSync(file, { readOnly, timeout: 5000, enableForeignKeyConstraints: true, defensive: true });
 	try {
-		if (readOnly) return new PrivateStore(db, folder, [], true);
+		if (readOnly) return new PrivateStore(db, folder, [], plugins, true);
 		chmodSync(file, FILE_MODE);
 		// WAL lets the dashboard read while a write is in progress; NORMAL is durable in WAL mode.
 		db.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;");
-		return new PrivateStore(db, folder, migrate(db, [coreMigrations(), ...migrations]));
+		const sets = plugins.filter((p) => p.migrations?.length).map((p) => ({ owner: p.owner, migrations: /** @type {Migration[]} */ (p.migrations) }));
+		return new PrivateStore(db, folder, migrate(db, [coreMigrations(), ...sets]), plugins);
 	} catch (error) {
 		db.close();
 		throw error;

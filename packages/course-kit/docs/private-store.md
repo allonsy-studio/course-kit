@@ -4,8 +4,8 @@ Student data lives in `private.db`, a SQLite file in the private data folder on 
 
 ```text
 ~/instructor-private/            privateDataFolder (settings.local.json)
-  private.db                     students, enrollments, scores, attendance, notes
-  submissions/…                  student files, linked from submission_file
+  private.db                     students, enrollments, attendance, notes, and plugin tables
+  submissions/…                  student files that plugins keep
   backups/                       encrypted backups, unless backupFolder points elsewhere
 ```
 
@@ -13,23 +13,19 @@ The folder is created with owner-only permissions (`0700`, and `0600` for `priva
 
 ## Tables
 
-The schema follows the 1.x data model, in [`lib/private/migrations/0001-initial.sql`](../lib/private/migrations/0001-initial.sql). Every table is `STRICT`, foreign keys are on, and deleting a student removes their rows everywhere.
+Core holds what every instructor needs, in [`lib/private/migrations/0001-initial.sql`](../lib/private/migrations/0001-initial.sql). Plugins add their own tables in their own migrations: the grading plugin adds submissions, scores and graders, the teaching assistant adds suggestions, and export bundles add exports and aliases. Every table is `STRICT`, foreign keys are on, and deleting a student removes their rows everywhere.
 
 | Table | Holds |
 | --- | --- |
 | `student`, `student_lms_id` | Name, email and the student's ID in each LMS |
 | `enrollment` | A student in one offering, enrolled or withdrawn |
 | `accommodation` | What the instructor has to do, such as extra time. Never a diagnosis |
-| `submission`, `submission_file` | Each attempt and its files, by path inside the private data folder |
-| `score`, `criterion_score`, `grader` | Draft, confirmed or withdrawn scores, with the rubric version used and per-criterion feedback |
 | `attendance` | One row per student and class meeting, so a lecture and a lab on the same day each count |
-| `extension` | Hours granted per assignment. The limit is the `extensionLimit` setting |
+| `extension` | Hours granted per assignment. The limit is the `extensionLimit` setting; the grading plugin checks the assignment |
 | `note` | Private notes. A to-do is a note with `todo = 1`; `done_at` marks it finished |
-| `suggestion` | Teaching assistant drafts, never scores |
-| `export`, `export_alias` | Exports and the random alias each student had in one |
 | `change_log` | Old values, so an edit can be undone |
 
-Columns such as `offering_id`, `meeting_id`, `assignment_id` and `criterion_id` hold IDs of records in the committed workspace files. SQLite cannot enforce those links, so the [check](#checks) does.
+Columns such as `offering_id`, `meeting_id` and `lms_id` hold IDs of records in the committed workspace files. SQLite cannot enforce those links, so the [check](#checks) does.
 
 ## Migrations
 
@@ -37,7 +33,27 @@ Migrations are numbered SQL files, `0001-initial.sql`, `0002-….sql`, applied i
 
 - Never edit a migration that has shipped. The store refuses to open when an applied migration's checksum changed. Add a new one instead.
 - A database migrated by a newer course-kit is refused, so an older version never writes to a schema it does not know.
-- Plugins bring their own numbered files: `openPrivateStore({ folder, migrations: [{ owner: "@allons-y/course-kit-grading", migrations: readMigrations(dir) }] })`.
+- Plugins bring their own numbered files, tracked under their package name.
+
+## Plugins
+
+A plugin passes what it adds when the store opens:
+
+```js
+openPrivateStore({
+	folder,
+	plugins: [
+		{
+			owner: "@allons-y/course-kit-grading",
+			migrations: readMigrations(new URL("./migrations/", import.meta.url)),
+			committed: { criterion: { columns: ["id", "rubric_id", "version", "max_points"], sql: "CREATE TABLE c.criterion (…)" } },
+			checks: [{ name: "score criterion", needs: ["criterion"], severity: "error", sql: "SELECT … AS at, … AS message …" }],
+		},
+	],
+});
+```
+
+Its migrations run after core's. Its committed tables are created empty each time the workspace is attached, and it fills them with `fillCommitted`. Its checks run with core's in `checkPrivateStore`, once the tables they need are filled. Backups carry plugin tables like any other.
 
 ## Joining committed data
 
@@ -52,13 +68,13 @@ JOIN c.meeting m ON m.id = a.meeting_id
 WHERE e.offering_id = :offering;
 ```
 
-Tables for records that plugins own (`assignment`, `offering_assignment`, `criterion`, `level`) start empty. The plugin fills them with `fillCommitted(store, "criterion", rows)`. Call `attachWorkspace` again after the workspace changes.
+Plugins add `c` tables for the committed records they own, such as assignments and rubric criteria (see [Plugins](#plugins)). Call `attachWorkspace` again after the workspace changes.
 
 ## Checks
 
-`checkPrivateStore(store, workspace)` runs the workspace check, then SQLite's own integrity and foreign key checks, then the links between the stores: enrollments in missing offerings, unknown LMSs, attendance for a missing or cancelled meeting or one in another offering, submissions and extensions for assignments the offering does not have, scores that use another rubric's criteria or levels, points above a criterion's maximum, and student files that are missing or outside the private data folder.
+`checkPrivateStore(store, workspace)` runs the workspace check, then SQLite's own integrity and foreign key checks, then the links between the stores: enrollments in missing offerings, unknown LMSs, and attendance for a missing or cancelled meeting or one in another offering. Then each plugin's checks run, such as the grading plugin's checks on assignments, rubric criteria and student files.
 
-A check that needs a plugin's table is listed in `skipped` until the plugin fills it. Messages name record IDs only, never a student's name, so the output is safe to paste into a bug report. Run it before backup, export and handover.
+A plugin check whose committed tables are not filled yet is listed in `skipped`. Messages name record IDs only, never a student's name, so the output is safe to paste into a bug report. Run it before backup, export and handover.
 
 ## Backups
 

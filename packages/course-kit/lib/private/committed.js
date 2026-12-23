@@ -11,6 +11,7 @@ import { indexWorkspace, workspaceSettings } from "../workspace/model.js";
 /**
  * The committed records the private store links to, as tables in an in-memory `c` schema, so one
  * query can join student data with course data. Column order is the order rows are filled.
+ * Plugins add their own, such as assignments and rubric criteria.
  */
 export const COMMITTED = /** @type {const} */ ({
 	institution_lms: ["id", "institution_id", "name", "deprecated"],
@@ -22,14 +23,7 @@ export const COMMITTED = /** @type {const} */ ({
 	offering_category: ["offering_id", "id", "name", "percent"],
 	offering_band: ["offering_id", "letter", "min_percent"],
 	offering_rule: ["offering_id", "waived_absences", "excused_counts_present"],
-	// Filled by the plugins that own these records.
-	assignment: ["id", "course_id", "category_id", "title", "kind", "max_points"],
-	offering_assignment: ["offering_id", "assignment_id", "rubric_id", "rubric_version", "due_at"],
-	criterion: ["id", "rubric_id", "version", "name", "max_points"],
-	level: ["id", "criterion_id", "label", "points"],
 });
-
-/** @typedef {keyof typeof COMMITTED} CommittedTable */
 
 const DDL = `
 CREATE TABLE c.institution_lms (id TEXT PRIMARY KEY, institution_id TEXT NOT NULL, name TEXT, deprecated INTEGER NOT NULL);
@@ -42,22 +36,26 @@ CREATE INDEX c.meeting_offering ON meeting (offering_id, on_date);
 CREATE TABLE c.offering_category (offering_id TEXT NOT NULL, id TEXT NOT NULL, name TEXT, percent REAL, PRIMARY KEY (offering_id, id));
 CREATE TABLE c.offering_band (offering_id TEXT NOT NULL, letter TEXT NOT NULL, min_percent REAL, PRIMARY KEY (offering_id, letter));
 CREATE TABLE c.offering_rule (offering_id TEXT PRIMARY KEY, waived_absences INTEGER, excused_counts_present INTEGER);
-CREATE TABLE c.assignment (id TEXT PRIMARY KEY, course_id TEXT NOT NULL, category_id TEXT, title TEXT, kind TEXT, max_points INTEGER);
-CREATE TABLE c.offering_assignment (offering_id TEXT NOT NULL, assignment_id TEXT NOT NULL, rubric_id TEXT, rubric_version INTEGER, due_at TEXT, PRIMARY KEY (offering_id, assignment_id));
-CREATE TABLE c.criterion (id TEXT PRIMARY KEY, rubric_id TEXT NOT NULL, version INTEGER NOT NULL, name TEXT, max_points INTEGER);
-CREATE TABLE c.level (id TEXT PRIMARY KEY, criterion_id TEXT NOT NULL, label TEXT, points INTEGER);
 `;
 
 /**
- * Replaces the rows of one `c` table and marks it loaded. Plugins call this for the tables they
- * own, such as `assignment` and `criterion`, so the cross-store check can cover them.
+ * Columns of a `c` table, from core or a plugin.
  * @param {PrivateStore} store
- * @param {CommittedTable} table
- * @param {SQLInputValue[][]} rows values in {@link COMMITTED} column order
+ * @param {string} table
+ * @returns {readonly string[] | undefined}
+ */
+const columnsOf = (store, table) => /** @type {Record<string, readonly string[]>} */ (COMMITTED)[table] ?? store.plugins.find((p) => p.committed?.[table])?.committed?.[table].columns;
+
+/**
+ * Replaces the rows of one `c` table and marks it loaded. Plugins call this for the tables they
+ * declare in `committed`, so their cross-store checks can run.
+ * @param {PrivateStore} store
+ * @param {string} table a core table in {@link COMMITTED} or one a plugin declares
+ * @param {SQLInputValue[][]} rows values in column order
  */
 export function fillCommitted(store, table, rows) {
-	const columns = COMMITTED[table];
-	if (!columns) throw new Error(`"${table}" is not a committed table.`);
+	const columns = columnsOf(store, table);
+	if (!columns) throw new Error(`"${table}" is not a committed table of core or any plugin.`);
 	if (!store.loaded.has("$attached")) throw new Error("Call attachWorkspace() before fillCommitted().");
 	const insert = store.prepare(`INSERT INTO c.${table} (${columns.join(", ")}) VALUES (${columns.map(() => "?").join(", ")})`);
 	store.transaction(() => {
@@ -68,8 +66,9 @@ export function fillCommitted(store, table, rows) {
 }
 
 /**
- * Loads the workspace's institutions, terms, courses, offerings and meetings into the `c` schema.
- * Call it again after the workspace changes; it starts from empty tables each time.
+ * Loads the workspace's institutions, terms, courses, offerings and meetings into the `c` schema,
+ * and creates each plugin's empty `c` tables for it to fill. Call it again after the workspace
+ * changes; it starts from empty tables each time.
  * @param {PrivateStore} store
  * @param {Workspace} workspace
  */
@@ -78,6 +77,7 @@ export function attachWorkspace(store, workspace) {
 	store.loaded.clear();
 	store.db.exec("ATTACH ':memory:' AS c");
 	store.db.exec(DDL);
+	for (const plugin of store.plugins) for (const { sql } of Object.values(plugin.committed ?? {})) store.db.exec(sql);
 	store.loaded.add("$attached");
 
 	const index = indexWorkspace(workspace);
