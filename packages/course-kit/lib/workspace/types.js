@@ -17,7 +17,7 @@
  * @property {string} id
  * @property {string} [name]
  * @property {{ id: string, path: string, remote?: string, archived?: boolean }[]} courses
- * @property {{ name: string, enabled: boolean }[]} [plugins]
+ * @property {string[]} [plugins] npm names of the plugins that are on
  * @property {{ id: string, source: string, version: string }[]} [packs]
  */
 
@@ -25,6 +25,7 @@
  * @typedef {object} Lms
  * @property {string} id
  * @property {string} name
+ * @property {string} [platform] LMS product, such as "canvas"; matches an LMS plugin's `platform`
  * @property {boolean} [isDefault]
  * @property {string} [apiUrl]
  * @property {string} [docsUrl]

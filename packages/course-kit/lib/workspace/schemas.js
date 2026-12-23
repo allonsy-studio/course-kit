@@ -51,6 +51,17 @@ function validator() {
 	return ajv;
 }
 
+/** Plain names for JSON Schema types. */
+const TYPES = /** @type {Record<string, string>} */ ({
+	boolean: "on or off (true or false)",
+	integer: "a whole number",
+	number: "a number",
+	string: "text",
+	array: "a list",
+	object: "a group of fields",
+	null: "empty",
+});
+
 /**
  * Plain-language message for one Ajv error.
  * @param {import("ajv").ErrorObject} error
@@ -68,9 +79,53 @@ function describe(error) {
 			return `has "${p.property}" without "${p.missingProperty}"`;
 		case "not":
 			return "cannot have both a meeting link and a building or room";
+		case "minimum":
+			return `must be ${p.limit} or more`;
+		case "maximum":
+			return `must be ${p.limit} or less`;
+		case "exclusiveMinimum":
+			return `must be more than ${p.limit}`;
+		case "exclusiveMaximum":
+			return `must be less than ${p.limit}`;
+		case "minLength":
+			return p.limit === 1 ? "cannot be empty" : `must be at least ${p.limit} characters`;
+		case "maxLength":
+			return `must be ${p.limit} characters or fewer`;
+		case "minItems":
+			return `must list at least ${p.limit}`;
+		case "uniqueItems":
+			return "lists the same value twice";
+		case "const":
+			return `must be ${JSON.stringify(p.allowedValue)}`;
+		case "type":
+			return `must be ${TYPES[String(p.type)] ?? p.type}`;
+		case "pattern":
+		case "format":
+			return "is not in the expected form";
 		default:
 			return error.message ?? "is not valid";
 	}
+}
+
+/**
+ * Turns Ajv errors into plain-language messages, one per value and problem.
+ * @param {import("ajv").ErrorObject[] | null | undefined} errors
+ * @returns {SchemaError[]}
+ */
+function toErrors(errors) {
+	/** @type {SchemaError[]} */
+	const out = [];
+	const seen = new Set();
+	for (const error of errors ?? []) {
+		// `anyOf` and `if` repeat the failures of their branches.
+		if (error.keyword === "anyOf" || error.keyword === "if") continue;
+		const message = describe(error);
+		const key = `${error.instancePath} ${message}`;
+		if (seen.has(key)) continue;
+		seen.add(key);
+		out.push({ path: error.instancePath, message });
+	}
+	return out;
 }
 
 /**
@@ -82,18 +137,19 @@ function describe(error) {
 export function validate(kind, data) {
 	const check = validator().getSchema(`/schemas/workspace/${kind}.schema.json`);
 	if (!check) throw new Error(`No workspace schema "${kind}".`);
-	if (check(data)) return [];
-	/** @type {SchemaError[]} */
-	const out = [];
-	const seen = new Set();
-	for (const error of check.errors ?? []) {
-		// `anyOf` and `if` repeat the failures of their branches.
-		if (error.keyword === "anyOf" || error.keyword === "if") continue;
-		const message = describe(error);
-		const key = `${error.instancePath} ${message}`;
-		if (seen.has(key)) continue;
-		seen.add(key);
-		out.push({ path: error.instancePath, message });
-	}
-	return out;
+	return check(data) ? [] : toErrors(check.errors);
+}
+
+/**
+ * Checks data against a schema from outside the kit, such as a plugin's. The schema is compiled
+ * once per `$id` beside the workspace schemas, so it can `$ref` `/schemas/workspace/common.schema.json`.
+ * @param {{ $id: string } & Record<string, unknown>} schema
+ * @param {unknown} data
+ * @returns {SchemaError[]} empty when valid
+ * @throws {Error} when the schema itself is invalid
+ */
+export function validateAgainst(schema, data) {
+	const ajv = validator();
+	const check = ajv.getSchema(schema.$id) ?? ajv.compile(schema);
+	return check(data) ? [] : toErrors(check.errors);
 }

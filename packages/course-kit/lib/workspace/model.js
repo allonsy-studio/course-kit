@@ -134,14 +134,16 @@ function snapshotLayers(inForce) {
  * instead of the live institution, instructor and course values.
  * @param {Workspace} workspace
  * @param {Scope} [scope]
+ * @param {object} [options]
+ * @param {boolean} [options.live] read the live values even when the offering has an in-force copy
  * @returns {Layer[]}
  */
-export function settingsLayers(workspace, scope = {}) {
+export function settingsLayers(workspace, scope = {}, { live = false } = {}) {
 	const index = indexWorkspace(workspace);
 	const found = scope.offeringId ? index.offerings.get(scope.offeringId) : undefined;
 	if (scope.offeringId && !found) throw new Error(`No offering "${scope.offeringId}" in this workspace.`);
 	const offering = found?.offering;
-	if (offering?.inForce) return [...snapshotLayers(offering.inForce), { level: "offering", name: offering.section, values: offering.settings }];
+	if (offering?.inForce && !live) return [...snapshotLayers(offering.inForce), { level: "offering", name: offering.section, values: offering.settings }];
 	const course = found?.course.data ?? (scope.courseId ? index.courses.get(scope.courseId)?.data : undefined);
 	if (scope.courseId && !course) throw new Error(`No course "${scope.courseId}" in this workspace.`);
 	const institutionId = offering ? index.terms.get(offering.termId)?.institution.id : (course?.institutionId ?? scope.institutionId);
@@ -169,9 +171,10 @@ export const workspaceSettings = (workspace, scope = {}) => resolveSettings(sett
  * @param {Workspace} workspace
  * @param {Offering} offering
  * @param {string} today YYYY-MM-DD
+ * @param {Record<string, unknown>} [extra] more defaults to copy, such as enabled plugins' (`pluginDefaults`)
  * @returns {InForce}
  */
-export function takeInForce(workspace, offering, today) {
+export function takeInForce(workspace, offering, today, extra = {}) {
 	const index = indexWorkspace(workspace);
 	const course = index.courses.get(offering.courseId)?.data;
 	if (!course) throw new Error(`No course "${offering.courseId}" in this workspace.`);
@@ -179,7 +182,7 @@ export function takeInForce(workspace, offering, today) {
 	if (!found) throw new Error(`No term "${offering.termId}" in institutions.json.`);
 	const { term, institution } = found;
 	const layers = [...institutionLayers(institution), { level: /** @type {const} */ ("instructor"), name: "Workspace", values: workspace.settings }, { level: /** @type {const} */ ("course"), name: courseName(course), values: course.settings }];
-	const resolved = resolveSettings(settingDefaults(), layers, { machineKeys: machineKeys() });
+	const resolved = resolveSettings({ ...settingDefaults(), ...extra }, layers, { machineKeys: machineKeys() });
 	const local = machineKeys();
 	/** @type {InForce["settings"]} */
 	const settings = {};
@@ -205,6 +208,7 @@ export function takeInForce(workspace, offering, today) {
  * @property {string} [collegeCode]
  * @property {Omit<MeetingTime, "id">[]} [meetingTimes]
  * @property {string} [today] YYYY-MM-DD; defaults to today in the institution's time zone
+ * @property {Record<string, unknown>} [settingDefaults] more defaults for the in-force copy, such as enabled plugins' (`pluginDefaults`)
  */
 
 /**
@@ -248,7 +252,7 @@ export function createOffering(workspace, input) {
 		meetingTimes,
 		meetings: planMeetings(meetingTimes, term, { taken }).meetings,
 	};
-	offering.inForce = takeInForce(workspace, offering, today);
+	offering.inForce = takeInForce(workspace, offering, today, input.settingDefaults);
 	return offering;
 }
 

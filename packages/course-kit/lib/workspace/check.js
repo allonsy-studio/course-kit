@@ -24,17 +24,24 @@ const knownZone = (zone) => (zones ??= new Set([...Intl.supportedValuesOf("timeZ
  * @param {Workspace} workspace
  * @param {object} [options]
  * @param {string} [options.today] YYYY-MM-DD, for deprecation warnings; defaults to today in UTC
+ * @param {readonly import("./settings.js").SettingSchema[]} [options.settings] more known settings, such as enabled plugins' (`pluginSettingSchemas`)
+ * @param {Readonly<Record<string, string>>} [options.offPlugins] titles of installed plugins that are off, by plugin ID, so their saved settings are named
  * @returns {Issue[]} problems from loading, then from these checks
  */
-export function checkWorkspace(workspace, { today = new Date().toISOString().slice(0, 10) } = {}) {
+export function checkWorkspace(workspace, { today = new Date().toISOString().slice(0, 10), settings: extra = [], offPlugins = {} } = {}) {
 	/** @type {Issue[]} */
 	const issues = [...workspace.issues];
 	const index = indexWorkspace(workspace);
-	const known = new Set(settingSchemas().map((s) => s.key));
-	const local = machineKeys();
+	const known = new Set([...settingSchemas(), ...extra].map((s) => s.key));
+	const local = new Set([...machineKeys(), ...extra.filter((s) => s.schema["x-machineLocal"]).map((s) => s.key)]);
 	const rel = (/** @type {string} */ file) => path.relative(workspace.root, file).split(path.sep).join("/");
 	const error = (/** @type {string} */ file, /** @type {string} */ pointer, /** @type {string} */ message) => issues.push({ severity: "error", file, path: pointer, message });
 	const warn = (/** @type {string} */ file, /** @type {string} */ pointer, /** @type {string} */ message) => issues.push({ severity: "warning", file, path: pointer, message });
+	/** @param {string} key */
+	const unknown = (key) => {
+		const title = Object.hasOwn(offPlugins, key.split(".")[0]) && key.includes(".") ? offPlugins[key.split(".")[0]] : undefined;
+		return title ? `belongs to ${title}, which is off. It does nothing until ${title} is turned on.` : "is not a known setting. A plugin that is not installed may own it.";
+	};
 
 	/** @type {Map<string, string>} */
 	const seen = new Map();
@@ -59,7 +66,7 @@ export function checkWorkspace(workspace, { today = new Date().toISOString().sli
 		for (const key of Object.keys(values ?? {})) {
 			if (key === "$schema") continue;
 			const at = `${pointer}/${key}`;
-			if (!known.has(key)) warn(file, at, "is not a known setting. A plugin that is not installed may own it.");
+			if (!known.has(key)) warn(file, at, unknown(key));
 			else if (machine && !local.has(key)) warn(file, at, `is a shared setting. Move it to ${FILES.settings} so it is committed.`);
 			else if (!machine && local.has(key)) warn(file, at, `belongs on this computer only. Move it to ${FILES.machine}, which is not committed.`);
 			else if (lockedBy?.has(key)) warn(file, at, `is locked by ${lockedBy.get(key)}, so this value is ignored.`);
@@ -102,7 +109,7 @@ export function checkWorkspace(workspace, { today = new Date().toISOString().sli
 		const locked = new Map((institution.lockedSettings ?? []).map((key) => [key, institution.name]));
 		locks.set(institution.id, locked);
 		institution.lockedSettings?.forEach((key, j) => {
-			if (!known.has(key)) warn(file, `${at}/lockedSettings/${j}`, `"${key}" is not a known setting.`);
+			if (!known.has(key)) warn(file, `${at}/lockedSettings/${j}`, `"${key}" ${unknown(key)}`);
 		});
 		settings(institution.settings, file, `${at}/settings`);
 		settings(institution.localSettings, file, `${at}/localSettings`, { lockedBy: locked });
