@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.1
+
+📅 _Released 23 December 2026_
+
+### Patch Changes
+
+- 📝 `schedule.schema.json` says "the LMS" instead of Brightspace in the descriptions of a reading's `check`, a due item's date and its `url`, so they read right for a course on any LMS (`institution.lms`). (📝 [#105](https://github.com/allonsy-studio/course-kit/pull/105))
+
 ## 0.12.0
 
 📅 _Released 23 December 2026_
