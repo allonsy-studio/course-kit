@@ -22,9 +22,13 @@ The Settings page shows every plugin with one of these states:
 | `off` | Installed but not listed. Its code has not run. |
 | `missing` | Listed but not installed |
 | `incompatible` | Written for another plugin API version |
-| `broken` | Listed, but its `package.json` or definition has a problem. The message says which. |
+| `broken` | Listed, but its `package.json` or definition has a problem |
+
+Each status has a `message`: one plain sentence for instructors that names the plugin by its title and says what to do, such as "Grading is too old for this course-kit. Update the plugin." When something is wrong, `details` holds the technical reason for whoever fixes it. Statuses also carry `publisher` (from the plugin's `package.json` `author`) and `source`: `npm`, `git`, `local` (a folder on this computer) or `unknown` (not in the workspace `package.json`).
 
 One broken plugin never stops the others from loading.
+
+Turning a plugin off keeps its settings. Until it is on again, `checkWorkspace` names them as that plugin's, such as "belongs to Grading, which is off", instead of calling them unknown.
 
 ## What every plugin gets, and what the kit checks
 
@@ -141,17 +145,18 @@ The dashboard server and the `course-kit` command use these. A plugin needs only
 
 ```js
 import { loadWorkspace, checkWorkspace } from "@allons-y/course-kit/workspace";
-import { checkPluginSettings, collectContributions, loadPlugins, pluginSettingSchemas, runCommand, savePluginEnabled } from "@allons-y/course-kit/plugin-api";
+import { checkLmsPlugins, checkPluginSettings, collectContributions, loadPlugins, pluginCheckOptions, runCommand, savePluginEnabled } from "@allons-y/course-kit/plugin-api";
 
 const workspace = await loadWorkspace(root);
-const { statuses, plugins } = await loadPlugins(workspace);
-const issues = [...checkWorkspace(workspace, { settings: pluginSettingSchemas(plugins) }), ...checkPluginSettings(workspace, plugins)];
+const set = await loadPlugins(workspace);
+const { plugins } = set;
+const issues = [...checkWorkspace(workspace, pluginCheckOptions(set)), ...checkPluginSettings(workspace, plugins), ...checkLmsPlugins(workspace, plugins)];
 const { pages, commands, migrations, lms } = collectContributions(plugins);
 await runCommand(workspace, plugins, "grading:export", { offeringId });
 await savePluginEnabled(workspace, "@allons-y/course-kit-canvas", true);
 ```
 
-For LMS work, `lmsPluginFor(workspace, plugins, offeringId)` finds the plugin, and `readRoster`, `writeGrades` and `writeFeedback` call it and check what it returns.
+`checkLmsPlugins` warns when an offering's LMS has no `platform`, or no plugin for it is on. For LMS work, `lmsPluginFor(workspace, plugins, offeringId)` finds the plugin, and `readRoster`, `writeGrades` and `writeFeedback` call it and check what it returns.
 
 ## Keeping the interface stable
 

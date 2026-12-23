@@ -7,6 +7,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { findPackage, isEnabled, loadPlugins, savePluginEnabled, setPluginEnabled } from "../../lib/plugin-api/index.js";
+import { publisherName, sourceOf } from "../../lib/plugin-api/loader.js";
 import { CANVAS, GRADING, pluginWorkspace } from "./helpers.js";
 
 describe("finding plugins", () => {
@@ -32,9 +33,21 @@ describe("loading plugins", () => {
 			["@example/not-installed", "missing", true],
 			[CANVAS, "off", false],
 		]);
-		expect(statuses[0]).toEqual({ name: GRADING, enabled: true, state: "on", id: "grading", title: "Grading", version: "0.1.0", description: "Sample grading plugin for the tests." });
-		expect(statuses[1].message).toBe("was written for plugin API 0; this kit has 1. Update the plugin.");
-		expect(statuses[3]).toEqual({ name: CANVAS, enabled: false, state: "off", id: "canvas", title: "Canvas", version: "0.1.0" });
+		expect(statuses[0]).toEqual({
+			name: GRADING,
+			enabled: true,
+			state: "on",
+			id: "grading",
+			title: "Grading",
+			version: "0.1.0",
+			description: "Sample grading plugin for the tests.",
+			publisher: "Example Studio",
+			source: "npm",
+			message: "Grading is on.",
+		});
+		expect(statuses[1]).toMatchObject({ message: "Old is too old for this course-kit. Update the plugin.", details: "written for plugin API 0; this kit has 1" });
+		expect(statuses[2]).toMatchObject({ source: "unknown", message: "@example/not-installed is turned on but not installed. Install it, or turn it off." });
+		expect(statuses[3]).toEqual({ name: CANVAS, enabled: false, state: "off", id: "canvas", title: "Canvas", version: "0.1.0", source: "npm", message: "Canvas is installed but off." });
 	});
 
 	it("loads nothing when course-kit.json lists no plugins", async () => {
@@ -48,13 +61,13 @@ describe("loading plugins", () => {
 		const workspace = await pluginWorkspace({ installed: ["broken", "grading"], listed: ["@example/course-kit-broken", GRADING] });
 		const { statuses, plugins } = await loadPlugins(workspace);
 		expect(plugins.map((p) => p.name)).toEqual([GRADING]);
-		expect(statuses[0]).toMatchObject({ state: "broken", message: 'setting "Bad Key" must be camelCase letters and digits; setting "Bad Key" needs a "default"; command "go" needs a run function' });
+		expect(statuses[0]).toMatchObject({ state: "broken", details: 'setting "Bad Key" must be camelCase letters and digits; setting "Bad Key" needs a "default"; command "go" needs a run function' });
 	});
 
 	it("reports a module that fails to import", async () => {
 		const workspace = await pluginWorkspace({ installed: ["grading"], listed: [GRADING] });
 		const { statuses } = await loadPlugins(workspace, { importModule: () => Promise.reject(new Error("Unexpected token")) });
-		expect(statuses[0]).toMatchObject({ state: "broken", message: "could not be loaded: Unexpected token" });
+		expect(statuses[0]).toMatchObject({ state: "broken", message: "Grading has a problem, so it was not loaded. Ask its publisher for a fixed version.", details: "could not be loaded: Unexpected token" });
 	});
 
 	it("keeps entries and package paths inside the package", async () => {
@@ -63,19 +76,35 @@ describe("loading plugins", () => {
 		const pkg = JSON.parse(await readFile(file, "utf8"));
 		await writeFile(file, JSON.stringify({ ...pkg, courseKit: { ...pkg.courseKit, entry: "../../../evil.js" } }));
 		const escape = await loadPlugins(workspace, { importModule: async () => ({ default: { skills: "../outside" } }) });
-		expect(escape.statuses.map((s) => s.message)).toEqual(['"../outside" points outside the package', '"courseKit.entry" points outside the package']);
+		expect(escape.statuses.map((s) => s.details)).toEqual(['"../outside" points outside the package', '"courseKit.entry" points outside the package']);
 	});
 
 	it("turns off the second of two plugins with the same ID or LMS platform", async () => {
 		const workspace = await pluginWorkspace({ installed: ["grading", "canvas"], listed: [GRADING, CANVAS] });
 		const same = await loadPlugins(workspace, { importModule: async () => ({ default: { lms: { platform: "canvas", name: "Canvas", readRoster: () => [] } } }) });
 		expect(same.plugins.map((p) => p.name)).toEqual([GRADING]);
-		expect(same.statuses[1]).toMatchObject({ state: "broken", message: `uses the same LMS platform "canvas" as ${GRADING}. Turn one of them off.` });
+		expect(same.statuses[1]).toMatchObject({ state: "broken", message: `Canvas does the same job as ${GRADING}, so it was not loaded. Turn one of them off.`, details: `uses the same LMS platform "canvas" as ${GRADING}` });
 	});
 
 	it("reports a listed package that is not a plugin", async () => {
 		const workspace = await pluginWorkspace({ installed: ["notPlugin"], listed: ["left-pad"] });
-		expect((await loadPlugins(workspace)).statuses[0]).toMatchObject({ state: "broken", version: "1.3.0" });
+		expect((await loadPlugins(workspace)).statuses[0]).toMatchObject({ state: "broken", version: "1.3.0", message: "left-pad is not a course-kit plugin, so it was not loaded. Turn it off." });
+	});
+
+	it("names the publisher and where each plugin comes from", () => {
+		expect([publisherName("Ada <a@example.com> (https://example.com)"), publisherName({ name: "Ada" }), publisherName(""), publisherName(undefined)]).toEqual(["Ada", "Ada", undefined, undefined]);
+		expect(["^1.2.0", "latest", "npm:other@1", "file:../plugin", "link:../plugin", "./plugin", "github:org/plugin", "org/plugin#main", "git+https://example.com/p.git", undefined].map(sourceOf)).toEqual([
+			"npm",
+			"npm",
+			"npm",
+			"local",
+			"local",
+			"local",
+			"git",
+			"git",
+			"git",
+			"unknown",
+		]);
 	});
 });
 

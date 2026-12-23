@@ -6,6 +6,7 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+	checkLmsPlugins,
 	checkPluginSettings,
 	collectContributions,
 	createContext,
@@ -13,6 +14,7 @@ import {
 	lmsPluginFor,
 	loadPlugins,
 	pluginDefaults,
+	pluginCheckOptions,
 	pluginSettingSchemas,
 	readRoster,
 	resolvePluginSettings,
@@ -106,11 +108,19 @@ describe("plugin settings", () => {
 		workspace.settings["grading.unknown"] = true;
 		workspace.courses[0].offerings[0].data.settings = { "grading.suggestLevels": "yes" };
 		expect(checkPluginSettings(workspace, plugins)).toEqual([
-			{ severity: "error", file: "settings.json", path: "/grading.lateDays", message: "must be <= 14" },
-			{ severity: "error", file: `${COURSE}/offerings/${OFFERING}.json`, path: "/settings/grading.suggestLevels", message: "must be boolean" },
+			{ severity: "error", file: "settings.json", path: "/grading.lateDays", message: "must be 14 or less" },
+			{ severity: "error", file: `${COURSE}/offerings/${OFFERING}.json`, path: "/settings/grading.suggestLevels", message: "must be on or off (true or false)" },
 		]);
 		const warnings = checkWorkspace(workspace, { today: "2026-12-01", settings: pluginSettingSchemas(plugins) }).filter((i) => i.file === "settings.json");
 		expect(warnings.map((i) => i.path)).toEqual(["/grading.unknown"]);
+	});
+
+	it("of an off plugin are named as its own by checkWorkspace", async () => {
+		const workspace = await pluginWorkspace({ installed: ["grading", "canvas"], listed: [CANVAS] });
+		workspace.settings["grading.lateDays"] = 3;
+		workspace.settings["mystery.key"] = 1;
+		const warnings = checkWorkspace(workspace, { today: "2026-12-01", ...pluginCheckOptions(await loadPlugins(workspace)) }).filter((i) => i.file === "settings.json");
+		expect(warnings.map((i) => i.message)).toEqual(["belongs to Grading, which is off. It does nothing until Grading is turned on.", "is not a known setting. A plugin that is not installed may own it."]);
 	});
 
 	it("report a plugin schema that cannot compile", async () => {
@@ -171,6 +181,16 @@ describe("the LMS contract", () => {
 		workspace.courses[0].offerings[0].data.lmsId = "example-moodle";
 		expect(lmsPluginFor(workspace, plugins, OFFERING)).toBeUndefined();
 		expect(() => lmsPluginFor(workspace, plugins, "nope")).toThrow('No offering "nope"');
+	});
+
+	it("warns about offerings whose LMS no on plugin handles", async () => {
+		const { workspace, plugins } = await setup();
+		expect(checkLmsPlugins(workspace, plugins)).toEqual([]);
+		const at = { severity: "warning", file: `${COURSE}/offerings/${OFFERING}.json`, path: "/lmsId" };
+		workspace.courses[0].offerings[0].data.lmsId = "example-moodle";
+		expect(checkLmsPlugins(workspace, plugins)).toEqual([{ ...at, message: "uses Moodle, but no plugin for moodle is on, so rosters and grades must be moved by hand." }]);
+		delete workspace.institutions[0].lms?.[1].platform;
+		expect(checkLmsPlugins(workspace, plugins)).toEqual([{ ...at, message: "uses Moodle, which has no platform set, so no plugin can send it grades. Set its platform, such as canvas." }]);
 	});
 
 	it("keeps only valid roster rows and the known fields", async () => {

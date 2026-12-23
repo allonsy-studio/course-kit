@@ -153,7 +153,15 @@
  * @property {string} [title]
  * @property {string} [version]
  * @property {string} [description]
- * @property {string} [message] why it is not on, in plain language
+ * @property {string} [publisher] who made it, from its package.json author
+ * @property {PluginSource} [source] where the workspace gets it from
+ * @property {string} message one plain sentence about its state, for instructors
+ * @property {string} [details] the technical reason, for whoever fixes it
+ */
+
+/**
+ * @typedef {"npm" | "git" | "local" | "unknown"} PluginSource where a plugin comes from: the npm
+ * registry, a git repository, a folder on this computer, or not in the workspace package.json
  */
 
 /**

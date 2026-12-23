@@ -51,6 +51,17 @@ function validator() {
 	return ajv;
 }
 
+/** Plain names for JSON Schema types. */
+const TYPES = /** @type {Record<string, string>} */ ({
+	boolean: "on or off (true or false)",
+	integer: "a whole number",
+	number: "a number",
+	string: "text",
+	array: "a list",
+	object: "a group of fields",
+	null: "empty",
+});
+
 /**
  * Plain-language message for one Ajv error.
  * @param {import("ajv").ErrorObject} error
@@ -68,6 +79,29 @@ function describe(error) {
 			return `has "${p.property}" without "${p.missingProperty}"`;
 		case "not":
 			return "cannot have both a meeting link and a building or room";
+		case "minimum":
+			return `must be ${p.limit} or more`;
+		case "maximum":
+			return `must be ${p.limit} or less`;
+		case "exclusiveMinimum":
+			return `must be more than ${p.limit}`;
+		case "exclusiveMaximum":
+			return `must be less than ${p.limit}`;
+		case "minLength":
+			return p.limit === 1 ? "cannot be empty" : `must be at least ${p.limit} characters`;
+		case "maxLength":
+			return `must be ${p.limit} characters or fewer`;
+		case "minItems":
+			return `must list at least ${p.limit}`;
+		case "uniqueItems":
+			return "lists the same value twice";
+		case "const":
+			return `must be ${JSON.stringify(p.allowedValue)}`;
+		case "type":
+			return `must be ${TYPES[String(p.type)] ?? p.type}`;
+		case "pattern":
+		case "format":
+			return "is not in the expected form";
 		default:
 			return error.message ?? "is not valid";
 	}

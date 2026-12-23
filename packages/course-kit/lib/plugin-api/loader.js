@@ -56,6 +56,40 @@ export function insidePackage(dir, relative) {
 const packagePaths = (definition) => [...(definition.pages ?? []).map((p) => p.entry), definition.migrations, definition.skills, ...(definition.components ?? []).map((glob) => glob.split(/[*{]/)[0] || ".")].filter((p) => p !== undefined);
 
 /**
+ * The author's name from a package.json `author` field.
+ * @param {unknown} author string ("Name <email> (url)") or { name }
+ * @returns {string | undefined}
+ */
+export function publisherName(author) {
+	const name = typeof author === "string" ? author.replace(/\s*[<(].*$/, "") : /** @type {{ name?: unknown }} */ (author)?.name;
+	return typeof name === "string" && name.trim() ? name.trim() : undefined;
+}
+
+/**
+ * Where a dependency specifier gets a package from.
+ * @param {string | undefined} spec version range or URL from package.json
+ * @returns {import("./types.js").PluginSource}
+ */
+export function sourceOf(spec) {
+	if (spec === undefined) return "unknown";
+	if (/^(file|link|portal):/.test(spec) || /^\.{0,2}\//.test(spec)) return "local";
+	if (/^(git|git\+\w+|github):|^[\w-]+\/[\w.-]+(#.*)?$|\.git(#.*)?$/.test(spec)) return "git";
+	return "npm";
+}
+
+/**
+ * The fields every status shares, from an installed package.
+ * @param {Record<string, any>} pkg its package.json
+ * @param {string | undefined} spec its specifier in the workspace package.json
+ */
+const describePackage = (pkg, spec) => ({
+	...(pkg.version && { version: pkg.version }),
+	...(pkg.description && { description: pkg.description }),
+	...(publisherName(pkg.author) && { publisher: publisherName(pkg.author) }),
+	source: sourceOf(spec),
+});
+
+/**
  * @typedef {object} LoadOptions
  * @property {(url: string) => Promise<{ default?: unknown }>} [importModule] loads an entry module; tests replace it
  */
@@ -76,7 +110,8 @@ const packagePaths = (definition) => [...(definition.pages ?? []).map((p) => p.e
  */
 export async function loadPlugins(workspace, { importModule = (url) => import(url) } = {}) {
 	const names = workspace.config.plugins ?? [];
-	const [results, unlisted] = await Promise.all([Promise.all(names.map((name) => loadOne(workspace.root, name, importModule))), unlistedPlugins(workspace)]);
+	const deps = await dependencies(workspace.root);
+	const [results, unlisted] = await Promise.all([Promise.all(names.map((name) => loadOne(workspace.root, name, deps[name], importModule))), unlistedPlugins(workspace, deps)]);
 	/** @type {Map<string, string>} */
 	const ids = new Map();
 	/** @type {Map<string, string>} */
@@ -87,7 +122,8 @@ export async function loadPlugins(workspace, { importModule = (url) => import(ur
 		const other = ids.get(plugin.manifest.id) ?? (plugin.definition.lms && platforms.get(plugin.definition.lms.platform));
 		if (other) {
 			result.plugin = undefined;
-			Object.assign(status, { state: "broken", message: `uses the same ${ids.has(plugin.manifest.id) ? `ID "${plugin.manifest.id}"` : `LMS platform "${plugin.definition.lms?.platform}"`} as ${other}. Turn one of them off.` });
+			const what = ids.has(plugin.manifest.id) ? `ID "${plugin.manifest.id}"` : `LMS platform "${plugin.definition.lms?.platform}"`;
+			Object.assign(status, { state: "broken", message: `${status.title} does the same job as ${other}, so it was not loaded. Turn one of them off.`, details: `uses the same ${what} as ${other}` });
 			continue;
 		}
 		ids.set(plugin.manifest.id, plugin.name);
@@ -97,38 +133,65 @@ export async function loadPlugins(workspace, { importModule = (url) => import(ur
 }
 
 /**
+ * Dependencies in the workspace package.json, by name.
+ * @param {string} root
+ * @returns {Promise<Record<string, string>>}
+ */
+async function dependencies(root) {
+	try {
+		const pkg = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
+		return { ...pkg.devDependencies, ...pkg.dependencies };
+	} catch (error) {
+		if (/** @type {NodeJS.ErrnoException} */ (error).code === "ENOENT") return {};
+		throw error;
+	}
+}
+
+/**
  * @param {string} root
  * @param {string} name
+ * @param {string | undefined} spec
  * @param {NonNullable<LoadOptions["importModule"]>} importModule
  * @returns {Promise<{ status: PluginStatus, plugin?: LoadedPlugin }>}
  */
-async function loadOne(root, name, importModule) {
-	/** @type {PluginStatus} */
-	const status = { name, enabled: true, state: "missing", message: "is turned on but not installed. Install it, or turn it off." };
+async function loadOne(root, name, spec, importModule) {
 	const found = await findPackage(root, name);
-	if (!found) return { status };
+	if (!found) return { status: { name, enabled: true, state: "missing", source: sourceOf(spec), message: `${name} is turned on but not installed. Install it, or turn it off.` } };
 	const { dir, pkg } = found;
 	const manifest = /** @type {PluginManifest} */ (pkg.courseKit);
+	const base = { name, enabled: true, ...describePackage(pkg, spec) };
 	const problems = checkManifest(manifest);
-	Object.assign(status, { version: pkg.version, ...(pkg.description && { description: pkg.description }) });
-	if (problems.length) return { status: { ...status, state: "broken", message: problems.join("; ") } };
-	Object.assign(status, { id: manifest.id, title: manifest.title });
-	if (manifest.apiVersion !== PLUGIN_API_VERSION)
-		return { status: { ...status, state: "incompatible", message: `was written for plugin API ${manifest.apiVersion}; this kit has ${PLUGIN_API_VERSION}. ${manifest.apiVersion < PLUGIN_API_VERSION ? "Update the plugin." : "Update course-kit."}` } };
+	if (problems.length) return { status: { ...base, state: "broken", message: `${name} is not a course-kit plugin, so it was not loaded. Turn it off.`, details: problems.join("; ") } };
+	Object.assign(base, { id: manifest.id, title: manifest.title });
+	/**
+	 * @param {string} details
+	 * @returns {{ status: PluginStatus }}
+	 */
+	const broken = (details) => ({ status: { ...base, state: "broken", message: `${manifest.title} has a problem, so it was not loaded. Ask its publisher for a fixed version.`, details } });
+	if (manifest.apiVersion !== PLUGIN_API_VERSION) {
+		const older = manifest.apiVersion < PLUGIN_API_VERSION;
+		return {
+			status: {
+				...base,
+				state: "incompatible",
+				message: older ? `${manifest.title} is too old for this course-kit. Update the plugin.` : `${manifest.title} needs a newer course-kit. Update course-kit.`,
+				details: `written for plugin API ${manifest.apiVersion}; this kit has ${PLUGIN_API_VERSION}`,
+			},
+		};
+	}
 	const entry = insidePackage(dir, manifest.entry);
-	if (!entry) return { status: { ...status, state: "broken", message: "\"courseKit.entry\" points outside the package" } };
+	if (!entry) return broken('"courseKit.entry" points outside the package');
 	let definition;
 	try {
 		definition = (await importModule(pathToFileURL(entry).href)).default;
 	} catch (error) {
-		return { status: { ...status, state: "broken", message: `could not be loaded: ${/** @type {Error} */ (error).message}` } };
+		return broken(`could not be loaded: ${/** @type {Error} */ (error).message}`);
 	}
 	const errors = checkDefinition(definition);
 	if (!errors.length) for (const p of packagePaths(/** @type {PluginDefinition} */ (definition))) if (!insidePackage(dir, p)) errors.push(`"${p}" points outside the package`);
-	if (errors.length) return { status: { ...status, state: "broken", message: errors.join("; ") } };
-	const { message: _, ...on } = status;
+	if (errors.length) return broken(errors.join("; "));
 	return {
-		status: { ...on, state: "on" },
+		status: { ...base, state: "on", message: `${manifest.title} is on.` },
 		plugin: { name, version: pkg.version ?? "0.0.0", manifest, definition: /** @type {PluginDefinition} */ (definition), dir },
 	};
 }
@@ -137,23 +200,17 @@ async function loadOne(root, name, importModule) {
  * Installed packages that are course-kit plugins but not listed in course-kit.json, so off,
  * from the workspace package.json's dependencies. Reads package.json files only.
  * @param {Workspace} workspace
+ * @param {Record<string, string>} deps
  * @returns {Promise<PluginStatus[]>}
  */
-async function unlistedPlugins(workspace) {
-	let pkg;
-	try {
-		pkg = JSON.parse(await readFile(path.join(workspace.root, "package.json"), "utf8"));
-	} catch (error) {
-		if (/** @type {NodeJS.ErrnoException} */ (error).code === "ENOENT") return [];
-		throw error;
-	}
+async function unlistedPlugins(workspace, deps) {
 	const listed = new Set(workspace.config.plugins ?? []);
-	const names = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).filter((name) => !listed.has(name));
+	const names = Object.keys(deps).filter((name) => !listed.has(name));
 	const found = await Promise.all(names.map((name) => findPackage(workspace.root, name).then((f) => ({ name, found: f }))));
 	return found
 		.filter(({ found: f }) => f && !checkManifest(f.pkg.courseKit).length)
 		.map(({ name, found: f }) => {
-			const { pkg: p } = /** @type {InstalledPackage} */ (f);
-			return { name, enabled: false, state: /** @type {const} */ ("off"), id: p.courseKit.id, title: p.courseKit.title, version: p.version, ...(p.description && { description: p.description }) };
+			const { pkg } = /** @type {InstalledPackage} */ (f);
+			return { name, enabled: false, state: /** @type {const} */ ("off"), id: pkg.courseKit.id, title: pkg.courseKit.title, ...describePackage(pkg, deps[name]), message: `${pkg.courseKit.title} is installed but off.` };
 		});
 }

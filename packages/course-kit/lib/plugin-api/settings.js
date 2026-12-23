@@ -23,6 +23,17 @@ import { validateAgainst } from "../workspace/schemas.js";
 export const settingKey = (plugin, key) => `${plugin.manifest.id}.${key}`;
 
 /**
+ * `checkWorkspace` options for a plugin set: the on plugins' settings are known, and saved
+ * settings of off plugins are named as theirs.
+ * @param {{ statuses: readonly import("./types.js").PluginStatus[], plugins: readonly LoadedPlugin[] }} set from `loadPlugins`
+ * @returns {{ settings: SettingSchema[], offPlugins: Record<string, string> }}
+ */
+export const pluginCheckOptions = ({ statuses, plugins }) => ({
+	settings: pluginSettingSchemas(plugins),
+	offPlugins: Object.fromEntries(statuses.flatMap((s) => (s.state === "off" && s.id && s.title ? [[s.id, s.title]] : []))),
+});
+
+/**
  * Enabled plugins' settings, shaped like the core ones so the Settings page and
  * `checkWorkspace` treat them alike. Each carries `x-plugin` with the plugin's title.
  * @param {readonly LoadedPlugin[]} plugins

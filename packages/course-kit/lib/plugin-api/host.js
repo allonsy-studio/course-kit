@@ -112,6 +112,25 @@ export function lmsPluginFor(workspace, plugins, offeringId) {
 	return platform ? plugins.find((p) => p.definition.lms?.platform === platform) : undefined;
 }
 
+/**
+ * Warnings for offerings whose LMS no on plugin can talk to, so the instructor learns before
+ * an export fails.
+ * @param {Workspace} workspace
+ * @param {readonly LoadedPlugin[]} plugins
+ * @returns {import("../workspace/types.js").Issue[]}
+ */
+export function checkLmsPlugins(workspace, plugins) {
+	const index = indexWorkspace(workspace);
+	return [...index.offerings.values()].flatMap(({ offering, file }) => {
+		const lms = offering.lmsId && index.terms.get(offering.termId)?.institution.lms?.find((l) => l.id === offering.lmsId);
+		if (!lms) return [];
+		const at = { severity: /** @type {const} */ ("warning"), file: path.relative(workspace.root, file).split(path.sep).join("/"), path: "/lmsId" };
+		if (!lms.platform) return [{ ...at, message: `uses ${lms.name}, which has no platform set, so no plugin can send it grades. Set its platform, such as canvas.` }];
+		if (plugins.some((p) => p.definition.lms?.platform === lms.platform)) return [];
+		return [{ ...at, message: `uses ${lms.name}, but no plugin for ${lms.platform} is on, so rosters and grades must be moved by hand.` }];
+	});
+}
+
 /** @param {unknown} value */
 const text = (value) => typeof value === "string" && value.length > 0;
 

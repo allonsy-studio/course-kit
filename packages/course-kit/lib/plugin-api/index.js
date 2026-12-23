@@ -12,7 +12,7 @@
 
 export { checkDefinition, checkManifest, definePlugin, PLUGIN_API_VERSION, PLUGIN_ID_PATTERN } from "./define.js";
 export { createDataApi } from "./data.js";
-export { checkFile, collectContributions, createContext, lmsPluginFor, readRoster, runCommand, writeFeedback, writeGrades } from "./host.js";
+export { checkFile, checkLmsPlugins, collectContributions, createContext, lmsPluginFor, readRoster, runCommand, writeFeedback, writeGrades } from "./host.js";
 export { findPackage, loadPlugins } from "./loader.js";
 export { isEnabled, savePluginEnabled, setPluginEnabled } from "./registry.js";
-export { checkPluginSettings, pluginDefaults, pluginSettingSchemas, resolvePluginSettings, settingKey } from "./settings.js";
+export { checkPluginSettings, pluginCheckOptions, pluginDefaults, pluginSettingSchemas, resolvePluginSettings, settingKey } from "./settings.js";
