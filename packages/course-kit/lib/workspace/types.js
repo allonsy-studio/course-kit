@@ -13,6 +13,7 @@
 
 /**
  * @typedef {object} WorkspaceConfig course-kit.json
+ * @property {string} [$schema]
  * @property {1} schemaVersion
  * @property {string} id
  * @property {string} [name]
@@ -72,6 +73,7 @@
 
 /**
  * @typedef {object} Course course.json
+ * @property {string} [$schema]
  * @property {string} id
  * @property {string} title
  * @property {string} [code]

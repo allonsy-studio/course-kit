@@ -1,0 +1,4 @@
+{
+	"$schema": "./node_modules/@allons-y/course-kit/schemas/workspace/institutions.schema.json",
+	"institutions": []
+}

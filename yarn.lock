@@ -292,6 +292,16 @@ __metadata:
       optional: true
     pyodide:
       optional: true
+  bin:
+    course-kit: ./bin/course-kit.js
+  languageName: unknown
+  linkType: soft
+
+"@allons-y/create-course-kit@workspace:packages/create-course-kit":
+  version: 0.0.0-use.local
+  resolution: "@allons-y/create-course-kit@workspace:packages/create-course-kit"
+  bin:
+    create-course-kit: ./dist/bin.js
   languageName: unknown
   linkType: soft
 

@@ -14,7 +14,7 @@ instructor-cnroberts/            the workspace (its own repo, optional)
       cs-210-spring-2027-01-wpr894.json   one file per term and section
 ```
 
-The [sample workspace](../test/fixtures/workspace) used by the tests shows every file filled in.
+The [sample workspace](../test/fixtures/workspace) used by the tests shows every file filled in. [Workspace commands](commands.md) make a workspace and add courses to it.
 
 ## Files
 
