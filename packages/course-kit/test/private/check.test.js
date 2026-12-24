@@ -116,6 +116,29 @@ describe("checkPrivateStore", () => {
 		expect(checkPrivateStore(store, workspace)).toEqual({ issues: [{ severity: "error", file: "private.db", path: `/badge/${enrollment}`, message: 'has kind "tin", which is not in the workspace' }], skipped: [] });
 	});
 
+	it("reports a plugin check that fails or tries to write, and still runs the rest", async () => {
+		const check = { needs: [], severity: /** @type {const} */ ("error") };
+		const { store, workspace } = await seeded([
+			{
+				owner: "faulty",
+				checks: [
+					{ ...check, name: "typo", sql: "SELECT nope FROM student" },
+					{ ...check, name: "wipe", sql: "DELETE FROM student" },
+					{ ...check, name: "no message", sql: "SELECT '/student' AS at" },
+					{ ...check, name: "good", sql: "SELECT '/x' AS at, 'is found' AS message" },
+				],
+			},
+		]);
+		expect(checkPrivateStore(store, workspace).issues.map((i) => i.message)).toEqual([
+			'could not run the check "typo": no such column: nope',
+			'could not run the check "wipe": attempt to write a readonly database',
+			'could not run the check "no message": its query must return text in "message"',
+			"is found",
+		]);
+		expect(store.get("SELECT COUNT(*) AS n FROM student")?.n).toBeGreaterThan(0);
+		expect(() => store.run("UPDATE student SET name = name")).not.toThrow();
+	});
+
 	it("includes the workspace check's problems first", async () => {
 		const { store, workspace } = await seeded();
 		workspace.issues.push({ severity: "error", file: "course-kit.json", path: "", message: "planted" });

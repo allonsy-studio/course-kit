@@ -113,24 +113,28 @@ export async function loadPlugins(workspace, { importModule = (url) => import(ur
 	const deps = await dependencies(workspace.root);
 	const [results, unlisted] = await Promise.all([Promise.all(names.map((name) => loadOne(workspace.root, name, deps[name], importModule))), unlistedPlugins(workspace, deps)]);
 	/** @type {Map<string, string>} */
-	const ids = new Map();
-	/** @type {Map<string, string>} */
-	const platforms = new Map();
+	const claimed = new Map();
 	for (const result of results) {
 		const { status, plugin } = result;
 		if (!plugin) continue;
-		const other = ids.get(plugin.manifest.id) ?? (plugin.definition.lms && platforms.get(plugin.definition.lms.platform));
-		if (other) {
+		const claims = claimsOf(plugin);
+		const taken = claims.find((claim) => claimed.has(claim));
+		if (taken) {
+			const other = claimed.get(taken);
 			result.plugin = undefined;
-			const what = ids.has(plugin.manifest.id) ? `ID "${plugin.manifest.id}"` : `LMS platform "${plugin.definition.lms?.platform}"`;
-			Object.assign(status, { state: "broken", message: `${status.title} does the same job as ${other}, so it was not loaded. Turn one of them off.`, details: `uses the same ${what} as ${other}` });
+			Object.assign(status, { state: "broken", message: `${status.title} does the same job as ${other}, so it was not loaded. Turn one of them off.`, details: `uses the same ${taken} as ${other}` });
 			continue;
 		}
-		ids.set(plugin.manifest.id, plugin.name);
-		if (plugin.definition.lms) platforms.set(plugin.definition.lms.platform, plugin.name);
+		for (const claim of claims) claimed.set(claim, plugin.name);
 	}
 	return { statuses: [...results.map((r) => r.status), ...unlisted], plugins: results.flatMap((r) => (r.plugin ? [r.plugin] : [])) };
 }
+
+/**
+ * What only one loaded plugin may use.
+ * @param {LoadedPlugin} plugin
+ */
+const claimsOf = ({ manifest, definition: d }) => [`ID "${manifest.id}"`, ...(d.lms ? [`LMS platform "${d.lms.platform}"`] : []), ...Object.keys(d.committed ?? {}).map((table) => `committed table "${table}"`)];
 
 /**
  * Dependencies in the workspace package.json, by name.
@@ -181,6 +185,7 @@ async function loadOne(root, name, spec, importModule) {
 	}
 	const entry = insidePackage(dir, manifest.entry);
 	if (!entry) return broken('"courseKit.entry" points outside the package');
+	/** @type {any} */
 	let definition;
 	try {
 		definition = (await importModule(pathToFileURL(entry).href)).default;
@@ -189,6 +194,8 @@ async function loadOne(root, name, spec, importModule) {
 	}
 	const errors = checkDefinition(definition);
 	if (!errors.length) for (const p of packagePaths(/** @type {PluginDefinition} */ (definition))) if (!insidePackage(dir, p)) errors.push(`"${p}" points outside the package`);
+	// Imported only when needed, so listing plugins does not load SQLite.
+	if (!errors.length && definition.committed) errors.push(...(await import("../private/plugins.js")).checkCommittedTables(manifest.id, definition.committed));
 	if (errors.length) return broken(errors.join("; "));
 	return {
 		status: { ...base, state: "on", message: `${manifest.title} is on.` },

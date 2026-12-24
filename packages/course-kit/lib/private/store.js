@@ -16,18 +16,36 @@ import { coreMigrations, migrate, schemaVersions } from "./migrations.js";
 /** @typedef {import("./migrations.js").Migration} Migration */
 
 /**
- * @typedef {object} CrossCheck a query that returns nothing when all is well
+ * @typedef {object} LinkCheck a query that returns nothing when all is well
+ * @property {"link"} [kind]
  * @property {string} name
  * @property {string[]} needs committed tables it reads; skipped until all are loaded
  * @property {"error" | "warning"} severity
- * @property {string} sql returns `at` (a JSON pointer into private.db) and `message`
+ * @property {string} sql returns `at` (a JSON pointer into private.db) and `message`, which names record IDs only
+ */
+
+/**
+ * @typedef {object} FileCheck a query for every student file a table names. The kit reports an
+ * error for a path outside the private data folder and a warning for a missing file.
+ * @property {"file"} kind
+ * @property {string} name
+ * @property {string[]} needs committed tables it reads; skipped until all are loaded
+ * @property {string} sql returns `at` (a JSON pointer into private.db) and `path`, relative to the private data folder
+ */
+
+/** @typedef {LinkCheck | FileCheck} CrossCheck */
+
+/**
+ * @typedef {object} CommittedTable a table in the `c` schema for committed records
+ * @property {string[]} columns every column, in the order rows are filled
+ * @property {string} sql creates `c.<name>`, and any indexes on it
  */
 
 /**
  * @typedef {object} PrivatePlugin what a plugin adds to the private store
  * @property {string} owner the plugin's package name
  * @property {Migration[]} [migrations] numbered SQL for its own tables
- * @property {Record<string, { columns: string[], sql: string }>} [committed] its tables in the `c` schema; `sql` creates `c.<name>`
+ * @property {Record<string, CommittedTable>} [committed] its tables in the `c` schema, by name
  * @property {CrossCheck[]} [checks] links its tables must keep, run by checkPrivateStore
  */
 
@@ -49,7 +67,7 @@ export const expandHome = (value) => (value === "~" || value.startsWith("~/") ||
  * @param {string} parent
  * @param {string} child
  */
-const within = (parent, child) => {
+export const within = (parent, child) => {
 	const rel = path.relative(parent, child);
 	return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
 };

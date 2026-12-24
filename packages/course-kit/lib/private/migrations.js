@@ -57,14 +57,6 @@ export function readMigrations(folder) {
 	return migrations;
 }
 
-/**
- * Migration sets from the plugin API's `collectContributions(plugins).migrations`, keyed by
- * each plugin's package name.
- * @param {{ plugin: { name: string }, dir: string }[]} contributed
- * @returns {MigrationSet[]}
- */
-export const pluginMigrations = (contributed) => contributed.map(({ plugin, dir }) => ({ owner: plugin.name, migrations: readMigrations(dir) }));
-
 /** @type {MigrationSet | undefined} */
 let core;
 
