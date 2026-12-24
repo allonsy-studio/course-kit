@@ -3,7 +3,10 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import { useRef, useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
+import { BusyButton } from "../../../shell/BusyButton.js";
+import { useReportSaveState } from "../../../shell/SaveStatus.js";
 import { settingRows } from "../model/rows.js";
 import { summarize } from "../model/schema.js";
 import { matches } from "../model/search.js";
@@ -39,27 +42,51 @@ function parse(row: ResolvedSetting, draft: string | boolean): SettingValue {
 	return draft;
 }
 
+/** Unsaved edits at one level. The page keeps them, so switching level does not lose them. */
+export interface GeneralEdits {
+	drafts: Drafts;
+	/** Pasted keys, by environment variable. */
+	secrets: Record<string, string>;
+	/** Rows whose saved value is open for editing. */
+	editing: Record<string, boolean>;
+	errors: Record<string, string>;
+}
+
+export const NO_EDITS: GeneralEdits = { drafts: {}, secrets: {}, editing: {}, errors: {} };
+
+export const hasEdits = ({ drafts, secrets }: GeneralEdits) => Object.keys(drafts).length + Object.keys(secrets).length > 0;
+
+/** Copy of a record without one key. */
+function without<T>(record: Record<string, T>, key: string): Record<string, T> {
+	return Object.fromEntries(Object.entries(record).filter(([k]) => k !== key));
+}
+
 interface GeneralSectionProps {
 	snapshot: SettingsSnapshot;
 	level: EditableLevel;
 	query: string;
+	edits: GeneralEdits;
+	/** Whether any level has unsaved edits. */
+	dirty: boolean;
+	onEdits: (update: (edits: GeneralEdits) => GeneralEdits) => void;
 }
 
 /** Every core and plugin setting at the chosen level, with where each value comes from. */
-export function GeneralSection({ snapshot, level, query }: GeneralSectionProps) {
-	const [drafts, setDrafts] = useState<Drafts>({});
-	const [secrets, setSecrets] = useState<Record<string, string>>({});
-	const [editing, setEditing] = useState<Record<string, boolean>>({});
-	const [errors, setErrors] = useState<Record<string, string>>({});
+export function GeneralSection({ snapshot, level, query, edits, dirty, onEdits }: GeneralSectionProps) {
+	const { drafts, secrets, editing, errors } = edits;
+	const setErrors = (found: Record<string, string>) => onEdits((e) => ({ ...e, errors: found }));
 	const [status, setStatus] = useState("");
 	const summaryRef = useRef<HTMLDivElement>(null);
 	const save = useSaveSettings();
+	const failed = save.isError && !(save.error instanceof ValidationError);
+	useReportSaveState("general", save.isPending ? "saving" : !dirty ? "saved" : failed ? "failed" : "unsaved");
 	const levelName = snapshot.scope.find((s) => s.level === level)?.name ?? level;
 	const rows = generalRows(snapshot, level, drafts);
-	const shown = rows.filter((row) => rowMatches(query, row));
+	const shown = rows.filter((row) => rowMatches(query, row) || errors[row.definition.key]);
 
-	const setDraft = (key: string, value: string | boolean) => {
-		setDrafts((d) => ({ ...d, [key]: value }));
+	const setDraft = (row: ResolvedSetting, value: string | boolean) => {
+		const { key } = row.definition;
+		onEdits((e) => ({ ...e, drafts: value === toDraft(row) ? without(e.drafts, key) : { ...e.drafts, [key]: value } }));
 		setStatus("");
 	};
 
@@ -84,28 +111,27 @@ export function GeneralSection({ snapshot, level, query }: GeneralSectionProps) 
 		}
 		try {
 			await save.mutateAsync({ level, set, clear: [], machine, secrets: pasted });
-			setErrors({});
-			setDrafts({});
-			setSecrets({});
-			setEditing({});
+			onEdits(() => NO_EDITS);
 			setStatus(`Saved to ${levelName}.`);
 		} catch (error) {
 			if (error instanceof ValidationError) {
-				setErrors(error.fields);
 				setStatus("");
-				requestAnimationFrame(() => summaryRef.current?.focus());
+				flushSync(() => setErrors(error.fields));
+				summaryRef.current?.focus();
 			} else setStatus("Could not save. Your changes are still here; try again.");
 		}
 	};
 
 	const onClear = async (row: ResolvedSetting) => {
-		await save.mutateAsync({ level, set: {}, clear: [row.definition.key], machine: {}, secrets: {} });
-		setDrafts((d) => {
-			const rest = { ...d };
-			delete rest[row.definition.key];
-			return rest;
-		});
+		try {
+			await save.mutateAsync({ level, set: {}, clear: [row.definition.key], machine: {}, secrets: {} });
+		} catch {
+			setStatus(`Could not reset ${row.definition.label}. Nothing was changed; try again.`);
+			return false;
+		}
+		onEdits((e) => ({ ...e, drafts: without(e.drafts, row.definition.key) }));
 		setStatus(`${row.definition.label} now uses the inherited value.`);
+		return true;
 	};
 
 	const errorKeys = Object.keys(errors);
@@ -138,9 +164,9 @@ export function GeneralSection({ snapshot, level, query }: GeneralSectionProps) 
 								editing={!!editing[row.definition.key]}
 								envSet={!!envVar && snapshot.envSet.includes(envVar)}
 								secret={envVar ? (secrets[envVar] ?? "") : ""}
-								onDraft={(v) => setDraft(row.definition.key, v)}
-								onSecret={(v) => envVar && setSecrets((s) => ({ ...s, [envVar]: v }))}
-								onEdit={() => setEditing((e) => ({ ...e, [row.definition.key]: true }))}
+								onDraft={(v) => setDraft(row, v)}
+								onSecret={(v) => envVar && onEdits((e) => ({ ...e, secrets: v ? { ...e.secrets, [envVar]: v } : without(e.secrets, envVar) }))}
+								onEdit={() => onEdits((e) => ({ ...e, editing: { ...e.editing, [row.definition.key]: true } }))}
 								onClear={() => onClear(row)}
 							/>
 						);
@@ -153,9 +179,9 @@ export function GeneralSection({ snapshot, level, query }: GeneralSectionProps) 
 				<p className="ck-status" role="status">
 					{status}
 				</p>
-				<button type="button" className="ck-button ck-button--primary" onClick={onSave} disabled={save.isPending}>
+				<BusyButton className="ck-button ck-button--primary" onClick={onSave} busy={save.isPending}>
 					{save.isPending ? "Saving…" : `Save to ${levelName}`}
-				</button>
+				</BusyButton>
 			</div>
 		</>
 	);
@@ -171,7 +197,8 @@ interface SettingRowProps {
 	onDraft: (value: string | boolean) => void;
 	onSecret: (value: string) => void;
 	onEdit: () => void;
-	onClear: () => void;
+	/** Resolves to false when the override could not be removed. */
+	onClear: () => Promise<boolean>;
 }
 
 function SettingRow({ row, draft, error, editing, envSet, secret, onDraft, onSecret, onEdit, onClear }: SettingRowProps) {
@@ -181,6 +208,26 @@ function SettingRow({ row, draft, error, editing, envSet, secret, onDraft, onSec
 	const descId = `${fieldId}-desc`;
 	const errorId = `${fieldId}-error`;
 	const described = [error ? errorId : null, descId].filter(Boolean).join(" ");
+
+	const rowRef = useRef<HTMLLIElement>(null);
+	// The setting's name comes first, since "Per term" or "Folder" alone does not say what the field is for.
+	const fieldLabelId = `${fieldId}-field`;
+	const labelledBy = `${labelId} ${fieldLabelId}`;
+
+	/** Opens the field, then moves focus to it from the pen button it replaces. */
+	const openField = () => {
+		flushSync(onEdit);
+		document.getElementById(fieldId)?.focus();
+	};
+
+	/** Removes the override, then moves focus to the row's control before the undo button goes. */
+	const onUndo = async (event: MouseEvent<HTMLButtonElement>) => {
+		const button = event.currentTarget;
+		if (!(await onClear())) return;
+		if (document.activeElement !== button && document.activeElement !== document.body) return;
+		const target = rowRef.current?.querySelector<HTMLElement>(".ck-row__control :is(input, button):not([tabindex='-1'])");
+		(target ?? rowRef.current)?.focus();
+	};
 
 	let control;
 	if (row.lockedBy) {
@@ -195,14 +242,14 @@ function SettingRow({ row, draft, error, editing, envSet, secret, onDraft, onSec
 	} else if (definition.type === "boolean") {
 		control = <Switch checked={draft === true} onChange={onDraft} labelledBy={labelId} describedBy={descId} />;
 	} else if (definition.type === "number") {
-		control = <NumberField id={fieldId} label={definition.unit} name={definition.label.toLowerCase()} value={String(draft)} min={definition.min} max={definition.max} onChange={onDraft} error={error} />;
+		control = <NumberField id={fieldId} labelledBy={labelId} label={definition.unit} name={definition.label.toLowerCase()} value={String(draft)} min={definition.min} max={definition.max} onChange={onDraft} error={error} />;
 	} else if (definition.type === "text") {
 		control = (
 			<div className="ck-field">
-				<label htmlFor={fieldId} className="ck-field__label">
+				<label id={fieldLabelId} htmlFor={fieldId} className="ck-field__label">
 					{definition.field}
 				</label>
-				<input id={fieldId} type="text" value={String(draft)} maxLength={definition.maxLength} aria-describedby={described} aria-invalid={error ? true : undefined} onChange={(e) => onDraft(e.currentTarget.value)} spellCheck={false} />
+				<input id={fieldId} aria-labelledby={labelledBy} type="text" value={String(draft)} maxLength={definition.maxLength} aria-describedby={described} aria-invalid={error ? true : undefined} onChange={(e) => onDraft(e.currentTarget.value)} spellCheck={false} />
 				{error && <FieldError id={errorId} message={error} />}
 			</div>
 		);
@@ -213,31 +260,32 @@ function SettingRow({ row, draft, error, editing, envSet, secret, onDraft, onSec
 					<span>
 						Saved as <code>{String(row.value)}</code> in .env
 					</span>
-					<button type="button" className="ck-icon-button" aria-label={`Replace ${definition.label.toLowerCase()}`} title="Replace" onClick={onEdit}>
+					<button type="button" className="ck-icon-button" aria-label={`Replace ${definition.label.toLowerCase()}`} title="Replace" onClick={openField}>
 						<Icon name="pen" />
 					</button>
 				</p>
 			) : (
 				<div className="ck-field">
-					<label htmlFor={fieldId} className="ck-field__label">
+					<label id={fieldLabelId} htmlFor={fieldId} className="ck-field__label">
 						Paste key
 					</label>
-					<input id={fieldId} type="password" autoComplete="off" value={secret} aria-describedby={descId} onChange={(e) => onSecret(e.currentTarget.value)} />
+					<input id={fieldId} aria-labelledby={labelledBy} type="password" autoComplete="off" value={secret} aria-describedby={described} aria-invalid={error ? true : undefined} onChange={(e) => onSecret(e.currentTarget.value)} />
+					{error && <FieldError id={errorId} message={error} />}
 				</div>
 			);
 	} else if (definition.type === "path") {
 		control = editing ? (
 			<div className="ck-field">
-				<label htmlFor={fieldId} className="ck-field__label">
+				<label id={fieldLabelId} htmlFor={fieldId} className="ck-field__label">
 					Folder
 				</label>
-				<input id={fieldId} type="text" value={String(draft)} aria-describedby={described} aria-invalid={error ? true : undefined} onChange={(e) => onDraft(e.currentTarget.value)} spellCheck={false} />
+				<input id={fieldId} aria-labelledby={labelledBy} type="text" value={String(draft)} aria-describedby={described} aria-invalid={error ? true : undefined} onChange={(e) => onDraft(e.currentTarget.value)} spellCheck={false} />
 				{error && <FieldError id={errorId} message={error} />}
 			</div>
 		) : (
 			<p className="ck-inline">
-				<code>{String(row.value)}</code>
-				<button type="button" className="ck-icon-button" aria-label={`Change ${definition.label.toLowerCase()}`} title="Edit" onClick={onEdit}>
+				{row.value ? <code>{String(row.value)}</code> : <span>Not set</span>}
+				<button type="button" className="ck-icon-button" aria-label={`Change ${definition.label.toLowerCase()}`} title="Edit" onClick={openField}>
 					<Icon name="pen" />
 				</button>
 			</p>
@@ -247,7 +295,7 @@ function SettingRow({ row, draft, error, editing, envSet, secret, onDraft, onSec
 	}
 
 	return (
-		<li className="ck-row" id={definition.type === "boolean" || row.lockedBy || definition.type === "summary" ? fieldId : undefined}>
+		<li ref={rowRef} tabIndex={-1} className="ck-row" id={definition.type === "boolean" || row.lockedBy || definition.type === "summary" ? fieldId : undefined}>
 			<div className="ck-row__text">
 				<p className="ck-row__label">
 					<span id={labelId}>{definition.label}</span>
@@ -264,7 +312,7 @@ function SettingRow({ row, draft, error, editing, envSet, secret, onDraft, onSec
 					From: {row.source}
 				</p>
 				{row.overridden && (
-					<button type="button" className="ck-icon-button" aria-label={`Use the inherited ${definition.label.toLowerCase()}`} title="Use inherited value" onClick={onClear}>
+					<button type="button" className="ck-icon-button" aria-label={`Use the inherited ${definition.label.toLowerCase()}`} title="Use inherited value" onClick={onUndo}>
 						<Icon name="undo" />
 					</button>
 				)}

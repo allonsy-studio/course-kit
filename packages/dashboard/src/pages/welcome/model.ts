@@ -22,7 +22,7 @@ export interface StepCopy {
 
 export const STEP_COPY: Record<SetupStepKey, StepCopy> = {
 	details: { title: "Add your details", summary: "Name, contact, office hours", object: "your details", short: "Your details", to: "/setup/details" },
-	institution: { title: "Add an institution", summary: "Time zone, LMS, terms, scale, policies", object: "an institution", short: "Institution", to: "/setup/institution" },
+	institution: { title: "Add an institution", summary: "Time zone, learning management system (LMS), terms, scale, policies", object: "an institution", short: "Institution", to: "/setup/institution" },
 	course: { title: "Add a course", summary: "Title, term, meeting times, repo", object: "a course", short: "Course", to: "/setup/course" },
 };
 

@@ -99,7 +99,7 @@ describe("Number fields", () => {
 		const user = userEvent.setup();
 		renderSettings();
 		await ready();
-		const input = screen.getByRole("spinbutton", { name: "Per term" });
+		const input = screen.getByRole("spinbutton", { name: "Extension limit Per term" });
 		expect(input).toHaveValue(2);
 		expect(input).toHaveAttribute("min", "0");
 		expect(input).toHaveAttribute("max", "10");
@@ -117,7 +117,7 @@ describe("Number fields", () => {
 		const user = userEvent.setup();
 		const { api } = renderSettings();
 		await ready();
-		const input = screen.getByRole("spinbutton", { name: "Per term" });
+		const input = screen.getByRole("spinbutton", { name: "Extension limit Per term" });
 		await user.clear(input);
 		await user.type(input, "12");
 		await user.click(screen.getByRole("button", { name: "Save to Workspace" }));
@@ -137,7 +137,7 @@ describe("Saving overrides", () => {
 		const user = userEvent.setup();
 		const { api } = renderSettings({ url: "/settings?level=offering" });
 		await ready();
-		const input = screen.getByRole("spinbutton", { name: "Per term" });
+		const input = screen.getByRole("spinbutton", { name: "Extension limit Per term" });
 		await user.clear(input);
 		await user.type(input, "4");
 		await user.click(screen.getByRole("button", { name: "Save to Spring 2027" }));
@@ -152,7 +152,7 @@ describe("Saving overrides", () => {
 		await ready();
 		await user.click(screen.getByRole("button", { name: "Use the inherited extension limit" }));
 		await waitFor(() => expect(within(row("Extension limit")).getByText("From: Kit default")).toBeInTheDocument());
-		expect(screen.getByRole("spinbutton", { name: "Per term" })).toHaveValue(2);
+		expect(screen.getByRole("spinbutton", { name: "Extension limit Per term" })).toHaveValue(2);
 	});
 
 	it("lets a folder setting go back to empty when the kit allows it", async () => {
@@ -160,7 +160,7 @@ describe("Saving overrides", () => {
 		const { api } = renderSettings({ edit: (s) => (s.machine.backupFolder = "/Volumes/Backup") });
 		await ready();
 		await user.click(screen.getByRole("button", { name: "Change backup folder" }));
-		await user.clear(screen.getByLabelText("Folder"));
+		await user.clear(screen.getByRole("textbox", { name: "Backup folder Folder" }));
 		await user.click(screen.getByRole("button", { name: "Save to Workspace" }));
 		await screen.findByText("Saved to Workspace.");
 		expect((await api.getSettings()).machine.backupFolder).toBe("");
@@ -171,7 +171,7 @@ describe("Saving overrides", () => {
 		const { api } = renderSettings();
 		await ready();
 		await user.click(screen.getByRole("button", { name: "Change private data folder" }));
-		const field = screen.getByLabelText("Folder");
+		const field = screen.getByRole("textbox", { name: "Private data folder Folder" });
 		await user.clear(field);
 		await user.type(field, "/Users/me/private");
 		await user.click(screen.getByRole("button", { name: "Save to Workspace" }));
@@ -282,14 +282,184 @@ describe("Institution, plugins and backups", () => {
 });
 
 describe("States and accessibility", () => {
-	it("offers a retry when settings cannot be read", async () => {
-		renderSettings({ api: { ...createSampleApi(), getSettings: () => Promise.reject(new Error("offline")) } });
-		expect((await screen.findAllByText("Settings could not be read from this computer.")).length).toBe(4);
+	it("announces one error with one retry when settings cannot be read, and recovers", async () => {
+		const user = userEvent.setup();
+		const sample = createSampleApi();
+		let fail = true;
+		renderSettings({ api: { ...sample, getSettings: () => (fail ? Promise.reject(new Error("offline")) : sample.getSettings()) } });
+		expect(await screen.findByRole("alert")).toHaveTextContent("Settings could not be read from this computer.");
+		fail = false;
+		await user.click(screen.getByRole("button", { name: "Try again" }));
+		await ready();
+		expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 	});
 
 	it("has no axe violations", async () => {
 		const { container } = renderSettings({ url: "/settings?level=course" });
 		await ready();
 		expect(await axeViolations(container)).toEqual([]);
+	});
+});
+
+describe("Focus and announcements", () => {
+	const failing = (method: "saveSettings" | "applyPackUpdate") => ({ ...createSampleApi(), [method]: () => Promise.reject(new Error("offline")) });
+
+	it("keeps unsaved edits when the level changes, and moves focus to the new level", async () => {
+		const user = userEvent.setup();
+		renderSettings();
+		await ready();
+		const input = () => screen.getByRole("spinbutton", { name: "Extension limit Per term" });
+		await user.clear(input());
+		await user.type(input(), "7");
+		await user.click(screen.getByRole("link", { name: "CS 210" }));
+		expect(screen.getByText("CS 210", { selector: "[aria-current]" })).toHaveFocus();
+		expect(input()).toHaveValue(3);
+		await user.click(screen.getByRole("link", { name: "Workspace" }));
+		expect(input()).toHaveValue(7);
+	});
+
+	it("moves focus from the pen button to the field it opens", async () => {
+		const user = userEvent.setup();
+		renderSettings();
+		await ready();
+		await user.click(screen.getByRole("button", { name: "Change private data folder" }));
+		expect(screen.getByRole("textbox", { name: "Private data folder Folder" })).toHaveFocus();
+	});
+
+	it("moves focus to the row's control after an undo", async () => {
+		const user = userEvent.setup();
+		renderSettings({ url: "/settings?level=course" });
+		await ready();
+		await user.click(screen.getByRole("button", { name: "Use the inherited extension limit" }));
+		await waitFor(() => expect(screen.getByRole("spinbutton", { name: "Extension limit Per term" })).toHaveFocus());
+	});
+
+	it("says so when an undo fails, and keeps focus", async () => {
+		const user = userEvent.setup();
+		renderSettings({ url: "/settings?level=course", api: failing("saveSettings") });
+		await ready();
+		const undo = screen.getByRole("button", { name: "Use the inherited extension limit" });
+		await user.click(undo);
+		expect(await screen.findByText(/^Could not reset Extension limit\./)).toHaveAttribute("role", "status");
+		expect(undo).toHaveFocus();
+	});
+
+	it("keeps focus on Save while it saves", async () => {
+		const user = userEvent.setup();
+		renderSettings();
+		await ready();
+		await user.type(screen.getByRole("textbox", { name: "Instructor file prefix Prefix" }), "X");
+		const save = screen.getByRole("button", { name: "Save to Workspace" });
+		await user.click(save);
+		await screen.findByText("Saved to Workspace.");
+		expect(save).toHaveFocus();
+	});
+
+	it("shows a row with an error even when the search leaves it out", async () => {
+		const user = userEvent.setup();
+		renderSettings();
+		await ready();
+		const input = screen.getByRole("spinbutton", { name: "Extension limit Per term" });
+		await user.clear(input);
+		await user.type(input, "12");
+		await user.type(screen.getByRole("searchbox"), "prefix");
+		await screen.findByText("1 match");
+		await user.click(screen.getByRole("button", { name: "Save to Workspace" }));
+		await waitFor(() => expect(document.getElementById("setting-extensionLimit")).toBeInTheDocument());
+		expect(screen.getByRole("group", { name: "1 value needs fixing" })).toHaveFocus();
+	});
+
+	it("moves focus to the institution name when it is empty", async () => {
+		const user = userEvent.setup();
+		renderSettings();
+		await ready();
+		await user.clear(screen.getByLabelText("Name"));
+		await user.click(screen.getByRole("button", { name: "Save institution" }));
+		expect(screen.getByLabelText("Name")).toHaveFocus();
+	});
+
+	it("returns focus from the pack review, and to the pack after an update", async () => {
+		const user = userEvent.setup();
+		renderSettings();
+		await ready();
+		const review = screen.getByRole("button", { name: "Review update" });
+		await user.click(review);
+		await user.click(screen.getByRole("button", { name: "Not now" }));
+		expect(review).toHaveFocus();
+		await user.click(review);
+		await user.click(screen.getByRole("button", { name: "Update to version 4" }));
+		await screen.findByText("Example College updated to version 4.");
+		expect(screen.getByRole("rowheader", { name: "Example College" })).toHaveFocus();
+	});
+
+	it("says so when a pack update fails", async () => {
+		const user = userEvent.setup();
+		renderSettings({ api: failing("applyPackUpdate") });
+		await ready();
+		await user.click(screen.getByRole("button", { name: "Review update" }));
+		await user.click(screen.getByRole("button", { name: "Update to version 4" }));
+		expect(await screen.findByText(/^Could not update Example College\./)).toHaveAttribute("role", "status");
+	});
+
+	it("moves focus to a missing recovery key, and back to Restore when the panel closes", async () => {
+		const user = userEvent.setup();
+		renderSettings();
+		await ready();
+		const open = screen.getAllByRole("button", { name: /^Restore the backup from/ })[0]!;
+		await user.click(open);
+		await user.click(screen.getByRole("button", { name: "Restore beside current data" }));
+		expect(screen.getByLabelText("Recovery key")).toHaveFocus();
+		await user.click(screen.getByRole("button", { name: "Cancel" }));
+		expect(open).toHaveFocus();
+		await user.click(open);
+		await user.type(screen.getByLabelText("Recovery key"), "correct horse battery");
+		await user.click(screen.getByRole("button", { name: "Restore beside current data" }));
+		await screen.findByText(/Nothing was overwritten\.$/);
+		expect(open).toHaveFocus();
+	});
+});
+
+describe("Top-bar save status", () => {
+	const bar = () => within(screen.getByRole("banner")).getByRole("status");
+
+	it("follows an edit from unsaved to saved, across levels", async () => {
+		const user = userEvent.setup();
+		renderSettings();
+		await ready();
+		expect(bar()).toHaveTextContent("All changes saved");
+		await user.click(screen.getByRole("switch", { name: "Time estimates On" }));
+		expect(bar()).toHaveTextContent("Unsaved changes");
+		await user.click(screen.getByRole("link", { name: "CS 210" }));
+		expect(bar()).toHaveTextContent("Unsaved changes");
+		await user.click(screen.getByRole("link", { name: "Workspace" }));
+		await user.click(screen.getByRole("button", { name: "Save to Workspace" }));
+		await waitFor(() => expect(bar()).toHaveTextContent("All changes saved"));
+	});
+
+	it("drops back to saved when an edit is reversed", async () => {
+		const user = userEvent.setup();
+		renderSettings();
+		await ready();
+		const name = screen.getByLabelText("Name");
+		await user.type(name, "s");
+		expect(bar()).toHaveTextContent("Unsaved changes");
+		await user.type(name, "{Backspace}");
+		expect(bar()).toHaveTextContent("All changes saved");
+	});
+
+	it("says a failed save is not saved", async () => {
+		const user = userEvent.setup();
+		renderSettings({ api: { ...createSampleApi(), saveSettings: () => Promise.reject(new Error("offline")) } });
+		await ready();
+		await user.click(screen.getByRole("switch", { name: "Time estimates On" }));
+		await user.click(screen.getByRole("button", { name: "Save to Workspace" }));
+		await waitFor(() => expect(bar()).toHaveTextContent("Not saved"));
+	});
+
+	it("shows Not set for an empty folder", async () => {
+		renderSettings();
+		await ready();
+		expect(within(row("Backup folder")).getByText("Not set")).toBeInTheDocument();
 	});
 });

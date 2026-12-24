@@ -34,6 +34,17 @@
 	background: var(--ck-progress);
 }
 
+@media (forced-colors: active) {
+	.ck-setup-progress__segment {
+		border: 1px solid CanvasText;
+	}
+
+	.ck-setup-progress__fill {
+		forced-color-adjust: none;
+		background: Highlight;
+	}
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	.ck-setup-progress__fill {
 		transition: width 0.3s ease-out;
