@@ -121,13 +121,14 @@ describe("Number fields", () => {
 		await user.clear(input);
 		await user.type(input, "12");
 		await user.click(screen.getByRole("button", { name: "Save to Workspace" }));
-		expect(input).toHaveAttribute("aria-invalid", "true");
-		expect(input).toHaveAccessibleDescription(/12 is out of range/);
-		const summary = screen.getByRole("group", { name: "1 value needs fixing" });
+		const summary = await screen.findByRole("group", { name: "1 value needs fixing" });
 		await waitFor(() => expect(summary).toHaveFocus());
 		expect(within(summary).getByRole("link", { name: "Extension limit" })).toHaveAttribute("href", "#setting-extensionLimit");
+		expect(summary).toHaveTextContent("Extension limit must be 10 or less.");
+		expect(input).toHaveAttribute("aria-invalid", "true");
+		expect(input).toHaveAccessibleDescription(/^Extension limit must be 10 or less\./);
 		const saved = await api.getSettings();
-		expect(saved.layers.find((l) => l.level === "instructor")!.values.extensionLimit).toBeUndefined();
+		expect(saved.layers.find((l) => l.level === "instructor")!.values?.extensionLimit).toBeUndefined();
 	});
 });
 
@@ -142,7 +143,7 @@ describe("Saving overrides", () => {
 		await user.click(screen.getByRole("button", { name: "Save to Spring 2027" }));
 		expect(await screen.findByText("Saved to Spring 2027.")).toBeInTheDocument();
 		await waitFor(() => expect(within(row("Extension limit")).getByText("From: Spring 2027")).toBeInTheDocument());
-		expect((await api.getSettings()).layers.find((l) => l.level === "offering")!.values.extensionLimit).toEqual({ value: 4 });
+		expect((await api.getSettings()).layers.find((l) => l.level === "offering")!.values?.extensionLimit).toBe(4);
 	});
 
 	it("removes an override so the inherited value applies again", async () => {
@@ -152,6 +153,17 @@ describe("Saving overrides", () => {
 		await user.click(screen.getByRole("button", { name: "Use the inherited extension limit" }));
 		await waitFor(() => expect(within(row("Extension limit")).getByText("From: Kit default")).toBeInTheDocument());
 		expect(screen.getByRole("spinbutton", { name: "Per term" })).toHaveValue(2);
+	});
+
+	it("lets a folder setting go back to empty when the kit allows it", async () => {
+		const user = userEvent.setup();
+		const { api } = renderSettings({ edit: (s) => (s.machine.backupFolder = "/Volumes/Backup") });
+		await ready();
+		await user.click(screen.getByRole("button", { name: "Change backup folder" }));
+		await user.clear(screen.getByLabelText("Folder"));
+		await user.click(screen.getByRole("button", { name: "Save to Workspace" }));
+		await screen.findByText("Saved to Workspace.");
+		expect((await api.getSettings()).machine.backupFolder).toBe("");
 	});
 
 	it("keeps the private data folder on this computer only", async () => {
@@ -166,7 +178,7 @@ describe("Saving overrides", () => {
 		await screen.findByText("Saved to Workspace.");
 		const saved = await api.getSettings();
 		expect(saved.machine.privateDataFolder).toBe("/Users/me/private");
-		expect(saved.layers.some((l) => "privateDataFolder" in l.values)).toBe(false);
+		expect(saved.layers.some((l) => "privateDataFolder" in (l.values ?? {}))).toBe(false);
 	});
 });
 

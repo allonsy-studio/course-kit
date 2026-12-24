@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import type { EditableLevel, Layer, ScopeCrumb, SettingDefinition, SettingValue } from "../model/types.js";
+import type { Layer, SettingSchema } from "@allons-y/course-kit/settings";
+import type { EditableLevel, ScopeCrumb, SettingValue } from "../model/types.js";
 
 export interface InstitutionLms {
 	id: string;
@@ -67,10 +68,11 @@ export interface BackupState {
 }
 
 export interface SettingsSnapshot {
-	definitions: SettingDefinition[];
-	/** Every layer that applies to the chosen offering, kit default excluded. */
+	/** Core settings, then those of the plugins that are on. */
+	settings: SettingSchema[];
+	/** The kit's `settingsLayers` for the chosen offering, in cascade order. */
 	layers: Layer[];
-	machine: Record<string, SettingValue>;
+	machine: Record<string, unknown>;
 	/** Workspace, course and offering, in that order. */
 	scope: ScopeCrumb[];
 	/** Env variables that hold a value; values never leave the server. */
@@ -94,7 +96,10 @@ export interface SaveRequest {
 	secrets: Record<string, string>;
 }
 
-/** Thrown when the server rejects values; messages are keyed by setting. */
+/**
+ * Thrown when the server rejects values. For settings, each message is keyed by setting and reads
+ * on from its label, such as "must be 10 or less" (the kit's `validateSettings`).
+ */
 export class ValidationError extends Error {
 	constructor(public readonly fields: Record<string, string>) {
 		super("Some values were not saved.");

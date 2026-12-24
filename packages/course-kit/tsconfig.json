@@ -5,8 +5,9 @@
 		"allowJs": true,
 		"checkJs": true,
 		"noEmit": true,
+		"resolveJsonModule": true,
 		"lib": ["ES2024"],
 		"types": ["node"]
 	},
-	"include": ["bin", "lib/cli", "lib/commands", "lib/plugin-api", "lib/private", "lib/workspace", "test/commands", "test/plugin-api", "test/private", "test/workspace"]
+	"include": ["bin", "lib/cli", "lib/commands", "lib/plugin-api", "lib/private", "lib/settings.js", "lib/workspace", "test/commands", "test/plugin-api", "test/private", "test/workspace"]
 }

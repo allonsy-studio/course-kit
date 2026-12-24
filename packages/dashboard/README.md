@@ -15,6 +15,8 @@ From the repository root:
 
 The local server (plan branch 9) is not built yet, so the app reads made-up data from `src/api/sample.ts`. Set `VITE_API=http` to read `/api` instead.
 
+The Settings page has no rules of its own. The cascade comes from `@allons-y/course-kit/settings`. Values are checked when they are saved, by the API: the server will run the kit's `validateSettings`, and the sample API runs it in the browser until then.
+
 ## Layout
 
 | Path | What |

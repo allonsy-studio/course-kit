@@ -79,3 +79,14 @@ await saveFile("offering", offeringFile(workspace.courses[0], offering), offerin
 ```
 
 `saveFile` validates first and writes nothing when the data fails its schema. Every write goes to a temporary file that is then renamed, so a crash never leaves half a file.
+
+### In the browser
+
+`@allons-y/course-kit/workspace` reads files, so browser code imports from two smaller entry points instead. They hold the same functions, not copies.
+
+| Import | Holds |
+| --- | --- |
+| `@allons-y/course-kit/settings` | The cascade (`resolveSettings`, `LEVELS`) and the setting definitions and defaults |
+| `@allons-y/course-kit/validate` | The schema checks (`validate`, `validateSettings`). This one brings in [Ajv](https://ajv.js.org), which needs `unsafe-eval` under a Content Security Policy. |
+
+`validateSettings(schemas, values)` checks new values before they are saved and returns what is wrong by key, worded to follow the setting's title: "Extension limit" + "must be 10 or less". A setting with a `pattern` can say what the pattern means in `x-patternMessage`.

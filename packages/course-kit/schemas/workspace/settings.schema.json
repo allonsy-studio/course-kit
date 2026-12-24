@@ -44,6 +44,7 @@
 			"default": "INSTRUCTOR-ONLY_",
 			"maxLength": 40,
 			"pattern": "^[^\\\\/:*?\"<>|]*$",
+			"x-patternMessage": "cannot contain \\ / : * ? \" < > or |, which file names cannot use",
 			"title": "Instructor file prefix",
 			"description": "Added to answer keys, plans and notes. Leave empty to turn labelling off.",
 			"x-field": "Prefix"
@@ -93,6 +94,8 @@
 		"privateDataFolder": {
 			"type": "string",
 			"minLength": 1,
+			"pattern": "\\S",
+			"x-patternMessage": "cannot be empty",
 			"default": "~/instructor-private",
 			"title": "Private data folder",
 			"description": "Where private.db and student files live.",

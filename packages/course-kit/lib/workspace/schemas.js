@@ -2,9 +2,23 @@
  * Copyright 2026 Allons-y Studio
  * SPDX-License-Identifier: MPL-2.0
  */
-import { readFileSync } from "node:fs";
-import { Ajv2020 } from "ajv/dist/2020.js";
 
+/**
+ * Schema checks for the workspace files, also exported as `@allons-y/course-kit/validate`. Runs in
+ * Node and the browser, so nothing here may import a Node built-in.
+ * @module
+ */
+
+import { Ajv2020 } from "ajv/dist/2020.js";
+import common from "../../schemas/workspace/common.schema.json" with { type: "json" };
+import settings from "../../schemas/workspace/settings.schema.json" with { type: "json" };
+import courseKit from "../../schemas/workspace/course-kit.schema.json" with { type: "json" };
+import institution from "../../schemas/workspace/institution.schema.json" with { type: "json" };
+import institutions from "../../schemas/workspace/institutions.schema.json" with { type: "json" };
+import course from "../../schemas/workspace/course.schema.json" with { type: "json" };
+import offering from "../../schemas/workspace/offering.schema.json" with { type: "json" };
+
+/** @typedef {import("./settings.js").SettingSchema} SettingSchema */
 /** @typedef {"course-kit" | "settings" | "institution" | "institutions" | "course" | "offering"} FileKind */
 
 /**
@@ -13,29 +27,18 @@ import { Ajv2020 } from "ajv/dist/2020.js";
  * @property {string} message
  */
 
-const NAMES = /** @type {const} */ (["common", "settings", "course-kit", "institution", "institutions", "course", "offering"]);
+/** @type {Record<FileKind | "common", any>} */
+const SCHEMAS = { common, settings, "course-kit": courseKit, institution, institutions, course, offering };
 
-/** Annotations the Settings page reads; registered so strict mode accepts them. */
-const VOCABULARY = ["x-ai", "x-control", "x-dependsOn", "x-field", "x-machineLocal", "x-plugin", "x-unit"];
-
-const dir = new URL("../../schemas/workspace/", import.meta.url);
-
-/** @type {Map<string, any>} */
-const raw = new Map();
+/** Annotations the Settings page and `describe` read; registered so strict mode accepts them. */
+const VOCABULARY = ["x-ai", "x-control", "x-dependsOn", "x-field", "x-machineLocal", "x-patternMessage", "x-plugin", "x-unit"];
 
 /**
  * A workspace schema as parsed JSON.
  * @param {FileKind | "common"} name
  * @returns {any}
  */
-export function readSchema(name) {
-	let schema = raw.get(name);
-	if (!schema) {
-		schema = JSON.parse(readFileSync(new URL(`${name}.schema.json`, dir), "utf8"));
-		raw.set(name, schema);
-	}
-	return schema;
-}
+export const readSchema = (name) => SCHEMAS[name];
 
 /** @type {Ajv2020 | undefined} */
 let ajv;
@@ -43,9 +46,9 @@ let ajv;
 /** Compiles on first use only, so commands that never validate pay nothing. */
 function validator() {
 	if (!ajv) {
-		const instance = new Ajv2020({ allErrors: true, strict: true, strictRequired: false });
+		const instance = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, verbose: true });
 		instance.addVocabulary(VOCABULARY);
-		for (const name of NAMES) instance.addSchema(readSchema(name));
+		for (const schema of Object.values(SCHEMAS)) instance.addSchema(schema);
 		ajv = instance;
 	}
 	return ajv;
@@ -100,6 +103,7 @@ function describe(error) {
 		case "type":
 			return `must be ${TYPES[String(p.type)] ?? p.type}`;
 		case "pattern":
+			return error.parentSchema?.["x-patternMessage"] ?? "is not in the expected form";
 		case "format":
 			return "is not in the expected form";
 		default:
@@ -152,4 +156,35 @@ export function validateAgainst(schema, data) {
 	const ajv = validator();
 	const check = ajv.getSchema(schema.$id) ?? ajv.compile(schema);
 	return check(data) ? [] : toErrors(check.errors);
+}
+
+/**
+ * Checks new setting values, core or plugin, before they are saved.
+ * @param {readonly SettingSchema[]} schemas settings that can be saved, such as `settingSchemas()`
+ * @param {Record<string, unknown>} values by stored key
+ * @returns {Record<string, string>} what is wrong by key, reading on from the setting's title; empty when valid
+ */
+export function validateSettings(schemas, values) {
+	/** @type {Record<string, string>} */
+	const errors = {};
+	for (const [key, value] of Object.entries(values)) {
+		const setting = schemas.find((s) => s.key === key);
+		if (!setting) {
+			errors[key] = "is not a known setting";
+			continue;
+		}
+		const found = Object.hasOwn(settings.properties, key) ? validate("settings", { [key]: value }) : checkPluginValue(setting, value);
+		if (found[0]) errors[key] = found[0].message;
+	}
+	return errors;
+}
+
+/**
+ * Ajv keeps each compiled schema by object, so a plugin's is compiled once.
+ * @param {SettingSchema} setting
+ * @param {unknown} value
+ */
+function checkPluginValue({ schema }, value) {
+	const check = validator().compile(schema);
+	return check(value) ? [] : toErrors(check.errors);
 }

@@ -2,7 +2,7 @@
  * Copyright 2026 Allons-y Studio
  * SPDX-License-Identifier: MPL-2.0
  */
-import { readSchema } from "./schemas.js";
+import settingsSchema from "../../schemas/workspace/settings.schema.json" with { type: "json" };
 
 /**
  * @typedef {object} SettingSchema one property of `settings.schema.json`
@@ -22,7 +22,8 @@ let cached;
  */
 export function settingSchemas() {
 	if (!cached) {
-		const { properties } = readSchema("settings");
+		/** @type {Record<string, any>} */
+		const properties = settingsSchema.properties;
 		cached = Object.entries(properties)
 			.filter(([key]) => key !== "$schema")
 			.map(([key, schema]) => ({ key, default: schema.default, title: schema.title, description: schema.description, schema }));
@@ -31,13 +32,15 @@ export function settingSchemas() {
 }
 
 /**
- * Kit defaults by key. A fresh copy, so callers can change it.
+ * Defaults by key. A fresh copy, so callers can change it.
+ * @param {readonly SettingSchema[]} [schemas] the core settings unless given
  * @returns {Record<string, unknown>}
  */
-export const settingDefaults = () => Object.fromEntries(settingSchemas().map((s) => [s.key, structuredClone(s.default)]));
+export const settingDefaults = (schemas = settingSchemas()) => Object.fromEntries(schemas.map((s) => [s.key, structuredClone(s.default)]));
 
 /**
  * Settings kept in settings.local.json on this computer, never in a committed file.
+ * @param {readonly SettingSchema[]} [schemas] the core settings unless given
  * @returns {Set<string>}
  */
-export const machineKeys = () => new Set(settingSchemas().filter((s) => s.schema["x-machineLocal"]).map((s) => s.key));
+export const machineKeys = (schemas = settingSchemas()) => new Set(schemas.filter((s) => s.schema["x-machineLocal"]).map((s) => s.key));
