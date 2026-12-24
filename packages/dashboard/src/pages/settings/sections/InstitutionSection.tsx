@@ -3,10 +3,13 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { BusyButton } from "../../../shell/BusyButton.js";
 import { matches } from "../model/search.js";
 import { ValidationError } from "../api/types.js";
 import { useSaveInstitution } from "../api/queries.js";
+import { TableScroll } from "../components/TableScroll.js";
 import { Icon } from "../components/Icon.js";
 import type { Institution, InstitutionLms, Term } from "../api/types.js";
 
@@ -30,6 +33,12 @@ export function InstitutionSection({ institution, timezones, query }: Institutio
 	const [timezone, setTimezone] = useState(institution.timezone);
 	const [error, setError] = useState("");
 	const [status, setStatus] = useState("");
+	const nameRef = useRef<HTMLInputElement>(null);
+	/** Shows the message first, so it is read as the field takes focus. */
+	const showError = (message: string) => {
+		flushSync(() => setError(message));
+		nameRef.current?.focus();
+	};
 	const save = useSaveInstitution();
 	const lms = institution.lms.filter((l) => lmsMatches(query, l));
 	const terms = institution.terms.filter((t) => termMatches(query, t));
@@ -39,7 +48,7 @@ export function InstitutionSection({ institution, timezones, query }: Institutio
 	const onSave = async () => {
 		setStatus("");
 		if (!name.trim()) {
-			setError("Enter the institution name.");
+			showError("Enter the institution name.");
 			return;
 		}
 		setError("");
@@ -47,7 +56,7 @@ export function InstitutionSection({ institution, timezones, query }: Institutio
 			await save.mutateAsync({ name: name.trim(), timezone });
 			setStatus("Institution saved.");
 		} catch (e) {
-			if (e instanceof ValidationError) setError(e.fields.name ?? e.message);
+			if (e instanceof ValidationError) showError(e.fields.name ?? e.message);
 			else setStatus("Could not save. Your changes are still here; try again.");
 		}
 	};
@@ -62,7 +71,7 @@ export function InstitutionSection({ institution, timezones, query }: Institutio
 							<label htmlFor="inst-name" className="ck-field__label">
 								Name
 							</label>
-							<input id="inst-name" type="text" value={name} autoComplete="organization" aria-invalid={error ? true : undefined} aria-describedby={error ? "inst-name-error" : undefined} onChange={(e) => setName(e.currentTarget.value)} />
+							<input ref={nameRef} id="inst-name" type="text" value={name} autoComplete="organization" aria-invalid={error ? true : undefined} aria-describedby={error ? "inst-name-error" : undefined} onChange={(e) => setName(e.currentTarget.value)} />
 							{error && (
 								<p id="inst-name-error" className="ck-error">
 									<Icon name="alert" size={16} /> {error}
@@ -85,58 +94,62 @@ export function InstitutionSection({ institution, timezones, query }: Institutio
 				</div>
 			)}
 			{lms.length > 0 && (
-				<table className="ck-table">
-					<caption>Learning management systems</caption>
-					<thead>
-						<tr>
-							<th scope="col">LMS</th>
-							<th scope="col">Default</th>
-							<th scope="col">Terms</th>
-							<th scope="col">Status</th>
-						</tr>
-					</thead>
-					<tbody>
-						{lms.map((l) => (
-							<tr key={l.id}>
-								<th scope="row">{l.name}</th>
-								<td>{l.isDefault ? "Yes" : "No"}</td>
-								<td>{l.firstTerm ? `${l.firstTerm} onward` : l.lastTerm ? `To ${l.lastTerm}` : "All"}</td>
-								<td>
-									{l.deprecatedOn ? (
-										<span className="ck-inline">
-											<Icon name="alert" size={16} /> Deprecated {formatDate(l.deprecatedOn)}
-										</span>
-									) : (
-										"Active"
-									)}
-								</td>
+				<TableScroll label="Learning management systems">
+					<table className="ck-table">
+						<caption>Learning management systems</caption>
+						<thead>
+							<tr>
+								<th scope="col">LMS</th>
+								<th scope="col">Default</th>
+								<th scope="col">Terms</th>
+								<th scope="col">Status</th>
 							</tr>
-						))}
-					</tbody>
-				</table>
+						</thead>
+						<tbody>
+							{lms.map((l) => (
+								<tr key={l.id}>
+									<th scope="row">{l.name}</th>
+									<td>{l.isDefault ? "Yes" : "No"}</td>
+									<td>{l.firstTerm ? `${l.firstTerm} onward` : l.lastTerm ? `To ${l.lastTerm}` : "All"}</td>
+									<td>
+										{l.deprecatedOn ? (
+											<span className="ck-inline">
+												<Icon name="alert" size={16} /> Deprecated {formatDate(l.deprecatedOn)}
+											</span>
+										) : (
+											"Active"
+										)}
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</TableScroll>
 			)}
 			{terms.length > 0 && (
-				<table className="ck-table">
-					<caption>Terms</caption>
-					<thead>
-						<tr>
-							<th scope="col">Term</th>
-							<th scope="col">Starts</th>
-							<th scope="col">Ends</th>
-							<th scope="col">Holidays</th>
-						</tr>
-					</thead>
-					<tbody>
-						{terms.map((t) => (
-							<tr key={t.id}>
-								<th scope="row">{t.name}</th>
-								<td>{formatDate(t.startsOn)}</td>
-								<td>{formatDate(t.endsOn)}</td>
-								<td>{t.holidays}</td>
+				<TableScroll label="Terms">
+					<table className="ck-table">
+						<caption>Terms</caption>
+						<thead>
+							<tr>
+								<th scope="col">Term</th>
+								<th scope="col">Starts</th>
+								<th scope="col">Ends</th>
+								<th scope="col">Holidays</th>
 							</tr>
-						))}
-					</tbody>
-				</table>
+						</thead>
+						<tbody>
+							{terms.map((t) => (
+								<tr key={t.id}>
+									<th scope="row">{t.name}</th>
+									<td>{formatDate(t.startsOn)}</td>
+									<td>{formatDate(t.endsOn)}</td>
+									<td>{t.holidays}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</TableScroll>
 			)}
 			{nothing && <p className="ck-empty">Nothing in Institution matches “{query}”.</p>}
 			{institution.pack && (
@@ -149,9 +162,9 @@ export function InstitutionSection({ institution, timezones, query }: Institutio
 					<p className="ck-status" role="status">
 						{status}
 					</p>
-					<button type="button" className="ck-button ck-button--primary" onClick={onSave} disabled={save.isPending}>
+					<BusyButton className="ck-button ck-button--primary" onClick={onSave} busy={save.isPending}>
 						{save.isPending ? "Saving…" : "Save institution"}
-					</button>
+					</BusyButton>
 				</div>
 			)}
 		</>

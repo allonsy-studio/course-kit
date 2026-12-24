@@ -102,6 +102,14 @@
 	visibility: hidden;
 }
 
+/* Bridges the gap so the tooltip stays open while the pointer moves onto it (WCAG 1.4.13). */
+.ck-icon-link__tooltip::before {
+	content: "";
+	position: absolute;
+	inset: -6px 0 auto;
+	height: 6px;
+}
+
 .ck-icon-link:hover .ck-icon-link__tooltip,
 .ck-icon-link:has(:focus-visible) .ck-icon-link__tooltip {
 	visibility: visible;

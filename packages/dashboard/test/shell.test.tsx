@@ -69,6 +69,16 @@ describe("AppLayout", () => {
 		expect(await screen.findByRole("heading", { level: 1, name: "Roster" })).toHaveFocus();
 	});
 
+	it("hides a tooltip on Escape while the pointer is over it", async () => {
+		renderApp("/materials");
+		const wrapper = screen.getByRole("link", { name: "Settings" }).parentElement!;
+		await userEvent.hover(wrapper);
+		await userEvent.keyboard("{Escape}");
+		expect(wrapper).toHaveAttribute("data-tooltip-dismissed");
+		await userEvent.unhover(wrapper);
+		expect(wrapper).not.toHaveAttribute("data-tooltip-dismissed");
+	});
+
 	it("has no axe violations", async () => {
 		const { container } = renderApp("/materials");
 		await screen.findByRole("combobox", { name: "Course" });

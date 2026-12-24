@@ -6,12 +6,14 @@
 import { useDeferredValue, useState } from "react";
 import type { MouseEvent } from "react";
 import { useSearchParams } from "react-router";
+import { LoadingStatus } from "../../shell/LoadingStatus.js";
 import { PageHeading } from "../../shell/PageHeading.js";
+import { focusPageHeading } from "../../shell/RouteFocus.js";
 import { useSettings } from "./api/queries.js";
 import { ScopeBreadcrumbs } from "./components/ScopeBreadcrumbs.js";
 import { SectionSkeleton, SettingsSection } from "./components/SettingsSection.js";
 import { BackupsSection, backupsMatch, formatDateTime } from "./sections/BackupsSection.js";
-import { GeneralSection, generalRows, rowMatches } from "./sections/GeneralSection.js";
+import { GeneralSection, generalRows, NO_EDITS, rowMatches, type GeneralEdits } from "./sections/GeneralSection.js";
 import { InstitutionSection, lmsMatches, nameMatches, termMatches, timezoneMatches } from "./sections/InstitutionSection.js";
 import { PluginsSection, packMatches, pluginMatches } from "./sections/PluginsSection.js";
 import type { SettingsSnapshot } from "./api/types.js";
@@ -48,6 +50,7 @@ export function SettingsPage() {
 	const requested = params.get("level") as EditableLevel | null;
 	const level: EditableLevel = requested && EDITABLE.includes(requested) ? requested : "instructor";
 	const [query, setQuery] = useState("");
+	const [edits, setEdits] = useState<Partial<Record<EditableLevel, GeneralEdits>>>({});
 	const deferred = useDeferredValue(query.trim());
 	const { data, isPending, isError, refetch } = useSettings();
 
@@ -61,22 +64,13 @@ export function SettingsPage() {
 	const lastBackup = data?.backups.recent[0];
 
 	const body = (id: (typeof SECTIONS)[number]["id"]) => {
-		if (isPending) return <SectionSkeleton />;
-		if (isError || !data)
-			return (
-				<div className="ck-callout ck-callout--error">
-					<p>Settings could not be read from this computer.</p>
-					<button type="button" className="ck-button" onClick={() => refetch()}>
-						Try again
-					</button>
-				</div>
-			);
+		if (!data) return <SectionSkeleton />;
 		switch (id) {
 			case "general":
 				return (
 					<>
 						<ScopeBreadcrumbs crumbs={data.scope} current={level} hrefFor={hrefFor} />
-						<GeneralSection key={level} snapshot={data} level={level} query={deferred} />
+						<GeneralSection key={level} snapshot={data} level={level} query={deferred} edits={edits[level] ?? NO_EDITS} onEdits={(update) => setEdits((all) => ({ ...all, [level]: update(all[level] ?? NO_EDITS) }))} />
 					</>
 				);
 			case "institution":
@@ -94,6 +88,25 @@ export function SettingsPage() {
 		plugins: "What is installed and on, and where it came from.",
 		backups: lastBackup && data ? `Your last backup was ${formatDateTime(lastBackup.takenAt, data.institution.timezone)}.` : "Encrypted copies of your private data and courses.",
 	};
+
+	// The error gives way to the skeletons at once, so focus moves before the button goes.
+	const onRetry = () => {
+		focusPageHeading();
+		void refetch();
+	};
+
+	if (isError && !data)
+		return (
+			<div className="ck-settings">
+				<PageHeading title="Settings" />
+				<div role="alert" className="ck-callout ck-callout--error">
+					<p>Settings could not be read from this computer.</p>
+					<button type="button" className="ck-button" onClick={onRetry}>
+						Try again
+					</button>
+				</div>
+			</div>
+		);
 
 	return (
 		<div className="ck-settings">
@@ -123,6 +136,7 @@ export function SettingsPage() {
 					</p>
 				</div>
 			</div>
+			{isPending && <LoadingStatus text="Loading settings…" />}
 			{SECTIONS.map((s) => (
 				<SettingsSection key={s.id} id={s.id} title={s.title} summary={summaries[s.id]}>
 					{body(s.id)}

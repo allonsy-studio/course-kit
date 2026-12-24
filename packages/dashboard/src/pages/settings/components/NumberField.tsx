@@ -7,6 +7,8 @@ import { Icon } from "./Icon.js";
 
 interface NumberFieldProps {
 	id: string;
+	/** Id of the setting's name, read before the field label. */
+	labelledBy: string;
 	/** Visible field label, such as "Per term". */
 	label: string;
 	/** What the number is, for the stepper names, such as "extension limit". */
@@ -23,7 +25,7 @@ interface NumberFieldProps {
  * Number input with stacked up and down steppers at its right.
  * The steppers skip the tab order: typing and the arrow keys do the same job.
  */
-export function NumberField({ id, label, name, value, min, max, onChange, error }: NumberFieldProps) {
+export function NumberField({ id, labelledBy, label, name, value, min, max, onChange, error }: NumberFieldProps) {
 	const hintId = `${id}-hint`;
 	const errorId = `${id}-error`;
 	const step = (by: number) => {
@@ -34,11 +36,11 @@ export function NumberField({ id, label, name, value, min, max, onChange, error 
 	const current = Number.parseInt(value, 10);
 	return (
 		<div className="ck-field">
-			<label htmlFor={id} className="ck-field__label">
+			<label id={`${id}-field`} htmlFor={id} className="ck-field__label">
 				{label}
 			</label>
 			<span className="ck-number">
-				<input id={id} type="number" inputMode="numeric" min={min} max={max} step={1} value={value} aria-describedby={error ? `${errorId} ${hintId}` : hintId} aria-invalid={error ? true : undefined} onChange={(e) => onChange(e.currentTarget.value)} />
+				<input id={id} type="number" inputMode="numeric" min={min} max={max} step={1} value={value} aria-labelledby={`${labelledBy} ${id}-field`} aria-describedby={error ? `${errorId} ${hintId}` : hintId} aria-invalid={error ? true : undefined} onChange={(e) => onChange(e.currentTarget.value)} />
 				<span className="ck-number__steppers">
 					<button type="button" tabIndex={-1} aria-label={`Increase ${name}`} title="Increase" disabled={current >= max} onClick={() => step(1)}>
 						<Icon name="chevronUp" size={16} />

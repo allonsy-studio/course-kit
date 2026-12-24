@@ -3,11 +3,14 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Link } from "react-router";
+import { BusyButton } from "../../../shell/BusyButton.js";
 import { matches } from "../model/search.js";
 import { ValidationError } from "../api/types.js";
 import { useBackUpNow, useRestore } from "../api/queries.js";
+import { TableScroll } from "../components/TableScroll.js";
 import { Icon } from "../components/Icon.js";
 import type { Backup, BackupState } from "../api/types.js";
 
@@ -31,6 +34,20 @@ export function BackupsSection({ backups, timezone }: BackupsSectionProps) {
 	const [reveal, setReveal] = useState(false);
 	const [keyError, setKeyError] = useState("");
 
+	const keyRef = useRef<HTMLInputElement>(null);
+
+	/** Shows the message first, so it is read as the field takes focus. */
+	const showKeyError = (message: string) => {
+		flushSync(() => setKeyError(message));
+		keyRef.current?.focus();
+	};
+
+	/** Closes the restore panel and returns focus to the button that opened it. */
+	const closeRestore = () => {
+		if (restoring) document.getElementById(`restore-${restoring.id}`)?.focus();
+		setRestoring(null);
+	};
+
 	const onBackUp = async () => {
 		setStatus("Backing up…");
 		try {
@@ -44,17 +61,17 @@ export function BackupsSection({ backups, timezone }: BackupsSectionProps) {
 	const onRestore = async () => {
 		if (!restoring) return;
 		if (!key.trim()) {
-			setKeyError("Enter your recovery key.");
+			showKeyError("Enter your recovery key.");
 			return;
 		}
 		setKeyError("");
 		try {
 			const { folder } = await restore.mutateAsync({ id: restoring.id, recoveryKey: key });
-			setRestoring(null);
+			closeRestore();
 			setKey("");
 			setStatus(`Restored beside your current data, in ${folder}. Nothing was overwritten.`);
 		} catch (e) {
-			if (e instanceof ValidationError) setKeyError(e.fields.recoveryKey ?? e.message);
+			if (e instanceof ValidationError) showKeyError(e.fields.recoveryKey ?? e.message);
 			else setStatus("Restore failed. Your current data is unchanged.");
 		}
 	};
@@ -92,38 +109,40 @@ export function BackupsSection({ backups, timezone }: BackupsSectionProps) {
 						{backups.schedule}, encrypted, to <code>{backups.location}</code>. Keeps {backups.keep}.
 					</p>
 				</div>
-				<button type="button" className="ck-button ck-button--primary" onClick={onBackUp} disabled={backUp.isPending}>
+				<BusyButton className="ck-button ck-button--primary" onClick={onBackUp} busy={backUp.isPending}>
 					Back up now
-				</button>
+				</BusyButton>
 			</div>
-			<table className="ck-table">
-				<caption>Recent backups</caption>
-				<thead>
-					<tr>
-						<th scope="col">Backup</th>
-						<th scope="col">Size</th>
-						<th scope="col">
-							<span className="ck-visually-hidden">Actions</span>
-						</th>
-					</tr>
-				</thead>
-				<tbody>
-					{backups.recent.map((b) => {
-						const when = formatDateTime(b.takenAt, timezone);
-						return (
-							<tr key={b.id}>
-								<th scope="row">{when}</th>
-								<td>{b.sizeMb} MB</td>
-								<td className="ck-cell-actions">
-									<button type="button" className="ck-button" aria-label={`Restore the backup from ${when}`} aria-expanded={restoring?.id === b.id} aria-controls="restore-panel" onClick={() => setRestoring(restoring?.id === b.id ? null : b)}>
-										Restore
-									</button>
-								</td>
-							</tr>
-						);
-					})}
-				</tbody>
-			</table>
+			<TableScroll label="Recent backups">
+				<table className="ck-table">
+					<caption>Recent backups</caption>
+					<thead>
+						<tr>
+							<th scope="col">Backup</th>
+							<th scope="col">Size</th>
+							<th scope="col">
+								<span className="ck-visually-hidden">Actions</span>
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						{backups.recent.map((b) => {
+							const when = formatDateTime(b.takenAt, timezone);
+							return (
+								<tr key={b.id}>
+									<th scope="row">{when}</th>
+									<td>{b.sizeMb} MB</td>
+									<td className="ck-cell-actions">
+										<button type="button" id={`restore-${b.id}`} className="ck-button" aria-label={`Restore the backup from ${when}`} aria-expanded={restoring?.id === b.id} aria-controls="restore-panel" onClick={() => setRestoring(restoring?.id === b.id ? null : b)}>
+											Restore
+										</button>
+									</td>
+								</tr>
+							);
+						})}
+					</tbody>
+				</table>
+			</TableScroll>
 			{restoring && (
 				<div id="restore-panel" className="ck-callout" role="group" aria-labelledby="restore-h">
 					<h3 id="restore-h">Restore the backup from {formatDateTime(restoring.takenAt, timezone)}</h3>
@@ -133,7 +152,7 @@ export function BackupsSection({ backups, timezone }: BackupsSectionProps) {
 							Recovery key
 						</label>
 						<span className="ck-inline">
-							<input id="recovery-key" type={reveal ? "text" : "password"} autoComplete="off" spellCheck={false} value={key} aria-invalid={keyError ? true : undefined} aria-describedby={keyError ? "recovery-key-error" : undefined} onChange={(e) => setKey(e.currentTarget.value)} />
+							<input ref={keyRef} id="recovery-key" type={reveal ? "text" : "password"} autoComplete="off" spellCheck={false} value={key} aria-invalid={keyError ? true : undefined} aria-describedby={keyError ? "recovery-key-error" : undefined} onChange={(e) => setKey(e.currentTarget.value)} />
 							<button type="button" className="ck-button" aria-pressed={reveal} onClick={() => setReveal(!reveal)}>
 								<Icon name="eye" size={16} /> Show key
 							</button>
@@ -145,12 +164,12 @@ export function BackupsSection({ backups, timezone }: BackupsSectionProps) {
 						)}
 					</div>
 					<div className="ck-actions">
-						<button type="button" className="ck-button" onClick={() => setRestoring(null)}>
+						<button type="button" className="ck-button" onClick={closeRestore}>
 							Cancel
 						</button>
-						<button type="button" className="ck-button ck-button--primary" onClick={onRestore} disabled={restore.isPending}>
+						<BusyButton className="ck-button ck-button--primary" onClick={onRestore} busy={restore.isPending}>
 							Restore beside current data
-						</button>
+						</BusyButton>
 					</div>
 				</div>
 			)}

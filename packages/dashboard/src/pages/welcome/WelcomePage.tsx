@@ -3,30 +3,33 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
 import type { WorkspaceWarning } from "../../api/client.js";
 import { useSetupStatus } from "../../api/queries.js";
 import { Icon } from "../../shell/icons.js";
+import { LoadingStatus } from "../../shell/LoadingStatus.js";
 import { PageHeading } from "../../shell/PageHeading.js";
+import { focusPageHeading } from "../../shell/RouteFocus.js";
 import { isSetupDone, nextStep } from "./model.js";
 import { SetupCard } from "./SetupCard.js";
 import { SetupProgress } from "./SetupProgress.js";
 import "./welcome.css";
 
-/** Loading text appears only after this many milliseconds, so fast loads don't flash it. */
-export const LOADING_TEXT_DELAY = 2000;
-
 /** First page of a new workspace: three starting points, what is done and what is left. */
 export function WelcomePage() {
 	const setup = useSetupStatus();
+	// The error gives way to the skeleton at once, so focus moves before the button goes.
+	const onRetry = () => {
+		focusPageHeading();
+		void setup.refetch();
+	};
 	const done = setup.data ? isSetupDone(setup.data.steps) : false;
 	return (
 		<>
 			<PageHeading title="Welcome to course-kit" lede={done ? "Setup is done. You can change any of it here or in Settings." : "Three starting points. Any order works, and everything can change later."} />
 			{setup.isPending && <WelcomeLoading />}
-			{setup.isError && <WelcomeError onRetry={() => void setup.refetch()} retrying={setup.isFetching} />}
+			{setup.isError && <WelcomeError onRetry={onRetry} />}
 			{setup.data && (
 				<>
 					{setup.data.warnings.map((warning) => (
@@ -66,26 +69,19 @@ export function WelcomePage() {
 
 /** Skeleton cards; after two seconds a polite live region says what is loading. */
 function WelcomeLoading() {
-	const [showText, setShowText] = useState(false);
-	useEffect(() => {
-		const timer = setTimeout(() => setShowText(true), LOADING_TEXT_DELAY);
-		return () => clearTimeout(timer);
-	}, []);
 	return (
-		<div className="ck-welcome-loading" aria-busy="true">
+		<div className="ck-welcome-loading">
 			<div className="ck-welcome-loading__cards" aria-hidden="true">
 				<span />
 				<span />
 				<span />
 			</div>
-			<p role="status" className="ck-muted">
-				{showText ? "Loading your setup…" : ""}
-			</p>
+			<LoadingStatus text="Loading your setup…" />
 		</div>
 	);
 }
 
-function WelcomeError({ onRetry, retrying }: { onRetry: () => void; retrying: boolean }) {
+function WelcomeError({ onRetry }: { onRetry: () => void }) {
 	return (
 		<div role="alert" className="ck-callout ck-callout--error">
 			<p>
@@ -94,8 +90,8 @@ function WelcomeError({ onRetry, retrying }: { onRetry: () => void; retrying: bo
 				</strong>{" "}
 				Nothing was changed. Check that course-kit is still running, then try again.
 			</p>
-			<button type="button" className="ck-button" onClick={onRetry} disabled={retrying}>
-				{retrying ? "Trying again…" : "Try again"}
+			<button type="button" className="ck-button" onClick={onRetry}>
+				Try again
 			</button>
 		</div>
 	);

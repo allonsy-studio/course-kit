@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
+import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { Icon } from "./Icon.js";
 import type { EditableLevel, ScopeCrumb } from "../model/types.js";
@@ -16,6 +17,14 @@ interface ScopeBreadcrumbsProps {
 
 /** Settings level as breadcrumbs: each level inherits from the one on its left. */
 export function ScopeBreadcrumbs({ crumbs, current, hrefFor }: ScopeBreadcrumbsProps) {
+	const currentRef = useRef<HTMLSpanElement>(null);
+	const shown = useRef(current);
+	// The link just followed becomes plain text, so focus moves to it.
+	useEffect(() => {
+		if (shown.current === current) return;
+		shown.current = current;
+		currentRef.current?.focus();
+	}, [current]);
 	return (
 		<div className="ck-scope">
 			<div className="ck-scope__row">
@@ -28,7 +37,7 @@ export function ScopeBreadcrumbs({ crumbs, current, hrefFor }: ScopeBreadcrumbsP
 							<li key={crumb.level}>
 								{i > 0 && <Icon name="chevronRight" size={16} />}
 								{crumb.level === current ? (
-									<span aria-current="location" className="ck-scope__current">
+									<span ref={currentRef} tabIndex={-1} aria-current="location" className="ck-scope__current">
 										{crumb.name}
 									</span>
 								) : (
