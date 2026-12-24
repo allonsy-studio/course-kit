@@ -88,10 +88,9 @@ describe("instructor icon links", () => {
 		});
 	});
 
-	it("reflows at 320px, long address included", () => {
+	it("reflows in print at 320px, long address included", () => {
 		cy.viewport(320, 640);
 		cy.visit(LONG);
-		cy.checkReflow();
 		cy.emulatePrint();
 		cy.checkReflow();
 	});

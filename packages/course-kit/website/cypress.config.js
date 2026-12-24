@@ -7,6 +7,7 @@ import { join } from "node:path";
 
 import { defineConfig } from "cypress";
 
+import { REFLOW_FRAMES } from "./cypress/support/config.js";
 import { selectPages } from "./lib/affected-pages.js";
 
 const PORT = Number(process.env.BROWSER_PORT || 8080);
@@ -54,7 +55,9 @@ export default defineConfig({
 			// files); with BROWSER_SHARD every count-th of those from the index-th, so pages of one kind spread across the shards.
 			const { index, count } = parseShard(process.env.BROWSER_SHARD);
 			const selected = selectPages({ headDir: BUILD_DIR, env: process.env });
-			config.env.pages = selected.pages.filter((_, i) => i % count === index - 1);
+			const inShard = (_, i) => i % count === index - 1;
+			config.env.pages = selected.pages.filter(inShard);
+			config.env.reflowPages = [...new Set([...selected.pages, ...REFLOW_FRAMES])].filter(inShard);
 			const summary = `Browser pages: ${selected.reason}; shard ${index}/${count} tests ${config.env.pages.length}.`;
 			console.log(`\n${summary}\n`);
 			if (process.env.GITHUB_ACTIONS) console.log(`::notice title=Browser (${index}/${count})::${summary.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A")}`);

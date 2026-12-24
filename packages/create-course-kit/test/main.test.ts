@@ -67,7 +67,8 @@ describe("create-course-kit", () => {
 		const result = await create(cwd, ["my courses", "--name", "Ana", "--no-git"], runner, { env: { npm_config_user_agent: "pnpm/10.1.0 npm/? node/v24.4.0" } });
 		expect(result.stderr).toBe("");
 		expect(result.code).toBe(0);
-		expect(result.stdout).toContain('cd "my courses" && pnpm start');
+		expect(result.stdout).toContain('cd "my courses" && npx course-kit add');
+		expect(result.stdout).toMatch(/Dashboard is coming in a later version.*pnpm start/);
 		const dir = path.join(cwd, "my courses");
 		expect(runner.calls[0]).toEqual({ command: "pnpm", args: ["add", "--save-exact", `${CORE}@latest`], cwd: dir });
 		expect(runner.calls[1].args.slice(1)).toEqual(["init", "--name", "Ana", "--no-git"]);

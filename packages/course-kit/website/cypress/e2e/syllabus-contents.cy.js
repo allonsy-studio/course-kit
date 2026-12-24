@@ -145,12 +145,6 @@ describe("syllabus contents list", () => {
 		cy.get(".syllabus-contents").should("not.be.visible");
 	});
 
-	it("has no sideways scroll at 320px", () => {
-		cy.viewport(REFLOW_WIDTH, 640);
-		cy.visit(DEFAULT);
-		cy.checkReflow();
-	});
-
 	it("marks the current part with a visible edge in forced colors", () => {
 		cy.viewport(...VIEWPORTS.desktop);
 		cy.emulateMedia(MODES["forced-colors"]);

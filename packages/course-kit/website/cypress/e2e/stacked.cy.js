@@ -1,28 +1,10 @@
-import { A11Y_MODES, MODES, REFLOW_WIDTH } from "../support/config.js";
+import { A11Y_MODES, MODES, NARROW_FRAMES, REFLOW_WIDTH } from "../support/config.js";
 
-/** The frames that scroll sideways when a layout fails at 320px: the syllabus with its contents list, the instructor card and its icon-link panels, the course summary and both rubric tables. */
-const FRAMES = [
-	"/components/frames/site/course-summary/default/",
-	"/components/frames/site/syllabus/default/",
-	"/components/frames/site/syllabus/with-additional-outcomes/",
-	"/components/frames/site/instructor/default/",
-	"/components/frames/site/instructor/icon-links-all/",
-	"/components/frames/site/instructor/icon-links-long-address/",
-	"/components/frames/ui/table-rubric/levels/",
-	"/components/frames/ui/table-rubric/milestones/",
-];
-const RUBRICS = FRAMES.filter((url) => url.includes("table-rubric"));
+const RUBRICS = NARROW_FRAMES.filter((url) => url.includes("table-rubric"));
 
 describe("narrow layouts", () => {
-	FRAMES.forEach((url) => {
+	NARROW_FRAMES.forEach((url) => {
 		describe(url, () => {
-			it(`has no sideways scroll at ${REFLOW_WIDTH}px`, () => {
-				cy.viewport(REFLOW_WIDTH, 640);
-				cy.emulateMedia(MODES.light);
-				cy.visit(url);
-				cy.checkReflow();
-			});
-
 			A11Y_MODES.forEach((mode) => {
 				it(`passes axe at ${REFLOW_WIDTH}px, ${mode}`, () => {
 					cy.viewport(REFLOW_WIDTH, 640);

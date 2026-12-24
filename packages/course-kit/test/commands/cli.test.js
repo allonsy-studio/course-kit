@@ -65,9 +65,14 @@ describe("course-kit command line", () => {
 		expect(result).toMatchObject({ code: 1, stderr: expect.stringContaining("ghost/course.json: is missing") });
 	});
 
-	it("fails outside a workspace, and says start isn't here yet", async () => {
+	it("fails outside a workspace", async () => {
 		const dir = await tempDir();
 		expect(await cli(dir, "check")).toMatchObject({ code: 1, stderr: expect.stringContaining("is not inside a course-kit workspace") });
-		expect(await cli(dir, "start")).toMatchObject({ code: 1, stderr: expect.stringContaining("isn't in this version yet") });
+	});
+
+	it("says the dashboard is coming later, without failing `npm start`", async () => {
+		const result = await cli(await tempDir(), "start");
+		expect(result).toMatchObject({ code: 0, stderr: "", stdout: expect.stringContaining("coming in a later version") });
+		expect(result.stdout).toContain("npx course-kit add");
 	});
 });
