@@ -3,17 +3,17 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
-import { once } from "node:events";
-import { createReadStream, createWriteStream } from "node:fs";
-import { appendFile, chmod, mkdir, mkdtemp, open, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { createReadStream, createWriteStream, existsSync, realpathSync } from "node:fs";
+import { appendFile, copyFile, mkdir, mkdtemp, open, readdir, rename, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { backup as snapshot, DatabaseSync } from "node:sqlite";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 import { checkPrivateStore } from "./check.js";
-import { coreMigrations } from "./migrations.js";
-import { DB_FILE, expandHome, privateFolder } from "./store.js";
+import { BACKUP_FOLDER, claimFolder, DB_FILE, DB_FILES, isKitEntry, isSystemFile, REPLACED_PREFIX, SNAPSHOT_PREFIX, STAGING_PREFIX, swapEntries, swapInterrupted, undoSwap } from "./folder.js";
+import { coreMigrations, schemaVersions } from "./migrations.js";
+import { expandHome, privateFolder } from "./store.js";
 
 /** @typedef {import("../workspace/types.js").Workspace} Workspace */
 /** @typedef {import("./store.js").PrivatePlugin} PrivatePlugin */
@@ -30,8 +30,9 @@ const CHECK_TEXT = "course-kit backup check";
 export const MIN_PASSPHRASE = 12;
 /** File extension of a backup. */
 export const BACKUP_EXTENSION = ".ckbackup";
-/** Folder inside the private data folder that holds backups when `backupFolder` is empty. */
-export const BACKUP_FOLDER = "backups";
+export { BACKUP_FOLDER };
+/** Where a files-only restore puts a database that was damaged when it was backed up. */
+export const DAMAGED_DB = "private-damaged.db";
 
 /**
  * Where a workspace's backups go: `backupFolder` from settings.local.json, or `backups/` in the
@@ -55,6 +56,7 @@ const DEFAULT_COST = 2 ** 17;
  * @property {Record<string, number>} versions latest migration per owner
  * @property {Record<string, number>} counts rows per table
  * @property {number} files student files included
+ * @property {true} [damaged] the database was damaged when this was made; the student files are fine
  * @property {{ errors: number, warnings: number }} [check] from checkPrivateStore, when a workspace was given
  * @property {{ name: "scrypt", N: number, r: number, p: number, salt: string }} kdf
  * @property {{ name: "aes-256-gcm", iv: string }} cipher
@@ -85,19 +87,29 @@ function prefixOf(header) {
 }
 
 /**
- * Files in the private data folder that a backup carries, relative to it. Leaves out the live
- * database (a snapshot goes in instead), dot entries (temporary and restore folders) and backups.
+ * What a backup carries from the private data folder, relative to it. Leaves out the live
+ * database (a snapshot goes in instead), the kit's own temporary entries, system files such as
+ * .DS_Store, and backups.
  * @param {string} folder
- * @param {string} backups absolute backup folder, skipped if inside `folder`
+ * @param {string} backups absolute backup folder, left out if inside `folder`
+ * @returns {Promise<{ files: string[], skipped: string[] }>} `skipped` lists links and other entries that are not plain files
  */
 async function studentFiles(folder, backups) {
 	const entries = await readdir(folder, { recursive: true, withFileTypes: true });
-	const live = new Set([DB_FILE, `${DB_FILE}-wal`, `${DB_FILE}-shm`]);
-	return entries
-		.filter((e) => e.isFile())
-		.map((e) => path.relative(folder, path.join(e.parentPath, e.name)))
-		.filter((rel) => !live.has(rel) && !rel.split(path.sep).some((part) => part.startsWith(".")) && !path.join(folder, rel).startsWith(backups + path.sep))
-		.sort();
+	/** @type {string[]} */
+	const files = [];
+	/** @type {string[]} */
+	const skipped = [];
+	for (const entry of entries) {
+		if (entry.isDirectory()) continue;
+		const full = path.join(entry.parentPath, entry.name);
+		const rel = path.relative(folder, full);
+		const [top] = rel.split(path.sep);
+		if (DB_FILES.includes(rel) || isKitEntry(top) || top === BACKUP_FOLDER || isSystemFile(entry.name)) continue;
+		if (full.startsWith(backups + path.sep) || entry.name.endsWith(BACKUP_EXTENSION)) continue;
+		(entry.isFile() ? files : skipped).push(rel);
+	}
+	return { files: files.sort(), skipped: skipped.sort() };
 }
 
 /**
@@ -123,6 +135,71 @@ function tableCounts(db) {
 	return Object.fromEntries(tables.map(({ name }) => [name, Number(/** @type {{ n: number }} */ (db.prepare(`SELECT COUNT(*) AS n FROM main."${name}"`).get()).n)]));
 }
 
+/**
+ * Reads a closed database file in full to see whether it is sound.
+ * @param {string} file
+ * @returns {{ problem?: string, counts: Record<string, number>, versions: Record<string, number> }}
+ */
+function examine(file) {
+	/** @type {DatabaseSync | undefined} */
+	let db;
+	try {
+		db = new DatabaseSync(file, { readOnly: true });
+		const { integrity_check: result } = /** @type {{ integrity_check: string }} */ (db.prepare("PRAGMA integrity_check").get());
+		if (result !== "ok") return { problem: result, counts: {}, versions: {} };
+		return { counts: tableCounts(db), versions: schemaVersions(db) };
+	} catch (error) {
+		return { problem: /** @type {Error} */ (error).message, counts: {}, versions: {} };
+	} finally {
+		db?.close();
+	}
+}
+
+/**
+ * Copies the live database to `temp`. SQLite refuses to copy some damaged databases; those are
+ * copied byte for byte, with any writes still in the -wal file, so nothing recoverable is lost.
+ * @param {PrivateStore} store
+ * @param {string} temp
+ * @returns {Promise<{ name: string, full: string }[]>} archive entries
+ */
+async function copyDatabase(store, temp) {
+	const main = { name: DB_FILE, full: temp };
+	await writeFile(temp, "", { flag: "wx", mode: 0o600 });
+	try {
+		await snapshot(store.db, temp);
+		return [main];
+	} catch (error) {
+		if (!/malformed|not a database|disk image/.test(/** @type {Error} */ (error).message)) throw error;
+	}
+	await copyFile(store.file, temp);
+	if (!existsSync(`${store.file}-wal`)) return [main];
+	await copyFile(`${store.file}-wal`, `${temp}-wal`);
+	return [main, { name: `${DB_FILE}-wal`, full: `${temp}-wal` }];
+}
+
+/**
+ * Streams one file, exactly `size` bytes, so a file that grows meanwhile still fits its entry.
+ * @param {string} name in the archive
+ * @param {string} full
+ */
+async function* readEntry(name, full) {
+	const handle = await open(full, "r");
+	try {
+		const { size } = await handle.stat();
+		yield entryHead(name, size);
+		let read = 0;
+		if (size > 0) {
+			for await (const chunk of handle.createReadStream({ start: 0, end: size - 1, autoClose: false })) {
+				read += chunk.length;
+				yield chunk;
+			}
+		}
+		if (read < size) throw new Error(`${path.basename(full)} changed while the backup was running. Back up again.`);
+	} finally {
+		await handle.close();
+	}
+}
+
 /** @param {string} passphrase */
 function assertPassphrase(passphrase) {
 	if (typeof passphrase !== "string" || [...passphrase].length < MIN_PASSPHRASE) throw new Error(`A backup passphrase needs at least ${MIN_PASSPHRASE} characters.`);
@@ -138,13 +215,14 @@ function assertPassphrase(passphrase) {
  */
 
 /**
- * Writes an encrypted backup of private.db and every student file in the private data folder.
- * The database is copied with SQLite's online backup, so the dashboard can keep working. A failed
- * check never blocks a backup: a backup of imperfect data beats none. The header records the
- * result instead.
+ * Writes an encrypted backup of private.db and every student file in the private data folder,
+ * then reads it back before reporting success. The database is copied with SQLite's online
+ * backup, so the dashboard can keep working. Neither a failed check nor a damaged database
+ * blocks a backup: `header.check` and `header.damaged` record them instead, and callers should
+ * show both.
  * @param {PrivateStore} store
  * @param {BackupOptions} options
- * @returns {Promise<{ file: string, header: BackupHeader }>}
+ * @returns {Promise<{ file: string, header: BackupHeader, skipped: string[] }>} `skipped` lists entries that are not plain files, such as links
  */
 export async function createBackup(store, { passphrase, to, workspace, now = new Date(), cost = DEFAULT_COST }) {
 	assertPassphrase(passphrase);
@@ -152,13 +230,13 @@ export async function createBackup(store, { passphrase, to, workspace, now = new
 	await mkdir(dest, { recursive: true, mode: 0o700 });
 	const stamp = now.toISOString().replace(/\.\d+Z$/, "Z").replaceAll(":", "-");
 	const file = path.join(dest, `course-kit-backup-${stamp}${BACKUP_EXTENSION}`);
-	const temp = path.join(store.folder, `.snapshot-${randomBytes(4).toString("hex")}.db`);
+	const temp = path.join(store.folder, `${SNAPSHOT_PREFIX}${randomBytes(4).toString("hex")}.db`);
 	const partial = `${file}.${randomBytes(4).toString("hex")}.tmp`;
 	try {
-		await snapshot(store.db, temp);
-		await chmod(temp, 0o600);
-		const files = await studentFiles(store.folder, dest);
-		const result = workspace ? checkPrivateStore(store, workspace) : undefined;
+		const database = await copyDatabase(store, temp);
+		const { files, skipped } = await studentFiles(store.folder, dest);
+		// Opening a copy can fold its -wal file in, so a copy that has one is only sent, not opened.
+		const { problem, counts, versions } = database.length > 1 ? { problem: "damaged", counts: {}, versions: {} } : examine(temp);
 		const kdf = /** @type {const} */ ({ name: "scrypt", N: cost, r: 8, p: 1, salt: randomBytes(16).toString("base64") });
 		const iv = randomBytes(12);
 		const { key, keyCheck } = await keys(passphrase, kdf);
@@ -167,10 +245,11 @@ export async function createBackup(store, { passphrase, to, workspace, now = new
 			format: FORMAT,
 			createdAt: now.toISOString(),
 			...(workspace && { workspaceId: workspace.config.id }),
-			versions: store.versions,
-			counts: tableCounts(store),
+			versions,
+			counts,
 			files: files.length,
-			...(result && { check: { errors: result.issues.filter((i) => i.severity === "error").length, warnings: result.issues.filter((i) => i.severity === "warning").length } }),
+			...(problem !== undefined && { damaged: /** @type {const} */ (true) }),
+			...(workspace && { check: checkSummary(store, workspace) }),
 			kdf,
 			cipher: { name: "aes-256-gcm", iv: iv.toString("base64") },
 			keyCheck: keyCheck.toString("base64"),
@@ -178,23 +257,46 @@ export async function createBackup(store, { passphrase, to, workspace, now = new
 		const prefix = prefixOf(header);
 		const cipher = createCipheriv("aes-256-gcm", key, iv, { authTagLength: TAG_LENGTH }).setAAD(prefix);
 
-		const entries = [{ name: DB_FILE, full: temp }, ...files.map((rel) => ({ name: `files/${rel.split(path.sep).join("/")}`, full: path.join(store.folder, rel) }))];
+		const entries = [...database, ...files.map((rel) => ({ name: `files/${rel.split(path.sep).join("/")}`, full: path.join(store.folder, rel) }))];
 		async function* body() {
-			for (const { name, full } of entries) {
-				yield entryHead(name, (await stat(full)).size);
-				yield* createReadStream(full);
-			}
+			for (const { name, full } of entries) yield* readEntry(name, full);
 			yield Buffer.alloc(4); // a zero-length name ends the archive
 		}
 		await writeFile(partial, prefix, { flag: "wx", mode: 0o600 });
 		await pipeline(body, cipher, createWriteStream(partial, { flags: "a" }));
 		await appendFile(partial, cipher.getAuthTag());
 		const handle = await open(partial, "r+");
-		await handle.sync().finally(() => handle.close());
+		const { size } = await handle
+			.sync()
+			.then(() => handle.stat())
+			.finally(() => handle.close());
+
+		let found = 0;
+		await decrypt(partial, { header, prefix, key, size }, (source) =>
+			unpack(source, async () => {
+				found++;
+				return undefined;
+			}),
+		);
+		if (found !== entries.length) throw new Error("The backup could not be read back. Back up again.");
 		await rename(partial, file);
-		return { file, header };
+		return { file, header, skipped };
 	} finally {
-		await Promise.all([rm(temp, { force: true }), rm(partial, { force: true })]);
+		await Promise.all([temp, `${temp}-wal`, `${temp}-shm`, `${temp}-journal`, partial].map((f) => rm(f, { force: true })));
+	}
+}
+
+/**
+ * How many problems the check finds. One that cannot finish, as with a damaged database, counts as an error.
+ * @param {PrivateStore} store
+ * @param {Workspace} workspace
+ */
+function checkSummary(store, workspace) {
+	try {
+		const { issues } = checkPrivateStore(store, workspace);
+		return { errors: issues.filter((i) => i.severity === "error").length, warnings: issues.filter((i) => i.severity === "warning").length };
+	} catch {
+		return { errors: 1, warnings: 0 };
 	}
 }
 
@@ -228,33 +330,56 @@ async function unlock(file, passphrase) {
 	}
 }
 
+/** @typedef {Awaited<ReturnType<typeof unlock>>} Unlocked */
+
 /**
- * Splits the decrypted archive into files under `into`. Rejects names that would land outside it.
- * @param {AsyncIterable<Buffer>} source
- * @param {string} into
+ * Decrypts a backup's body into `read`. What `read` receives is not trustworthy until this
+ * resolves, which means the whole body authenticated.
+ * @param {string} file
+ * @param {Unlocked} unlocked
+ * @param {(source: AsyncIterable<Buffer>) => Promise<void>} read
  */
-async function unpack(source, into) {
+async function decrypt(file, { header, prefix, key, size }, read) {
+	const handle = await open(file, "r");
+	const tag = Buffer.alloc(TAG_LENGTH);
+	try {
+		await handle.read(tag, 0, TAG_LENGTH, size - TAG_LENGTH);
+	} finally {
+		await handle.close();
+	}
+	const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(header.cipher.iv, "base64"), { authTagLength: TAG_LENGTH }).setAAD(prefix).setAuthTag(tag);
+	try {
+		await pipeline(createReadStream(file, { start: prefix.length, end: size - TAG_LENGTH - 1 }), decipher, read);
+	} catch (error) {
+		if (/authenticate/.test(/** @type {Error} */ (error).message)) throw new Error(`${path.basename(file)} has been changed or damaged since it was made.`, { cause: error });
+		throw error;
+	}
+}
+
+/**
+ * Splits the decrypted archive into its entries.
+ * @param {AsyncIterable<Buffer>} source
+ * @param {(name: string) => Promise<import("node:fs/promises").FileHandle | undefined>} openEntry where an entry goes; undefined discards it
+ */
+async function unpack(source, openEntry) {
 	/** @type {Buffer<ArrayBufferLike>} */
 	let buffer = Buffer.alloc(0);
-	/** @type {import("node:fs").WriteStream | undefined} */
+	/** @type {import("node:fs/promises").FileHandle | undefined} */
 	let out;
 	let remaining = 0n;
 	let ended = false;
 	const take = async () => {
 		for (;;) {
-			if (out) {
+			if (remaining > 0n) {
 				if (buffer.length === 0) return;
 				const n = Number(remaining < BigInt(buffer.length) ? remaining : BigInt(buffer.length));
-				if (!out.write(buffer.subarray(0, n))) await once(out, "drain");
+				await out?.appendFile(buffer.subarray(0, n));
 				buffer = buffer.subarray(n);
 				remaining -= BigInt(n);
-				if (remaining === 0n) {
-					out.end();
-					await once(out, "close");
-					out = undefined;
-				}
 				continue;
 			}
+			await out?.close();
+			out = undefined;
 			if (ended) {
 				if (buffer.length) throw new Error("The backup has data after its end marker.");
 				return;
@@ -270,63 +395,89 @@ async function unpack(source, into) {
 			const name = buffer.subarray(4, 4 + nameLength).toString("utf8");
 			remaining = buffer.readBigUInt64BE(4 + nameLength);
 			buffer = buffer.subarray(4 + nameLength + 8);
-			const target = path.resolve(into, ...name.split("/"));
-			const rel = path.relative(into, target);
-			if (!rel || rel.startsWith("..") || path.isAbsolute(rel) || name.includes("\\")) throw new Error(`The backup holds an unsafe path: ${name}`);
-			await mkdir(path.dirname(target), { recursive: true, mode: 0o700 });
-			out = createWriteStream(target, { flags: "wx", mode: 0o600 });
-			if (remaining === 0n) {
-				out.end();
-				await once(out, "close");
-				out = undefined;
-			}
+			out = await openEntry(name);
 		}
 	};
-	for await (const chunk of source) {
-		buffer = buffer.length ? Buffer.concat([buffer, chunk]) : chunk;
-		await take();
+	try {
+		for await (const chunk of source) {
+			buffer = buffer.length ? Buffer.concat([buffer, chunk]) : chunk;
+			await take();
+		}
+		if (remaining > 0n || !ended) throw new Error("The backup ends in the middle of a file.");
+	} finally {
+		await out?.close();
 	}
-	if (out || !ended) throw new Error("The backup ends in the middle of a file.");
 }
 
 /**
- * Decrypts a backup into an empty folder: private.db at its top and student files under `files/`.
- * Nothing is trusted until the whole body authenticates, so callers must only use `into` after
- * this resolves.
+ * A name this computer can store. Windows forbids some characters that Mac and Linux allow.
+ * @param {string} part one folder or file name
+ * @param {NodeJS.Platform} [platform]
+ */
+export function localName(part, platform = process.platform) {
+	if (platform !== "win32") return part;
+	// eslint-disable-next-line no-control-regex -- Windows forbids control characters in names
+	return part.replace(/[<>:"|?*\\\u0000-\u001f]/g, "_").replace(/[. ]$/, "_");
+}
+
+/**
+ * Creates the file for an archive entry under `into`. A name already taken there, as when a
+ * Mac meets files that differ only in case, gets a number.
+ * @param {string} into
+ * @param {string} name with forward slashes
+ */
+async function createEntry(into, name) {
+	const parts = name.split("/");
+	if (parts.some((part) => !part || part === "." || part === ".." || part.includes("\0")) || isKitEntry(parts[0])) throw new Error(`The backup holds an unsafe path: ${name}`);
+	const target = path.join(into, ...parts.map((part) => localName(part)));
+	await mkdir(path.dirname(target), { recursive: true, mode: 0o700 });
+	const { dir, name: stem, ext } = path.parse(target);
+	for (let n = 1; ; n++) {
+		try {
+			return await open(n === 1 ? target : path.join(dir, `${stem} (${n})${ext}`), "wx", 0o600);
+		} catch (error) {
+			if (/** @type {NodeJS.ErrnoException} */ (error).code !== "EEXIST") throw error;
+		}
+	}
+}
+
+/**
+ * @typedef {object} ExtractOptions
+ * @property {PrivatePlugin[]} [plugins] enabled plugins, whose migrations this kit knows
+ * @property {boolean} [filesOnly] leave out the database, except a damaged one, which lands in {@link DAMAGED_DB}
+ */
+
+/**
+ * Decrypts a backup into an empty folder, laid out like the private data folder. Callers must
+ * only use `into` after this resolves.
  * @param {string} file
  * @param {string} passphrase
  * @param {string} into
- * @param {PrivatePlugin[]} [plugins] enabled plugins, whose migrations this kit knows
+ * @param {ExtractOptions} [options]
  * @returns {Promise<BackupHeader>}
  */
-async function extract(file, passphrase, into, plugins = []) {
-	const { header, prefix, key, size } = await unlock(file, passphrase);
-	const handle = await open(file, "r");
-	const tag = Buffer.alloc(TAG_LENGTH);
-	try {
-		await handle.read(tag, 0, TAG_LENGTH, size - TAG_LENGTH);
-	} finally {
-		await handle.close();
-	}
-	const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(header.cipher.iv, "base64"), { authTagLength: TAG_LENGTH }).setAAD(prefix).setAuthTag(tag);
-	try {
-		await pipeline(createReadStream(file, { start: prefix.length, end: size - TAG_LENGTH - 1 }), decipher, (source) => unpack(source, into));
-	} catch (error) {
-		const message = /** @type {Error} */ (error).message;
-		if (/authenticate/.test(message)) throw new Error(`${path.basename(file)} has been changed or damaged since it was made.`, { cause: error });
-		throw error;
-	}
+async function extract(file, passphrase, into, { plugins = [], filesOnly = false } = {}) {
+	const unlocked = await unlock(file, passphrase);
+	const { header } = unlocked;
+	const base = path.basename(file);
+	if (header.damaged && !filesOnly) throw new Error(`The database in ${base} was already damaged when the backup was made. Choose an older backup, or restore only its student files.`);
+	await decrypt(file, unlocked, (source) =>
+		unpack(source, async (name) => {
+			if (name.startsWith("files/")) return createEntry(into, name.slice("files/".length));
+			if (name !== DB_FILE && name !== `${DB_FILE}-wal`) throw new Error(`The backup holds an unsafe path: ${name}`);
+			if (!filesOnly) return createEntry(into, name);
+			return header.damaged ? createEntry(into, name.replace(DB_FILE, DAMAGED_DB)) : undefined;
+		}),
+	);
+	if (filesOnly) return header;
 
-	const db = new DatabaseSync(path.join(into, DB_FILE), { readOnly: true });
-	try {
-		const result = /** @type {{ integrity_check: string }} */ (db.prepare("PRAGMA integrity_check").get());
-		if (result.integrity_check !== "ok") throw new Error(`The database in ${path.basename(file)} is damaged: ${result.integrity_check}`);
-	} finally {
-		db.close();
-	}
+	const db = path.join(into, DB_FILE);
+	const { problem } = examine(db);
+	if (problem !== undefined) throw new Error(`The database in ${base} is damaged: ${problem}`);
+	await Promise.all(["-wal", "-shm"].map((end) => rm(db + end, { force: true })));
 	const known = new Map([[coreMigrations().owner, coreMigrations().migrations.length], ...plugins.map((p) => /** @type {[string, number]} */ ([p.owner, p.migrations?.length ?? 0]))]);
 	for (const [owner, version] of Object.entries(header.versions)) {
-		if (version > (known.get(owner) ?? 0)) throw new Error(`${path.basename(file)} was made by a newer course-kit (${owner} migration ${version}). Update course-kit before restoring it.`);
+		if (version > (known.get(owner) ?? 0)) throw new Error(`${base} was made by a newer course-kit (${owner} migration ${version}). Update course-kit before restoring it.`);
 	}
 	return header;
 }
@@ -334,7 +485,7 @@ async function extract(file, passphrase, into, plugins = []) {
 /**
  * @typedef {object} BackupSummary what a backup holds, for "restore with compare"
  * @property {BackupHeader} header
- * @property {Record<string, { backup: number, current?: number }>} tables
+ * @property {Record<string, { backup: number, current?: number }>} tables empty when the backed-up database was damaged
  */
 
 /**
@@ -347,7 +498,8 @@ async function extract(file, passphrase, into, plugins = []) {
 export async function inspectBackup(file, { passphrase, compareWith, plugins = compareWith?.plugins }) {
 	const dir = await mkdtemp(path.join(os.tmpdir(), "course-kit-inspect-"));
 	try {
-		const header = await extract(file, passphrase, dir, plugins);
+		const { header: { damaged } } = await unlock(file, passphrase);
+		const header = await extract(file, passphrase, dir, { plugins, filesOnly: damaged });
 		const current = compareWith ? tableCounts(compareWith) : {};
 		/** @type {BackupSummary["tables"]} */
 		const tables = {};
@@ -359,29 +511,60 @@ export async function inspectBackup(file, { passphrase, compareWith, plugins = c
 }
 
 /**
- * Replaces the private data folder's contents with a backup. Close the store first. What was
- * there moves to a `.before-restore-<time>` folder beside the data, so a restore can be undone.
- * Backups in the folder stay where they are.
- * @param {string} file
- * @param {{ passphrase: string, folder: string, plugins?: PrivatePlugin[], now?: Date }} options
- * @returns {Promise<{ header: BackupHeader, previous: string }>} `previous` holds the replaced data
+ * The entry at the top of `folder` that holds `inside`, if any.
+ * @param {string} folder
+ * @param {string} inside
  */
-export async function restoreBackup(file, { passphrase, folder, plugins, now = new Date() }) {
+function topEntry(folder, inside) {
+	if (!existsSync(inside)) return undefined;
+	const [top] = path.relative(realpathSync.native(folder), realpathSync.native(inside)).split(path.sep);
+	return top && top !== ".." && !path.isAbsolute(top) ? top : undefined;
+}
+
+/**
+ * @typedef {object} RestoreOptions
+ * @property {string} passphrase
+ * @property {string} folder the private data folder, or an empty folder to restore beside it
+ * @property {PrivatePlugin[]} [plugins] enabled plugins
+ * @property {boolean} [filesOnly] restore the student files and leave the current database alone
+ * @property {string} [backupFolder] from {@link backupFolder}, so it stays where it is
+ * @property {Date} [now]
+ */
+
+/**
+ * Replaces the private data folder's contents with a backup. All of it changes or none does: a
+ * failure puts everything back, and so does the next open after a crash. What was there moves to
+ * a `.before-restore-<time>` folder beside the data, so a restore can be undone. Backups in the
+ * folder stay where they are.
+ * @param {string} file
+ * @param {RestoreOptions} options
+ * @returns {Promise<{ header: BackupHeader, previous: string }>} `previous` holds the replaced data
+ * @throws {Error} while a store in the folder is open
+ */
+export async function restoreBackup(file, { passphrase, folder, plugins, filesOnly = false, backupFolder: backups, now = new Date() }) {
 	await mkdir(folder, { recursive: true, mode: 0o700 });
-	const staging = await mkdtemp(path.join(folder, ".restore-"));
+	const lock = claimFolder(folder);
+	/** @type {string | undefined} */
+	let staging;
 	try {
-		const header = await extract(file, passphrase, staging, plugins);
-		const previous = path.join(folder, `.before-restore-${now.toISOString().replace(/\.\d+Z$/, "Z").replaceAll(":", "-")}`);
-		await mkdir(previous, { mode: 0o700 });
-		const keep = new Set([BACKUP_FOLDER]);
-		for (const name of await readdir(folder)) {
-			if (name.startsWith(".") || keep.has(name)) continue;
-			await rename(path.join(folder, name), path.join(previous, name));
-		}
-		await rename(path.join(staging, DB_FILE), path.join(folder, DB_FILE));
-		for (const name of await readdir(path.join(staging, "files")).catch(() => [])) await rename(path.join(staging, "files", name), path.join(folder, name));
-		return { header, previous };
+		undoSwap(folder);
+		staging = await mkdtemp(path.join(folder, STAGING_PREFIX));
+		const header = await extract(file, passphrase, staging, { plugins, filesOnly });
+		const incoming = await readdir(staging);
+		const source = topEntry(folder, file);
+		if (source && incoming.includes(source)) throw new Error(`${path.basename(file)} is inside ${source}, which it would replace. Copy the backup somewhere else and restore that copy.`);
+		const configured = backups && topEntry(folder, backups);
+		const keep = new Set([BACKUP_FOLDER, source, ...(configured && !incoming.includes(configured) ? [configured] : []), ...(filesOnly ? DB_FILES : [])]);
+		const out = (await readdir(folder)).filter((name) => !isKitEntry(name) && !keep.has(name));
+
+		const stamp = `${REPLACED_PREFIX}${now.toISOString().replace(/\.\d+Z$/, "Z").replaceAll(":", "-")}`;
+		let previous = stamp;
+		for (let n = 2; existsSync(path.join(folder, previous)); n++) previous = `${stamp}-${n}`;
+		swapEntries(folder, { staging: path.basename(staging), previous, out, in: incoming });
+		return { header, previous: path.join(folder, previous) };
 	} finally {
-		await rm(staging, { recursive: true, force: true });
+		// If undoing failed too, the next open needs the staged files to finish it.
+		if (staging && !swapInterrupted(folder)) await rm(staging, { recursive: true, force: true });
+		lock.release();
 	}
 }

@@ -2,16 +2,18 @@
  * Copyright 2026 Allons-y Studio
  * SPDX-License-Identifier: MPL-2.0
  */
-import { chmodSync, mkdirSync } from "node:fs";
+import { chmodSync, mkdirSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { settingDefaults } from "../workspace/settings.js";
+import { DB_FILE, holdsOtherData, shareFolder, swapInterrupted, undoSwap } from "./folder.js";
 import { coreMigrations, migrate, schemaVersions } from "./migrations.js";
 
 /** @typedef {import("node:sqlite").SQLInputValue} SQLInputValue */
 /** @typedef {import("node:sqlite").StatementSync} StatementSync */
 /** @typedef {import("../workspace/types.js").Workspace} Workspace */
+/** @typedef {import("./folder.js").FolderLock} FolderLock */
 /** @typedef {import("./migrations.js").Applied} Applied */
 /** @typedef {import("./migrations.js").Migration} Migration */
 
@@ -31,8 +33,7 @@ import { coreMigrations, migrate, schemaVersions } from "./migrations.js";
  * @property {CrossCheck[]} [checks] links its tables must keep, run by checkPrivateStore
  */
 
-/** The database file inside the private data folder. */
-export const DB_FILE = "private.db";
+export { DB_FILE };
 
 /** Only the instructor's account may read the folder and database. Ignored on Windows. */
 const FOLDER_MODE = 0o700;
@@ -73,6 +74,7 @@ export function privateFolder(workspace) {
  * @property {string} folder the private data folder; created if missing
  * @property {PrivatePlugin[]} [plugins] what enabled plugins add: migrations, committed tables and checks
  * @property {boolean} [readOnly] open without migrating or writing
+ * @property {boolean} [create] start an empty database even though the folder already holds other data
  */
 
 /**
@@ -85,6 +87,8 @@ export class PrivateStore {
 	/** @type {Map<string, StatementSync>} */
 	#statements = new Map();
 	#depth = 0;
+	/** @type {FolderLock | undefined} */
+	#lock;
 
 	/**
 	 * Use {@link openPrivateStore}.
@@ -93,9 +97,11 @@ export class PrivateStore {
 	 * @param {Applied[]} applied
 	 * @param {PrivatePlugin[]} [plugins]
 	 * @param {boolean} [readOnly]
+	 * @param {FolderLock} [lock] released on close
 	 */
-	constructor(db, folder, applied, plugins = [], readOnly = false) {
+	constructor(db, folder, applied, plugins = [], readOnly = false, lock = undefined) {
 		this.#db = db;
+		this.#lock = lock;
 		/** The private data folder. */
 		this.folder = folder;
 		/** The database file. */
@@ -199,6 +205,7 @@ export class PrivateStore {
 		this.#statements.clear();
 		if (!this.readOnly && !this.#db.isTransaction) this.#db.exec("PRAGMA optimize");
 		this.#db.close();
+		this.#lock?.release();
 	}
 
 	[Symbol.dispose]() {
@@ -207,24 +214,44 @@ export class PrivateStore {
 }
 
 /**
+ * Stops SQLite from making a new, empty database where one was lost.
+ * @param {string} folder
+ */
+function assertNotLost(folder) {
+	const file = path.join(folder, DB_FILE);
+	const size = statSync(file, { throwIfNoEntry: false })?.size;
+	const next = "Restore a backup to get the data back, or choose another folder in settings.local.json (privateDataFolder).";
+	if (size === 0) throw new Error(`${file} is empty, so its student data is gone. ${next}`);
+	if (size === undefined && holdsOtherData(folder)) throw new Error(`${folder} has files in it but no ${DB_FILE}. ${next}`);
+}
+
+/**
  * Opens the private store, creating the folder and database on first use and applying any
- * pending migrations.
+ * pending migrations. Puts the data back first if a restore was interrupted.
  * @param {OpenOptions} options
  * @returns {PrivateStore}
+ * @throws {Error} when the database is missing, empty or damaged, or a restore is running
  */
-export function openPrivateStore({ folder, plugins = [], readOnly = false }) {
+export function openPrivateStore({ folder, plugins = [], readOnly = false, create = false }) {
 	if (!readOnly) mkdirSync(folder, { recursive: true, mode: FOLDER_MODE });
-	const file = path.join(folder, DB_FILE);
-	const db = new DatabaseSync(file, { readOnly, timeout: 5000, enableForeignKeyConstraints: true, defensive: true });
+	const lock = shareFolder(folder, { readOnly, whenAlone: () => undoSwap(folder) });
+	/** @type {DatabaseSync | undefined} */
+	let db;
 	try {
-		if (readOnly) return new PrivateStore(db, folder, [], plugins, true);
+		if (swapInterrupted(folder)) throw new Error(`A restore into ${folder} was interrupted. Open the store for writing once to put the data back.`);
+		if (!create) assertNotLost(folder);
+		const file = path.join(folder, DB_FILE);
+		db = new DatabaseSync(file, { readOnly, timeout: 5000, enableForeignKeyConstraints: true, defensive: true });
+		if (readOnly) return new PrivateStore(db, folder, [], plugins, true, lock);
 		chmodSync(file, FILE_MODE);
 		// WAL lets the dashboard read while a write is in progress; NORMAL is durable in WAL mode.
 		db.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;");
 		const sets = plugins.filter((p) => p.migrations?.length).map((p) => ({ owner: p.owner, migrations: /** @type {Migration[]} */ (p.migrations) }));
-		return new PrivateStore(db, folder, migrate(db, [coreMigrations(), ...sets]), plugins);
+		return new PrivateStore(db, folder, migrate(db, [coreMigrations(), ...sets]), plugins, false, lock);
 	} catch (error) {
-		db.close();
+		db?.close();
+		lock.release();
+		if (/not a database|malformed/.test(/** @type {Error} */ (error).message)) throw new Error(`${path.join(folder, DB_FILE)} is damaged and cannot be opened. Restore a backup to get the data back.`, { cause: error });
 		throw error;
 	}
 }
