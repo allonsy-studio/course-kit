@@ -181,9 +181,11 @@ export async function main(argv: string[], overrides: Partial<Io> = {}): Promise
 
 	say();
 	say(paint("bold", "Your workspace is ready."));
-	say("Start the Instructor Dashboard:");
+	say("Add your first course:");
 	say();
 	const cd = shown === "." ? "" : `cd ${/\s/.test(shown) ? `"${shown}"` : shown} && `;
-	say(`  ${paint("cyan", `${cd}${runScript(pm.name, "start")}`)}`);
+	say(`  ${paint("cyan", `${cd}npx course-kit add`)}`);
+	say();
+	say(`The Instructor Dashboard is coming in a later version. You will open it with ${paint("cyan", runScript(pm.name, "start"))}.`);
 	return 0;
 }

@@ -25,7 +25,7 @@ Commands:
                      Give a course its own private repo and push it
   fetch              Fetch every course in the course list
   check              Check the workspace files for problems
-  start              Open the Instructor Dashboard
+  start              Open the Instructor Dashboard (coming in a later version)
 
 Options:
   -w, --workspace <folder>   The workspace (default: the nearest one above this folder)
@@ -71,7 +71,7 @@ computer. Folders that are already here are left alone.`,
 Checks the workspace files against their schemas and each other. Exits with 1 on errors.`,
 		options: {},
 	},
-	start: { usage: "Usage: course-kit start\n\nOpens the Instructor Dashboard.", options: {} },
+	start: { usage: "Usage: course-kit start\n\nWill open the Instructor Dashboard, which is coming in a later version.", options: {} },
 };
 
 /** @type {import("node:util").ParseArgsConfig["options"]} */
@@ -243,8 +243,8 @@ const RUN = {
 	},
 
 	async start({ out }) {
-		out.error("The Instructor Dashboard server isn't in this version yet.");
-		out.line(`Until it is, manage courses with ${out.code("npx course-kit add")}, ${out.code("repo")} and ${out.code("fetch")}.`);
-		return 1;
+		out.heading("The Instructor Dashboard is coming in a later version.");
+		out.line(`For now, add a course with ${out.code("npx course-kit add")}, or see every command with ${out.code("npx course-kit --help")}.`);
+		return 0;
 	},
 };

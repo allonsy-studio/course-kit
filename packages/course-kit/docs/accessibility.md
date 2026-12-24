@@ -66,7 +66,7 @@ The pages are picked in this order:
     - **What is ignored:** inline source maps, and the random ids WebC adds to markup (`webc-` and five characters) when a page defines them in an `id`.
 3. **Every page** if the filter fails, the base does not build, or the comparison fails.
 
-Only the page list shrinks. The specs that do not read it (states, schedule bar, print and the rest) still run in full in the first shard, and a shard left with no pages still passes, so "Test / Browser" still means everything that should run passed.
+Only the page list shrinks. The specs that do not read it (states, schedule bar, print and the rest) still run in full in the first shard, the reflow check always includes its fixed frames, and a shard left with no pages still passes, so "Test / Browser" still means everything that should run passed.
 
 Each shard logs which mode ran and why at the top of its Cypress output, and as a notice on the run's summary: `Browser pages: every page (168): 3 changed files are outside the content paths; shard 2/4 tests 42.` or `Browser pages: 2 affected pages of 168; shard 1/4 tests 1.`
 
@@ -100,7 +100,7 @@ Without `AUDIT_BASE_DIR`, or with any count but `0`, the run tests every page.
 With the site built and served, the run:
 
 - runs **axe** with the `wcag2a`, `wcag2aa`, `wcag2aaa`, `wcag21a`, `wcag21aa`, `wcag22aa` and `best-practice` tags on **every built page**, in **light and dark** at the **desktop (1280 x 800) and mobile (390 x 844)** widths, and in **forced colors** at the desktop width. Contrast is skipped in forced colors, where axe measures the emulation and not what a reader sees, so the mobile layout's structure is left to the light and dark runs.
-- checks **reflow**: no page scrolls sideways at 320px.
+- checks **reflow**: no page scrolls sideways at 320px. The frames most likely to (`REFLOW_FRAMES` in `website/cypress/support/config.js`) are checked on every run, even when a pull request does not affect them.
 - scans the components that **change after load**, in the state a reader leaves them in: a worksheet after See results and after an answer is restored, the glossary with a filter applied, each Group by option and the Flashcards tab, the schedule with Hide past weeks pressed, a code block with its copy button, and the preview canvas's segmented controls.
 - runs a **keyboard check** on those components: Tab reaches every control, and each focused control shows an indicator of 2px or more.
 - runs a **reduced-motion pass**: with `prefers-reduced-motion: reduce`, no element transitions or animates for longer than 0.01ms.

@@ -9,6 +9,7 @@ A workspace holds every course you teach (see [Workspace files](workspace.md)). 
 | `npx course-kit repo <course> [address]` | Give a course its own private repo and push it |
 | `npx course-kit fetch` | Fetch every course in the list, such as on a new computer |
 | `npx course-kit check` | Check the workspace files for problems |
+| `npx course-kit start` | Open the Instructor Dashboard. It is coming in a later version; until then this only says so |
 | `npx course-kit init` | Set up a workspace in the current folder (the create command runs this) |
 
 Every command takes `--help`. Without a terminal, such as in a script, a missing answer is an error instead of a question. Exit codes: `0` worked, `1` failed, `2` the command was mistyped.

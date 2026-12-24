@@ -148,7 +148,21 @@ The weights must add up to 100%; the build warns when they do not. The names `ho
 
 ## `policies.json`
 
-One entry per policy, each `{ "title", "body" }` with an optional `href` and `hrefText` for a link to the full text. The attendance policy and the college's required statements (`honorCode`, `dei`, `disabilities`, `titleIX`, `inclementWeather`) are expected; use your college's approved wording, or link to it. The order here is the order on the page.
+One entry per policy, each `{ "title", "body" }` with an optional `href` and `hrefText` for a link to the full text. The order here is the order on the page.
+
+Common entries are `attendance`, `lateWork`, `ai`, `honorCode`, `dei`, `disabilities`, `titleIX`, `inclementWeather` and `collegePolicies`, and you can add your own. None is required, because each college asks for a different set. For your college's statements, use its approved wording or link to it.
+
+To have your editor warn when a policy your college requires is missing, add a `policies.schema.json` beside `package.json` that lists them:
+
+```json
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$ref": "./node_modules/@allons-y/course-kit/schemas/policies.schema.json",
+	"required": ["attendance", "honorCode", "disabilities"]
+}
+```
+
+Then change the first line of `_data/policies.json` to `"$schema": "../policies.schema.json"`.
 
 ## `project.json` (optional)
 

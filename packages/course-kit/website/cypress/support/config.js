@@ -30,5 +30,20 @@ export const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag2aaa", "wcag21a", "wcag21aa"
 /** The narrowest width a page must reflow to without scrolling sideways (WCAG 1.4.10). */
 export const REFLOW_WIDTH = 320;
 
+/** Frames whose layout is the likeliest to scroll sideways at 320px: `stacked.cy.js` also runs axe on them at that width. */
+export const NARROW_FRAMES = [
+	"/components/frames/site/course-summary/default/",
+	"/components/frames/site/syllabus/default/",
+	"/components/frames/site/syllabus/with-additional-outcomes/",
+	"/components/frames/site/instructor/default/",
+	"/components/frames/site/instructor/icon-links-all/",
+	"/components/frames/site/instructor/icon-links-long-address/",
+	"/components/frames/ui/table-rubric/levels/",
+	"/components/frames/ui/table-rubric/milestones/",
+];
+
+/** Frames the reflow check covers on every run, even when a pull request does not affect them. */
+export const REFLOW_FRAMES = [...NARROW_FRAMES, "/components/frames/site/schedule-overview/sticky-row/"];
+
 /** The smallest operable target, in CSS px (WCAG 2.5.5 AAA). */
 export const TARGET_MIN = 44;

@@ -17,6 +17,13 @@ const starter = path.join(root, "examples", "starter");
 
 const SCHEMAS = ["course", "dates", "grading", "instructor", "policies", "scale", "schedule"];
 
+test("the policies schema requires no college's statements", () => {
+	const schema = readSchema("policies");
+	const validate = validator(schema).compile(schema);
+	expect(validate({ lateWork: { title: "Late work", body: "Ten percent a day." } })).toBe(true);
+	expect(validate({ lateWork: { title: "Late work" } }), "each entry still needs its text").toBe(false);
+});
+
 test("the starter's data files match the shipped schemas", () => {
 	for (const name of SCHEMAS) {
 		const schema = readSchema(name);
