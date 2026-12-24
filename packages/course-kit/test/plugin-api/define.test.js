@@ -33,6 +33,11 @@ describe("plugin definitions", () => {
 				pages: [{ path: "queue/row", title: "Row first", entry: "./row.js" }],
 				components: ["./components/*.webc"],
 				migrations: "./migrations",
+				committed: { grading_criterion: { columns: ["id"], sql: "CREATE TABLE c.grading_criterion (id TEXT)" } },
+				checks: [
+					{ name: "criterion", needs: ["grading_criterion"], severity: "error", sql: "SELECT 1" },
+					{ kind: "file", name: "files", needs: [], sql: "SELECT 1" },
+				],
 				skills: "./skills",
 				lms: { platform: "canvas", name: "Canvas", readRoster() {} },
 			}),
@@ -69,6 +74,25 @@ describe("plugin definitions", () => {
 			'"lms.name" is missing',
 			'"lms.readRoster" must be a function',
 		]);
+	});
+
+	it("names bad committed tables and checks", () => {
+		const check = { needs: [], severity: "error", sql: "SELECT 1" };
+		const problems = checkDefinition({
+			committed: { grading_level: { columns: [], sql: "CREATE TABLE c.grading_level (id TEXT)" }, grading_row: { columns: ["id"] } },
+			checks: [{ ...check }, { ...check, name: "twice" }, { ...check, name: "twice" }, { name: "bare" }, { ...check, name: "odd", kind: "url" }],
+		});
+		expect(problems).toEqual([
+			'committed table "grading_level" needs a list of "columns" and the "sql" that creates it',
+			'committed table "grading_row" needs a list of "columns" and the "sql" that creates it',
+			"every check needs a name",
+			'has two checks named "twice"',
+			'check "bare" needs a "needs" list of committed tables, which may be empty',
+			'check "bare" needs "sql"',
+			'check "bare" needs a severity of "error" or "warning"',
+			'check "odd" has an unknown kind; use "link" or "file"',
+		]);
+		expect(checkDefinition({ committed: [], checks: {} })).toEqual(['"committed" must be an object of tables by name', '"checks" must be a list']);
 	});
 
 	it("needs an LMS adapter to do something", () => {

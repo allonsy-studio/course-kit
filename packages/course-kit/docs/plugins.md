@@ -78,6 +78,8 @@ export default definePlugin({
 	},
 	schemas: { rubric: { type: "object", required: ["rows"], properties: { rows: { type: "array" } } } },
 	migrations: "./migrations",
+	committed: { grading_criterion: { columns: ["id", "max_points"], sql: "CREATE TABLE c.grading_criterion (id TEXT PRIMARY KEY, max_points INTEGER)" } },
+	checks: [{ name: "score criterion", needs: ["grading_criterion"], severity: "error", sql: "SELECT … AS at, … AS message FROM …" }],
 	commands: [{ name: "export", title: "Export grades", run: (context, args) => exportGrades(context, args) }],
 	pages: [{ path: "queue", title: "Grading queue", entry: "./dist/pages/queue.js", nav: "Grading" }],
 	components: ["./components/*.webc"],
@@ -90,11 +92,47 @@ export default definePlugin({
 | `settings` | JSON Schema properties, each with `default`, `title` and `description`. They join the [settings cascade](workspace.md#settings-cascade) as `<id>.<key>`, such as `grading.lateDays`, so a college pack can set and lock them like core settings. The Settings page shows them under the plugin's title. |
 | `schemas` | JSON Schemas for the plugin's own data files. A `$ref` to `/schemas/workspace/common.schema.json` reuses the kit's IDs, dates and other building blocks. |
 | `migrations` | A folder of numbered SQL migrations for the plugin's tables in the private database. Name every table with the plugin ID first, such as `grading_score`. |
+| `committed` | Tables for the course records those private tables link to. See [Tables and checks](#tables-and-checks). |
+| `checks` | Links and files the private tables must keep. They run with the kit's own checks. See [Tables and checks](#tables-and-checks). |
 | `commands` | Run from the dashboard or as `course-kit <id>:<name>`. `run` gets a [context](#what-a-plugin-can-read) and the arguments, and returns `{ message, files }` or nothing. |
 | `pages` | Browser modules served on localhost at `/plugins/<id>/<path>`. They never go into a published site. `nav` lists the page under a side-menu group. |
 | `components` | WebC component globs, for the student website. |
 | `skills` | A folder of skills that read course data and never publish to students. |
 | `lms` | An [LMS adapter](#lms-plugins). |
+
+### Tables and checks
+
+A plugin that keeps student data declares three things, and the kit passes them to the [private store](private-store.md#plugins):
+
+- **`migrations`** create its private tables, such as `grading_score`.
+- **`committed`** names the course records those tables link to. Each entry is a table in the in-memory `c` schema: `columns` in the order rows are filled, and the `sql` that creates `c.<name>` and any indexes on it. Start the name with the plugin ID, with hyphens as underscores: `peer-review` declares `peer_review_pair`.
+- **`checks`** find rows that break a link. SQLite cannot enforce a link from `private.db` to a workspace file, so a check does.
+
+There are two kinds of check. Both need a `name`, `sql`, and `needs`: the committed tables the query reads, from core or any plugin. A check is skipped until every table it needs is filled.
+
+| Kind | The query returns | What the kit reports |
+| --- | --- | --- |
+| `link` (the default) | One row per problem: `at`, a pointer such as `/grading_score/s1`, and `message` | Each row, with the check's `severity`: `error` or `warning` |
+| `file` | One row per student file: `at` and `path`, relative to the private data folder | An error for a path outside the folder, and a warning for a missing file |
+
+```js
+checks: [
+	{
+		name: "submission assignment",
+		needs: ["grading_offering_assignment"],
+		severity: "error",
+		sql: `SELECT '/grading_submission/' || w.id AS at, 'is for assignment "' || w.assignment_id || '", which its offering does not have' AS message
+			FROM grading_submission w JOIN enrollment e ON e.id = w.enrollment_id
+			LEFT JOIN c.grading_offering_assignment oa ON oa.offering_id = e.offering_id AND oa.assignment_id = w.assignment_id
+			WHERE oa.assignment_id IS NULL`,
+	},
+	{ kind: "file", name: "submission file", needs: [], sql: "SELECT '/grading_submission_file/' || submission_id AS at, path FROM grading_submission_file" },
+],
+```
+
+Messages must name record IDs only, never a student's name, so the output is safe to paste into a bug report. The kit cannot check that for you.
+
+The kit creates the committed tables in a scratch database when the plugin loads. A wrong name, faulty SQL or a column list that does not match makes that plugin `broken` and leaves the others alone. Checks cannot write to the database, and one that fails is reported as `could not run the check "grading:submission assignment"` while the rest still run.
 
 ### What a plugin can read
 
@@ -145,13 +183,15 @@ The dashboard server and the `course-kit` command use these. A plugin needs only
 
 ```js
 import { loadWorkspace, checkWorkspace } from "@allons-y/course-kit/workspace";
+import { openPrivateStore, privateFolder, privatePlugins } from "@allons-y/course-kit/private";
 import { checkLmsPlugins, checkPluginSettings, collectContributions, loadPlugins, pluginCheckOptions, runCommand, savePluginEnabled } from "@allons-y/course-kit/plugin-api";
 
 const workspace = await loadWorkspace(root);
 const set = await loadPlugins(workspace);
 const { plugins } = set;
 const issues = [...checkWorkspace(workspace, pluginCheckOptions(set)), ...checkPluginSettings(workspace, plugins), ...checkLmsPlugins(workspace, plugins)];
-const { pages, commands, migrations, lms } = collectContributions(plugins);
+const { pages, commands, lms } = collectContributions(plugins);
+const store = openPrivateStore({ folder: privateFolder(workspace), plugins: privatePlugins(plugins) });
 await runCommand(workspace, plugins, "grading:export", { offeringId });
 const updated = await savePluginEnabled(workspace, "@allons-y/course-kit-canvas", true); // saves, then loads the plugins again
 ```

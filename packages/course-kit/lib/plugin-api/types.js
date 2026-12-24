@@ -16,6 +16,8 @@
 /** @typedef {import("../workspace/types.js").Offering} Offering */
 /** @typedef {import("../workspace/types.js").Term} Term */
 /** @typedef {import("../workspace/model.js").Scope} Scope */
+/** @typedef {import("../private/store.js").CommittedTable} CommittedTable */
+/** @typedef {import("../private/store.js").CrossCheck} CrossCheck */
 
 /**
  * @typedef {object} PluginManifest the `courseKit` field of a plugin's package.json
@@ -127,7 +129,9 @@
  * @typedef {object} PluginDefinition the default export of a plugin's entry module. Every part is optional.
  * @property {Record<string, Record<string, unknown>>} [settings] JSON Schema properties by key, each with `default`, `title` and `description`; stored as `<id>.<key>` in the cascade
  * @property {Record<string, Record<string, unknown>>} [schemas] JSON Schemas for the plugin's own data files, by name
- * @property {string} [migrations] folder of numbered SQL migrations for the plugin's tables, relative to the package
+ * @property {string} [migrations] folder of numbered SQL migrations for the plugin's tables in the private store, relative to the package
+ * @property {Record<string, CommittedTable>} [committed] tables for the course records its private tables link to, by name; each name starts with the plugin ID, such as "grading_criterion"
+ * @property {CrossCheck[]} [checks] links and files its private tables must keep, run with the kit's own checks
  * @property {Command[]} [commands]
  * @property {Page[]} [pages]
  * @property {string[]} [components] WebC component globs, relative to the package

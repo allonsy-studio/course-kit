@@ -79,6 +79,14 @@ describe("loading plugins", () => {
 		expect(escape.statuses.map((s) => s.details)).toEqual(['"../outside" points outside the package', '"courseKit.entry" points outside the package']);
 	});
 
+	it("reports committed tables the store could not create, without stopping other plugins", async () => {
+		const workspace = await pluginWorkspace({ installed: ["grading", "canvas"], listed: [GRADING, CANVAS] });
+		const committed = { grading_level: { columns: ["id"], sql: "CREATE TABLE c.grading_level (id TEXT" } };
+		const { plugins, statuses } = await loadPlugins(workspace, { importModule: async (url) => (url.includes("grading") ? { default: { committed } } : { default: {} }) });
+		expect(plugins.map((p) => p.name)).toEqual([CANVAS]);
+		expect(statuses[0]).toMatchObject({ state: "broken", details: 'committed table "grading_level" could not be created: incomplete input' });
+	});
+
 	it("turns off the second of two plugins with the same ID or LMS platform", async () => {
 		const workspace = await pluginWorkspace({ installed: ["grading", "canvas"], listed: [GRADING, CANVAS] });
 		const same = await loadPlugins(workspace, { importModule: async () => ({ default: { lms: { platform: "canvas", name: "Canvas", readRoster: () => [] } } }) });

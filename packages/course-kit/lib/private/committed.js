@@ -25,7 +25,8 @@ export const COMMITTED = /** @type {const} */ ({
 	offering_rule: ["offering_id", "waived_absences", "excused_counts_present"],
 });
 
-const DDL = `
+/** Creates the core `c` tables. */
+export const DDL = `
 CREATE TABLE c.institution_lms (id TEXT PRIMARY KEY, institution_id TEXT NOT NULL, name TEXT, deprecated INTEGER NOT NULL);
 CREATE TABLE c.term (id TEXT PRIMARY KEY, institution_id TEXT NOT NULL, name TEXT, start_date TEXT, end_date TEXT);
 CREATE TABLE c.course (id TEXT PRIMARY KEY, title TEXT, code TEXT);

@@ -37,23 +37,16 @@ Migrations are numbered SQL files, `0001-initial.sql`, `0002-….sql`, applied i
 
 ## Plugins
 
-A plugin passes what it adds when the store opens:
+A plugin [declares its tables and checks](plugins.md#tables-and-checks) in its definition, and `privatePlugins` turns the loaded plugins into what the store takes:
 
 ```js
-openPrivateStore({
-	folder,
-	plugins: [
-		{
-			owner: "@allons-y/course-kit-grading",
-			migrations: readMigrations(new URL("./migrations/", import.meta.url)),
-			committed: { criterion: { columns: ["id", "rubric_id", "version", "max_points"], sql: "CREATE TABLE c.criterion (…)" } },
-			checks: [{ name: "score criterion", needs: ["criterion"], severity: "error", sql: "SELECT … AS at, … AS message …" }],
-		},
-	],
-});
+const { plugins } = await loadPlugins(workspace);
+const store = openPrivateStore({ folder, plugins: privatePlugins(plugins) });
+attachWorkspace(store, workspace);
+fillCommitted(store, "grading_criterion", rows);
 ```
 
-A plugin's `migrations` folder from the [plugin API](plugins.md) becomes its migrations with `pluginMigrations(collectContributions(plugins).migrations)`. Its migrations run after core's. Its committed tables are created empty each time the workspace is attached, and it fills them with `fillCommitted`. Its checks run with core's in `checkPrivateStore`, once the tables they need are filled. Backups carry plugin tables like any other.
+Each plugin's migrations run after core's. Its committed tables are created empty each time the workspace is attached, and `fillCommitted` fills them. Its checks run with core's in `checkPrivateStore`, named `<id>:<name>`, once the tables they need are filled. Backups carry plugin tables like any other.
 
 ## Joining committed data
 
@@ -74,7 +67,7 @@ Plugins add `c` tables for the committed records they own, such as assignments a
 
 `checkPrivateStore(store, workspace)` runs the workspace check, then SQLite's own integrity and foreign key checks, then the links between the stores: enrollments in missing offerings, unknown LMSs, and attendance for a missing or cancelled meeting or one in another offering. Then each plugin's checks run, such as the grading plugin's checks on assignments, rubric criteria and student files.
 
-A plugin check whose committed tables are not filled yet is listed in `skipped`. Messages name record IDs only, never a student's name, so the output is safe to paste into a bug report. Run it before backup, export and handover.
+A plugin check whose committed tables are not filled yet is listed in `skipped`. One that fails is reported as an error and the rest still run. Plugin checks cannot write to the database. Messages name record IDs only, never a student's name, so the output is safe to paste into a bug report. Run it before backup, export and handover.
 
 ## Backups
 

@@ -28,19 +28,19 @@ import { resolvePluginSettings } from "./settings.js";
  * @property {{ plugin: LoadedPlugin, route: string, title: string, file: string, nav?: string }[]} pages served on localhost only
  * @property {{ plugin: LoadedPlugin, globs: string[] }[]} components absolute globs
  * @property {{ plugin: LoadedPlugin, dir: string }[]} skills
- * @property {{ plugin: LoadedPlugin, dir: string }[]} migrations applied by the private store, tables prefixed with the plugin ID
  * @property {Map<string, LoadedPlugin>} lms LMS plugins by platform
  */
 
 /**
  * Gathers what each enabled plugin adds. Paths become absolute; routes and command names get
- * the plugin ID in front, so two plugins never clash.
+ * the plugin ID in front, so two plugins never clash. What plugins add to the private store comes
+ * from `privatePlugins` in `@allons-y/course-kit/private` instead.
  * @param {readonly LoadedPlugin[]} plugins from `loadPlugins`
  * @returns {Contributions}
  */
 export function collectContributions(plugins) {
 	/** @type {Contributions} */
-	const out = { commands: new Map(), pages: [], components: [], skills: [], migrations: [], lms: new Map() };
+	const out = { commands: new Map(), pages: [], components: [], skills: [], lms: new Map() };
 	for (const plugin of plugins) {
 		const { definition: d, dir, manifest } = plugin;
 		const at = (/** @type {string} */ relative) => path.resolve(dir, relative);
@@ -48,7 +48,6 @@ export function collectContributions(plugins) {
 		for (const page of d.pages ?? []) out.pages.push({ plugin, route: `/plugins/${manifest.id}/${page.path}`, title: page.title, file: at(page.entry), ...(page.nav && { nav: page.nav }) });
 		if (d.components?.length) out.components.push({ plugin, globs: d.components.map(at) });
 		if (d.skills) out.skills.push({ plugin, dir: at(d.skills) });
-		if (d.migrations) out.migrations.push({ plugin, dir: at(d.migrations) });
 		if (d.lms) out.lms.set(d.lms.platform, plugin);
 	}
 	return out;

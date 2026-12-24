@@ -139,7 +139,6 @@ describe("contributions and commands", () => {
 		expect(found.pages).toEqual([{ plugin: grading, route: "/plugins/grading/queue", title: "Grading queue", file: path.join(grading.dir, "pages", "queue.js"), nav: "Grading" }]);
 		expect(found.components).toEqual([{ plugin: grading, globs: [path.join(grading.dir, "components", "*.webc")] }]);
 		expect(found.skills[0].dir).toBe(path.join(grading.dir, "skills"));
-		expect(found.migrations[0].dir).toBe(path.join(grading.dir, "migrations"));
 		expect([...found.lms.keys()]).toEqual(["canvas"]);
 	});
 

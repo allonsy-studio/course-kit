@@ -89,6 +89,23 @@ export function checkDefinition(definition) {
 			if (typeof command.run !== "function") out.push(`command "${command.name}" needs a run function`);
 		}
 	}
+	if (d.committed !== undefined) {
+		if (!isObject(d.committed)) out.push('"committed" must be an object of tables by name');
+		else
+			for (const [name, table] of Object.entries(d.committed))
+				if (!isObject(table) || !Array.isArray(table.columns) || !table.columns.length || !table.columns.every(isText) || !isText(table.sql)) out.push(`committed table "${name}" needs a list of "columns" and the "sql" that creates it`);
+	}
+	const checks = new Set();
+	for (const check of list("checks")) {
+		if (!isObject(check) || !isText(check.name)) out.push("every check needs a name");
+		else {
+			unique("checks", checks, check.name);
+			if (!Array.isArray(check.needs) || !check.needs.every(isText)) out.push(`check "${check.name}" needs a "needs" list of committed tables, which may be empty`);
+			if (!isText(check.sql)) out.push(`check "${check.name}" needs "sql"`);
+			if (![undefined, "link", "file"].includes(check.kind)) out.push(`check "${check.name}" has an unknown kind; use "link" or "file"`);
+			else if (check.kind !== "file" && check.severity !== "error" && check.severity !== "warning") out.push(`check "${check.name}" needs a severity of "error" or "warning"`);
+		}
+	}
 	const pages = new Set();
 	for (const page of list("pages")) {
 		if (!isObject(page) || typeof page.path !== "string" || !PATH.test(page.path)) out.push("every page needs a lowercase path such as \"queue\" or \"queue/row\"");
