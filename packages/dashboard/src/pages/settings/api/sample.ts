@@ -3,19 +3,18 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import { CORE_SETTINGS } from "../model/schema.js";
-import { validateChanges } from "../model/validate.js";
+import { settingDefaults, settingSchemas } from "@allons-y/course-kit/settings";
 import { ValidationError } from "./types.js";
 import type { SettingsApi, SettingsSnapshot } from "./types.js";
 
 /** Sample workspace: one institution from a college pack, one course, one offering. */
 export function sampleSnapshot(): SettingsSnapshot {
 	return {
-		definitions: CORE_SETTINGS,
+		settings: [...settingSchemas()],
 		layers: [
-			{ level: "institution", name: "Example College pack v3", values: { gradeScale: { value: "A 93, A− 90, B+ 87, B 83, B− 80, C+ 77, C 73, C− 70, D 60, F below 60", locked: true } } },
+			{ level: "institution", name: "Example College pack v3", values: { gradeScale: settingDefaults().gradeScale }, locked: ["gradeScale"] },
 			{ level: "instructor", name: "Workspace", values: {} },
-			{ level: "course", name: "CS 210", values: { extensionLimit: { value: 3 } } },
+			{ level: "course", name: "CS 210", values: { extensionLimit: 3 } },
 			{ level: "offering", name: "Spring 2027", values: {} },
 		],
 		machine: { privateDataFolder: "~/instructor-private" },
@@ -69,12 +68,14 @@ export function createSampleSettingsApi(seed: SettingsSnapshot = sampleSnapshot(
 	return {
 		getSettings: () => wait(state),
 		async saveSettings({ level, set, clear, machine, secrets }) {
-			const errors = validateChanges(state.definitions, { ...set, ...machine });
+			// Loaded on save, so the schema checker stays out of the bundle once the server checks values.
+			const { validateSettings } = await import("@allons-y/course-kit/validate");
+			const errors = validateSettings(state.settings, { ...set, ...machine });
 			if (Object.keys(errors).length) throw new ValidationError(errors);
 			const layer = state.layers.find((l) => l.level === level);
 			if (!layer) throw new Error(`No ${level} layer.`);
-			for (const key of clear) delete layer.values[key];
-			for (const [key, value] of Object.entries(set)) layer.values[key] = { value };
+			for (const key of clear) delete layer.values?.[key];
+			layer.values = { ...layer.values, ...set };
 			Object.assign(state.machine, machine);
 			for (const [envVar, value] of Object.entries(secrets)) {
 				if (value && !state.envSet.includes(envVar)) state.envSet.push(envVar);

@@ -7,6 +7,7 @@ import { resolveSettings } from "../workspace/cascade.js";
 import { FILES } from "../workspace/files.js";
 import { indexWorkspace, settingsLayers } from "../workspace/model.js";
 import { validateAgainst } from "../workspace/schemas.js";
+import { machineKeys as machineKeysOf, settingDefaults } from "../workspace/settings.js";
 
 /** @typedef {import("./types.js").LoadedPlugin} LoadedPlugin */
 /** @typedef {import("../workspace/cascade.js").Resolved} Resolved */
@@ -54,7 +55,7 @@ export function pluginSettingSchemas(plugins) {
  * @param {readonly LoadedPlugin[]} plugins
  * @returns {Record<string, unknown>}
  */
-export const pluginDefaults = (plugins) => Object.fromEntries(pluginSettingSchemas(plugins).map((s) => [s.key, structuredClone(s.default)]));
+export const pluginDefaults = (plugins) => settingDefaults(pluginSettingSchemas(plugins));
 
 /**
  * Resolves one plugin's settings through the same cascade as the core ones. An offering's
@@ -70,7 +71,7 @@ export function resolvePluginSettings(workspace, plugin, scope = {}) {
 	const keys = Object.keys(defaults);
 	const offering = scope.offeringId ? indexWorkspace(workspace).offerings.get(scope.offeringId)?.offering : undefined;
 	const live = !keys.some((key) => offering?.inForce && Object.hasOwn(offering.inForce.settings, key));
-	const machineKeys = new Set(pluginSettingSchemas([plugin]).filter((s) => s.schema["x-machineLocal"]).map((s) => s.key));
+	const machineKeys = machineKeysOf(pluginSettingSchemas([plugin]));
 	const resolved = resolveSettings(defaults, settingsLayers(workspace, scope, { live }), { machine: workspace.machine, machineKeys });
 	const prefix = `${plugin.manifest.id}.`.length;
 	return Object.fromEntries(Object.entries(resolved).map(([key, r]) => [key.slice(prefix), r]));

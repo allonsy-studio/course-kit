@@ -4,8 +4,10 @@
  */
 
 import { useState } from "react";
+import { BusyButton } from "../../../shell/BusyButton.js";
 import { matches } from "../model/search.js";
 import { useApplyPackUpdate, useSetPluginEnabled } from "../api/queries.js";
+import { TableScroll } from "../components/TableScroll.js";
 import { Icon } from "../components/Icon.js";
 import { Switch } from "../components/Switch.js";
 import type { CollegePack, Plugin } from "../api/types.js";
@@ -38,79 +40,97 @@ export function PluginsSection({ plugins, packs, query }: PluginsSectionProps) {
 	};
 
 	const onApply = async (pack: CollegePack) => {
-		await apply.mutateAsync(pack.id);
+		try {
+			await apply.mutateAsync(pack.id);
+		} catch {
+			setStatus(`Could not update ${pack.name}. Nothing was changed; try again.`);
+			return;
+		}
+		// Both the panel and its "Review update" button go away.
+		document.getElementById(`pack-${pack.id}`)?.focus();
 		setReviewing(null);
 		setStatus(`${pack.name} updated to version ${pack.update?.version}.`);
+	};
+
+	const onNotNow = (pack: CollegePack) => {
+		document.getElementById(`pack-${pack.id}-open`)?.focus();
+		setReviewing(null);
 	};
 
 	return (
 		<>
 			{shownPlugins.length > 0 && (
-				<table className="ck-table">
-					<caption>Plugins</caption>
-					<thead>
-						<tr>
-							<th scope="col">Plugin</th>
-							<th scope="col">Version</th>
-							<th scope="col">Source</th>
-							<th scope="col">On</th>
-						</tr>
-					</thead>
-					<tbody>
-						{shownPlugins.map((p) => (
-							<tr key={p.id}>
-								<th scope="row" id={`plugin-${p.id}`}>
-									{p.name}
-								</th>
-								<td>{p.version}</td>
-								<td>{p.source}</td>
-								<td>
-									{p.needsCore ? (
-										<span className="ck-inline">
-											<Icon name="alert" size={16} /> Needs core {p.needsCore}
-										</span>
-									) : (
-										<Switch checked={p.enabled} onChange={(on) => onToggle(p, on)} labelledBy={`plugin-${p.id}`} />
-									)}
-								</td>
+				<TableScroll label="Plugins">
+					<table className="ck-table">
+						<caption>Plugins</caption>
+						<thead>
+							<tr>
+								<th scope="col">Plugin</th>
+								<th scope="col">Version</th>
+								<th scope="col">Source</th>
+								<th scope="col">On</th>
 							</tr>
-						))}
-					</tbody>
-				</table>
+						</thead>
+						<tbody>
+							{shownPlugins.map((p) => (
+								<tr key={p.id}>
+									<th scope="row" id={`plugin-${p.id}`}>
+										{p.name}
+									</th>
+									<td>{p.version}</td>
+									<td>{p.source}</td>
+									<td>
+										{p.needsCore ? (
+											<span className="ck-inline">
+												<Icon name="alert" size={16} /> Needs core {p.needsCore}
+											</span>
+										) : (
+											<Switch checked={p.enabled} onChange={(on) => onToggle(p, on)} labelledBy={`plugin-${p.id}`} />
+										)}
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</TableScroll>
 			)}
 			{shownPacks.length > 0 && (
-				<table className="ck-table">
-					<caption>College packs</caption>
-					<thead>
-						<tr>
-							<th scope="col">College pack</th>
-							<th scope="col">Version</th>
-							<th scope="col">Last term</th>
-							<th scope="col">Status</th>
-						</tr>
-					</thead>
-					<tbody>
-						{shownPacks.map((p) => (
-							<tr key={p.id}>
-								<th scope="row">{p.name}</th>
-								<td>{p.version}</td>
-								<td>{p.lastTerm}</td>
-								<td>
-									{p.update ? (
-										<span className="ck-inline ck-inline--spread">
-											<span>Version {p.update.version} available</span>
-											<button type="button" className="ck-button" aria-expanded={reviewing === p.id} aria-controls={`pack-${p.id}-review`} onClick={() => setReviewing(reviewing === p.id ? null : p.id)}>
-												Review update
-											</button>
-										</span>
-									) : (
-										"Up to date"
-									)}
-								</td>
+				<TableScroll label="College packs">
+					<table className="ck-table">
+						<caption>College packs</caption>
+						<thead>
+							<tr>
+								<th scope="col">College pack</th>
+								<th scope="col">Version</th>
+								<th scope="col">Last term</th>
+								<th scope="col">Status</th>
 							</tr>
-						))}
-					</tbody>
-				</table>
+						</thead>
+						<tbody>
+							{shownPacks.map((p) => (
+								<tr key={p.id}>
+									<th scope="row" id={`pack-${p.id}`} tabIndex={-1}>
+										{p.name}
+									</th>
+									<td>{p.version}</td>
+									<td>{p.lastTerm}</td>
+									<td>
+										{p.update ? (
+											<span className="ck-inline ck-inline--spread">
+												<span>Version {p.update.version} available</span>
+												<button type="button" id={`pack-${p.id}-open`} className="ck-button" aria-expanded={reviewing === p.id} aria-controls={`pack-${p.id}-review`} onClick={() => setReviewing(reviewing === p.id ? null : p.id)}>
+													Review update
+												</button>
+											</span>
+										) : (
+											"Up to date"
+										)}
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</TableScroll>
 			)}
 			{shownPacks.map(
 				(p) =>
@@ -127,12 +147,12 @@ export function PluginsSection({ plugins, packs, query }: PluginsSectionProps) {
 							</ul>
 							<p className="ck-hint">Current offerings ask before taking the new values. Finished offerings keep what they ran under.</p>
 							<div className="ck-actions">
-								<button type="button" className="ck-button" onClick={() => setReviewing(null)}>
+								<button type="button" className="ck-button" onClick={() => onNotNow(p)}>
 									Not now
 								</button>
-								<button type="button" className="ck-button ck-button--primary" onClick={() => onApply(p)} disabled={apply.isPending}>
+								<BusyButton className="ck-button ck-button--primary" onClick={() => onApply(p)} busy={apply.isPending}>
 									Update to version {p.update.version}
-								</button>
+								</BusyButton>
 							</div>
 						</div>
 					),

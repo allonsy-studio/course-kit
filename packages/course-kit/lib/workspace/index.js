@@ -16,5 +16,5 @@ export { FILES, loadWorkspace, offeringFile, saveFile, writeJson } from "./files
 export { createId, ID_PATTERN, isId, slugify } from "./ids.js";
 export { createOffering, defaultLms, indexWorkspace, isChoosable, settingsLayers, takeInForce, todayIn, workspaceIds, workspaceSettings } from "./model.js";
 export { planMeetings, weekdayOf } from "./schedule.js";
-export { readSchema, validate, validateAgainst } from "./schemas.js";
+export { readSchema, validate, validateAgainst, validateSettings } from "./schemas.js";
 export { machineKeys, settingDefaults, settingSchemas } from "./settings.js";

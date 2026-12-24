@@ -3,19 +3,15 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import settingsSchema from "@allons-y/course-kit/schemas/workspace/settings.schema.json" with { type: "json" };
+import type { SettingSchema } from "@allons-y/course-kit/settings";
 import type { SettingDefinition } from "./types.js";
 
-/** One property of `settings.schema.json`, with the `x-` annotations the page reads. */
-export interface SettingProperty {
+/** The parts of a setting's schema the page reads. */
+interface SettingProperty {
 	type?: string;
-	default?: unknown;
-	title?: string;
-	description?: string;
 	minimum?: number;
 	maximum?: number;
 	maxLength?: number;
-	minLength?: number;
 	"x-control"?: "secret" | "path" | "summary";
 	"x-ai"?: boolean;
 	"x-dependsOn"?: string;
@@ -31,7 +27,7 @@ interface Band {
 }
 
 /** Short text for a structured value the page shows read-only. */
-function summarize(key: string, value: unknown): string {
+export function summarize(key: string, value: unknown): string {
 	if (key === "gradeScale") {
 		const bands = (value as { bands: Band[] }).bands;
 		return bands.map((b) => (b.minPercent > 0 ? `${b.letter} ${b.minPercent}` : `${b.letter} below ${bands.at(-2)?.minPercent ?? 0}`)).join(", ");
@@ -44,14 +40,15 @@ function summarize(key: string, value: unknown): string {
 }
 
 /**
- * Turns one schema property into what the Settings page renders.
- * @throws {Error} for a property the page has no control for, so a schema change fails the tests
+ * Turns a kit or plugin setting into what the Settings page renders.
+ * @throws {Error} for a setting the page has no control for, so a schema change fails the tests
  */
-export function toDefinition(key: string, p: SettingProperty): SettingDefinition {
+export function toDefinition({ key, title, description, schema }: SettingSchema): SettingDefinition {
+	const p = schema as SettingProperty;
 	const base = {
 		key,
-		label: p.title ?? key,
-		description: p.description ?? "",
+		label: title,
+		description,
 		...(p["x-plugin"] && { plugin: p["x-plugin"] }),
 		...(p["x-machineLocal"] && { machineLocal: true }),
 		...(p["x-dependsOn"] && { dependsOn: p["x-dependsOn"] }),
@@ -59,24 +56,19 @@ export function toDefinition(key: string, p: SettingProperty): SettingDefinition
 	};
 	switch (p["x-control"]) {
 		case "secret":
-			return { ...base, type: "secret", default: "", envVar: String(p.default) };
+			return { ...base, type: "secret" };
 		case "path":
-			return { ...base, type: "path", default: String(p.default) };
+			return { ...base, type: "path" };
 		case "summary":
-			return { ...base, type: "summary", default: summarize(key, p.default) };
+			return { ...base, type: "summary" };
 	}
 	switch (p.type) {
 		case "boolean":
-			return { ...base, type: "boolean", default: Boolean(p.default) };
+			return { ...base, type: "boolean" };
 		case "integer":
-			return { ...base, type: "number", default: Number(p.default), min: p.minimum ?? 0, max: p.maximum ?? Number.MAX_SAFE_INTEGER, unit: p["x-unit"] ?? "" };
+			return { ...base, type: "number", min: p.minimum ?? 0, max: p.maximum ?? Number.MAX_SAFE_INTEGER, unit: p["x-unit"] ?? "" };
 		case "string":
-			return { ...base, type: "text", default: String(p.default), field: p["x-field"] ?? base.label, ...(p.maxLength && { maxLength: p.maxLength }), ...(!p.minLength && { allowEmpty: true }) };
+			return { ...base, type: "text", field: p["x-field"] ?? base.label, ...(p.maxLength && { maxLength: p.maxLength }) };
 	}
 	throw new Error(`Setting "${key}" has no control on the Settings page.`);
 }
-
-/** Core settings shown in General, in schema order. Plugins add theirs through the settings API. */
-export const CORE_SETTINGS: SettingDefinition[] = Object.entries(settingsSchema.properties as Record<string, SettingProperty>)
-	.filter(([key]) => key !== "$schema")
-	.map(([key, property]) => toDefinition(key, property));

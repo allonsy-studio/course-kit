@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { DashboardApi } from "../src/api/client.js";
 import { createSampleApi, SAMPLE_SETUP } from "../src/api/sample.js";
-import { LOADING_TEXT_DELAY } from "../src/pages/welcome/WelcomePage.js";
+import { LOADING_TEXT_DELAY } from "../src/shell/LoadingStatus.js";
 import { axeViolations } from "./axe.js";
 import { renderApp } from "./render.js";
 
@@ -103,9 +103,8 @@ describe("WelcomePage", () => {
 		vi.useFakeTimers({ shouldAdvanceTime: false });
 		const api: DashboardApi = { ...createSampleApi(), getSetupStatus: () => new Promise(() => {}) };
 		renderApp("/welcome", api);
-		const loading = screen.getByRole("main").querySelector("[aria-busy=true]");
-		expect(loading).not.toBeNull();
-		const status = within(loading as HTMLElement).getByRole("status");
+		const status = within(screen.getByRole("main")).getByRole("status");
+		expect(status.closest("[aria-busy]")).toBeNull();
 		expect(status).toBeEmptyDOMElement();
 		await act(() => vi.advanceTimersByTimeAsync(LOADING_TEXT_DELAY));
 		expect(status).toHaveTextContent("Loading your setup…");
@@ -121,6 +120,7 @@ describe("WelcomePage", () => {
 		fail = false;
 		await userEvent.click(within(alert).getByRole("button", { name: "Try again" }));
 		expect(await cards()).toHaveLength(3);
+		expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
 		expect(screen.queryByRole("alert")).toBeNull();
 	});
 

@@ -5,6 +5,7 @@
 		"jsx": "react-jsx",
 		"types": ["vite/client"],
 		"noEmit": true,
+		"allowJs": true,
 		"resolveJsonModule": true
 	},
 	"include": ["src", "test", "vite.config.ts"]

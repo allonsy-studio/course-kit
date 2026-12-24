@@ -5,8 +5,9 @@
 
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
+import { build } from "esbuild";
 import { describe, expect, it } from "vitest";
-import { validate } from "../../lib/workspace/schemas.js";
+import { validate, validateSettings } from "../../lib/workspace/schemas.js";
 import { settingDefaults, settingSchemas } from "../../lib/workspace/settings.js";
 import { COURSE, FIXTURE } from "./helpers.js";
 
@@ -68,6 +69,32 @@ describe("workspace schemas", () => {
 
 	it("throw for an unknown file kind", () => {
 		expect(() => validate(/** @type {any} */ ("nope"), {})).toThrow(/No workspace schema/);
+	});
+});
+
+describe("validateSettings", () => {
+	const schemas = [...settingSchemas(), { key: "grading.lateDays", default: 0, title: "Late days", description: "", schema: { type: "integer", minimum: 0, default: 0, "x-plugin": "Grading" } }];
+
+	it("says what is wrong with each value, core or plugin, and nothing about valid ones", () => {
+		expect(validateSettings(schemas, { extensionLimit: 11, instructorFilePrefix: "a/b", privateDataFolder: "  ", backupFolder: "", "grading.lateDays": -1 })).toEqual({
+			extensionLimit: "must be 10 or less",
+			instructorFilePrefix: expect.stringMatching(/^cannot contain .* file names cannot use$/),
+			privateDataFolder: "cannot be empty",
+			"grading.lateDays": "must be 0 or more",
+		});
+		expect(validateSettings(schemas, { instructorFilePrefix: "", extensionLimit: 0 })).toEqual({});
+	});
+
+	it("refuses an emptied number field and an unknown setting", () => {
+		expect(validateSettings(schemas, { extensionLimit: Number.NaN, nope: 1 })).toEqual({ extensionLimit: "must be a whole number", nope: "is not a known setting" });
+	});
+});
+
+describe("browser entry points", () => {
+	it.each(["settings", "validate"])("./%s bundles for the browser without Node built-ins", async (name) => {
+		const entry = `@allons-y/course-kit/${name}`;
+		const result = await build({ stdin: { contents: `export * from "${entry}";`, resolveDir: import.meta.dirname }, bundle: true, write: false, platform: "browser", format: "esm", logLevel: "silent" });
+		expect(result.errors).toEqual([]);
 	});
 });
 

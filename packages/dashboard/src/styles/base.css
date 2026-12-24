@@ -87,6 +87,11 @@ a:hover {
 	background: var(--ck-surface-raised);
 }
 
+.ck-button[aria-disabled="true"] {
+	cursor: progress;
+	opacity: 0.75;
+}
+
 .ck-button--primary,
 .ck-button--primary:hover {
 	border-color: var(--ck-primary);
