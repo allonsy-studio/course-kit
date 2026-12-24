@@ -10,8 +10,9 @@ import { backup as snapshot, DatabaseSync } from "node:sqlite";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 import { checkPrivateStore } from "./check.js";
-import { BACKUP_FOLDER, claimFolder, DB_FILE, DB_FILES, isKitEntry, isSystemFile, REPLACED_PREFIX, SNAPSHOT_PREFIX, STAGING_PREFIX, swapEntries, swapInterrupted, undoSwap } from "./folder.js";
+import { BACKUP_FOLDER, claimFolder, DB_FILE, DB_FILES, isKitEntry, isSystemFile, makePrivate, REPLACED_PREFIX, SNAPSHOT_PREFIX, STAGING_PREFIX, swapEntries, swapInterrupted, undoSwap } from "./folder.js";
 import { coreMigrations, schemaVersions } from "./migrations.js";
+import { MIN_PASSPHRASE, passphraseProblem } from "./passphrase.js";
 import { expandHome, privateFolder } from "./store.js";
 
 /** @typedef {import("../workspace/types.js").Workspace} Workspace */
@@ -34,8 +35,7 @@ const MAX_NAME = 2 ** 14;
 /** The highest scrypt N accepted: 256 MiB, one step above the default. */
 const MAX_COST = 2 ** 18;
 const CHECK_TEXT = "course-kit backup check";
-/** Shortest passphrase accepted. The file may sit in a synced folder, so it has to resist guessing. */
-export const MIN_PASSPHRASE = 12;
+export { MIN_PASSPHRASE };
 /** File extension of a backup. */
 export const BACKUP_EXTENSION = ".ckbackup";
 export { BACKUP_FOLDER };
@@ -223,11 +223,6 @@ async function* readEntry(name, full) {
 	}
 }
 
-/** @param {string} passphrase */
-function assertPassphrase(passphrase) {
-	if (typeof passphrase !== "string" || [...passphrase].length < MIN_PASSPHRASE) throw new Error(`A backup passphrase needs at least ${MIN_PASSPHRASE} characters.`);
-}
-
 /**
  * @typedef {object} BackupOptions
  * @property {string} passphrase at least {@link MIN_PASSPHRASE} characters; there is no way back in without it
@@ -248,13 +243,14 @@ function assertPassphrase(passphrase) {
  * @returns {Promise<{ file: string, header: BackupHeader, skipped: string[] }>} `skipped` lists entries that are not plain files, such as links
  */
 export async function createBackup(store, { passphrase, to, workspace, now = new Date(), cost = DEFAULT_COST }) {
-	assertPassphrase(passphrase);
+	const weak = passphraseProblem(passphrase);
+	if (weak) throw new Error(weak);
 	const dest = path.resolve(to ?? path.join(store.folder, BACKUP_FOLDER));
 	await mkdir(dest, { recursive: true, mode: 0o700 });
 	const stamp = now.toISOString().replace(/\.\d+Z$/, "Z").replaceAll(":", "-");
-	const file = path.join(dest, `course-kit-backup-${stamp}${BACKUP_EXTENSION}`);
+	const base = path.join(dest, `course-kit-backup-${stamp}`);
 	const temp = path.join(store.folder, `${SNAPSHOT_PREFIX}${randomBytes(4).toString("hex")}.db`);
-	const partial = `${file}.${randomBytes(4).toString("hex")}.tmp`;
+	const partial = `${base}.${randomBytes(4).toString("hex")}.tmp`;
 	try {
 		const database = await copyDatabase(store, temp);
 		const { files, skipped } = await studentFiles(store.folder, dest);
@@ -302,10 +298,34 @@ export async function createBackup(store, { passphrase, to, workspace, now = new
 			}),
 		);
 		if (found !== entries.length) throw new Error("The backup could not be read back. Back up again.");
-		await rename(partial, file);
-		return { file, header, skipped };
+		return { file: await publish(partial, base), header, skipped };
 	} finally {
 		await Promise.all([temp, `${temp}-wal`, `${temp}-shm`, `${temp}-journal`, partial].map((f) => rm(f, { force: true })));
+	}
+}
+
+/**
+ * Gives a finished backup its name, without replacing one made in the same second.
+ * @param {string} partial
+ * @param {string} base path without the extension
+ * @returns {Promise<string>}
+ */
+async function publish(partial, base) {
+	for (let n = 1; ; n++) {
+		const file = `${base}${n === 1 ? "" : `-${n}`}${BACKUP_EXTENSION}`;
+		try {
+			await writeFile(file, "", { flag: "wx", mode: 0o600 });
+		} catch (error) {
+			if (/** @type {NodeJS.ErrnoException} */ (error).code === "EEXIST") continue;
+			throw error;
+		}
+		try {
+			await rename(partial, file);
+			return file;
+		} catch (error) {
+			await rm(file, { force: true });
+			throw error;
+		}
 	}
 }
 
@@ -498,7 +518,7 @@ async function createEntry(into, name) {
  * @param {string} passphrase
  * @param {string} into
  * @param {ExtractOptions} [options]
- * @returns {Promise<BackupHeader>}
+ * @returns {Promise<{ header: BackupHeader, pluginsOff: string[] }>}
  */
 async function extract(file, passphrase, into, { plugins = [], filesOnly = false } = {}) {
 	const unlocked = await unlock(file, passphrase);
@@ -514,33 +534,37 @@ async function extract(file, passphrase, into, { plugins = [], filesOnly = false
 			return header.damaged ? createEntry(into, name.replace(DB_FILE, DAMAGED_DB)) : undefined;
 		}),
 	);
-	if (filesOnly) return header;
+	if (filesOnly) return { header, pluginsOff: [] };
 
 	const db = path.join(into, DB_FILE);
 	const { problem } = examine(db);
 	if (problem !== undefined) throw new Error(`The database in ${base} is damaged: ${problem}`);
 	await Promise.all(["-wal", "-shm"].map((end) => rm(db + end, { force: true })));
-	assertKnown(base, header, plugins);
-	return header;
+	return { header, pluginsOff: checkVersions(base, header, plugins) };
 }
 
 /**
  * @param {string} base the backup's file name
  * @param {BackupHeader} header
  * @param {PrivatePlugin[]} plugins
+ * @returns {string[]} plugins that are off here but have data in the backup; it comes back when they are turned on
  * @throws {Error} when the backup's tables are newer than this code
  */
-function assertKnown(base, header, plugins) {
-	const known = new Map([[coreMigrations().owner, coreMigrations().migrations.length], ...plugins.map((p) => /** @type {[string, number]} */ ([p.owner, p.migrations?.length ?? 0]))]);
+function checkVersions(base, header, plugins) {
+	const core = coreMigrations();
+	const known = new Map([[core.owner, core.migrations.length], ...plugins.map((p) => /** @type {[string, number]} */ ([p.owner, p.migrations?.length ?? 0]))]);
 	for (const [owner, version] of Object.entries(header.versions)) {
-		if (version > (known.get(owner) ?? 0)) throw new Error(`${base} was made by a newer course-kit (${owner} migration ${version}). Update course-kit before restoring it.`);
+		const name = owner === core.owner ? "course-kit" : owner;
+		if (version > (known.get(owner) ?? version)) throw new Error(`${base} was made by a newer ${name} (migration ${version}). Update ${name} before restoring it.`);
 	}
+	return Object.keys(header.versions).filter((owner) => !known.has(owner));
 }
 
 /**
  * @typedef {object} BackupSummary what a backup holds, for "restore with compare"
  * @property {BackupHeader} header
  * @property {Record<string, { backup: number, current?: number }>} tables empty when the backed-up database was damaged
+ * @property {string[]} pluginsOff plugins that are off here but have data in the backup
  */
 
 /**
@@ -554,12 +578,12 @@ export async function inspectBackup(file, { passphrase, compareWith, plugins = c
 	const unlocked = await unlock(file, passphrase);
 	const { header } = unlocked;
 	await authenticate(file, unlocked);
-	assertKnown(path.basename(file), header, plugins);
+	const pluginsOff = checkVersions(path.basename(file), header, plugins);
 	const current = compareWith ? tableCounts(compareWith) : {};
 	/** @type {BackupSummary["tables"]} */
 	const tables = {};
 	for (const [name, n] of Object.entries(header.counts)) tables[name] = compareWith ? { backup: n, current: current[name] ?? 0 } : { backup: n };
-	return { header, tables };
+	return { header, tables, pluginsOff };
 }
 
 /**
@@ -590,18 +614,19 @@ function topEntry(folder, inside) {
  * folder stay where they are.
  * @param {string} file
  * @param {RestoreOptions} options
- * @returns {Promise<{ header: BackupHeader, previous: string }>} `previous` holds the replaced data
+ * @returns {Promise<{ header: BackupHeader, previous: string, pluginsOff: string[] }>} `previous` holds the
+ *   replaced data; `pluginsOff` names plugins to turn on to see all of the restored data
  * @throws {Error} while a store in the folder is open
  */
 export async function restoreBackup(file, { passphrase, folder, plugins, filesOnly = false, backupFolder: backups, now = new Date() }) {
-	await mkdir(folder, { recursive: true, mode: 0o700 });
+	makePrivate(folder);
 	const lock = claimFolder(folder);
 	/** @type {string | undefined} */
 	let staging;
 	try {
 		undoSwap(folder);
 		staging = await mkdtemp(path.join(folder, STAGING_PREFIX));
-		const header = await extract(file, passphrase, staging, { plugins, filesOnly });
+		const { header, pluginsOff } = await extract(file, passphrase, staging, { plugins, filesOnly });
 		const incoming = await readdir(staging);
 		const source = topEntry(folder, file);
 		if (source && incoming.includes(source)) throw new Error(`${path.basename(file)} is inside ${source}, which it would replace. Copy the backup somewhere else and restore that copy.`);
@@ -613,7 +638,7 @@ export async function restoreBackup(file, { passphrase, folder, plugins, filesOn
 		let previous = stamp;
 		for (let n = 2; existsSync(path.join(folder, previous)); n++) previous = `${stamp}-${n}`;
 		swapEntries(folder, { staging: path.basename(staging), previous, out, in: incoming });
-		return { header, previous: path.join(folder, previous) };
+		return { header, previous: path.join(folder, previous), pluginsOff };
 	} finally {
 		// If undoing failed too, the next open needs the staged files to finish it.
 		if (staging && !swapInterrupted(folder)) await rm(staging, { recursive: true, force: true });

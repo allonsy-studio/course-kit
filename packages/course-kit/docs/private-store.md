@@ -9,11 +9,15 @@ Student data lives in `private.db`, a SQLite file in the private data folder on 
   backups/                       encrypted backups, unless backupFolder points elsewhere
 ```
 
-The folder is created with owner-only permissions (`0700`, and `0600` for `private.db`). `privateFolder(workspace)` refuses a folder inside the workspace or a course, where git could commit it.
+Opening the store makes the folder owner-only (`0700`, and `0600` for `private.db`), even if it already existed. Windows ignores these permissions. `privateFolder(workspace)` refuses a folder inside the workspace or a course, where git could commit it, and one that contains the workspace or the home folder. It follows links first.
+
+`private.db` itself is not encrypted; only backups are. Turn on disk encryption (FileVault on a Mac, BitLocker or device encryption on Windows) so a lost laptop does not expose student data.
+
+A folder that holds other files but no `private.db`, or an empty one, is refused rather than given a new database, because the data was probably lost. Pass `create: true` once the instructor confirms they want to start over.
 
 ## Tables
 
-Core holds what every instructor needs, in [`lib/private/migrations/0001-initial.sql`](../lib/private/migrations/0001-initial.sql). Plugins add their own tables in their own migrations: the grading plugin adds submissions, scores and graders, the teaching assistant adds suggestions, and export bundles add exports and aliases. Every table is `STRICT`, foreign keys are on, and deleting a student removes their rows everywhere.
+Core holds what every instructor needs, in [`lib/private/migrations/0001-initial.sql`](../lib/private/migrations/0001-initial.sql). Plugins add their own tables in their own migrations: the grading plugin adds submissions, scores and graders, the teaching assistant adds suggestions, and export bundles add exports and aliases. Every table is `STRICT`, foreign keys are on, and deleting a student removes their rows everywhere. Deleted rows are overwritten in the file (`secure_delete`), but older backups still hold them.
 
 | Table | Holds |
 | --- | --- |
@@ -23,7 +27,7 @@ Core holds what every instructor needs, in [`lib/private/migrations/0001-initial
 | `attendance` | One row per student and class meeting, so a lecture and a lab on the same day each count |
 | `extension` | Hours granted per assignment. The limit is the `extensionLimit` setting; the grading plugin checks the assignment |
 | `note` | Private notes. A to-do is a note with `todo = 1`; `done_at` marks it finished |
-| `change_log` | Old values, so an edit can be undone |
+| `change_log` | Old values, so an edit can be undone. Set `student_id` on any row about a student, so it is deleted with them |
 
 Columns such as `offering_id`, `meeting_id` and `lms_id` hold IDs of records in the committed workspace files. SQLite cannot enforce those links, so the [check](#checks) does.
 
@@ -78,27 +82,39 @@ A plugin check whose committed tables are not filled yet is listed in `skipped`.
 
 ## Backups
 
-`createBackup(store, { passphrase })` writes one encrypted file with a snapshot of `private.db` and every student file. SQLite's online backup takes the snapshot, so the dashboard keeps working while it runs.
+`createBackup(store, { passphrase })` writes one encrypted file with a snapshot of `private.db` and every student file, then reads it back before it reports success. SQLite's online backup takes the snapshot, so the dashboard keeps working while it runs.
 
-- **Encryption.** AES-256-GCM, with the key derived from the passphrase by scrypt (N = 2¹⁷, about a third of a second). The passphrase needs at least 12 characters. There is no way back in without it.
+- **Encryption.** AES-256-GCM, with the key derived from the passphrase by scrypt (N = 2¹⁷, about a third of a second). There is no way back in without the passphrase.
+- **Passphrase.** At least 12 characters, and not one anyone would guess first. `passphraseProblem(text)` returns the sentence to show, and `generatePassphrase()` suggests a strong one.
 - **What is readable without the passphrase.** A small header: when it was made, the workspace ID, the migration versions, row counts per table, the number of files and the check summary. Student data is never in it. The header is authenticated with the body, so changing either is caught.
-- **A wrong passphrase** fails at once, before anything is decrypted.
+- **A wrong passphrase** fails at once, before anything is decrypted. A damaged file is reported as damaged, not as a wrong passphrase.
 - **Where.** `backupFolder` in settings.local.json, or `backups/` in the private data folder when it is empty. A synced or external folder keeps a copy off the computer; the file is safe to sync because it is encrypted.
-- **Checks never block a backup.** A backup of imperfect data beats none. The header records how many errors and warnings the check found.
+- **What is left out.** System files such as `.DS_Store`, other backups, and the kit's own temporary files. Links and other entries that are not plain files are returned in `skipped`, so show that list.
+- **Problems never block a backup.** `header.check` records how many errors and warnings the check found. `header.damaged` means the database itself was damaged. Show both.
 
-`inspectBackup(file, { passphrase, compareWith: store })` decrypts to a temporary folder, verifies the backup and returns its header and row counts beside the current ones, for "restore with compare". The plaintext is removed when it returns.
+`inspectBackup(file, { passphrase, compareWith: store })` verifies the backup and returns its header and row counts beside the current ones, for "restore with compare". It writes nothing to disk.
 
-`restoreBackup(file, { passphrase, folder })` replaces the private data folder's contents. Close the store first. Nothing changes until the whole backup decrypts, authenticates and passes SQLite's integrity check. What it replaced moves to `.before-restore-<time>/` in the same folder, so a restore can be undone. A backup made by a newer course-kit is refused.
+### Restoring
+
+`restoreBackup(file, { passphrase, folder, backupFolder: backupFolder(workspace) })` replaces the private data folder's contents. To restore beside the current data instead, as the Settings page describes, pass a new, empty `folder`.
+
+- Close the store first. A restore is refused while any program has it open.
+- Nothing moves until the whole backup authenticates and passes SQLite's integrity check. If a move fails, everything goes back. If the computer stops partway, the next `openPrivateStore` puts it back.
+- What it replaced moves to `.before-restore-<time>/` in the same folder, so a restore can be undone. These are full, readable copies. List them with `listReplaced(folder)` and let the instructor remove them with `deleteReplaced(folder, name)`.
+- `filesOnly: true` restores the student files and leaves the database alone. It is the only way to restore a backup marked `damaged`; the damaged database lands in `private-damaged.db` for recovery.
+- `pluginsOff` names plugins that have data in the backup but are not enabled here. The data is restored and shows once they are turned on.
+- A backup made by a newer course-kit or plugin is refused.
 
 ### File format
 
 ```text
 "CKBACKUP"  u8 format (1)  u32 header length  header JSON
+SHA-256 of everything above
 AES-256-GCM ciphertext of: { u32 name length, name, u64 size, bytes }…  u32 0
 16-byte GCM tag
 ```
 
-Everything before the ciphertext is the GCM additional data. Entry names are `private.db` and `files/<path>`; restore rejects any name that would land outside the folder.
+Everything before the ciphertext is the GCM additional data. Later formats keep the first two lines. Entry names are `private.db`, `private.db-wal` (damaged databases only) and `files/<path>`; restore rejects any name that would land outside the folder. The checksum finds accidental damage; the GCM tag is what stops tampering.
 
 ## Sample data
 
@@ -119,7 +135,7 @@ const rows = store.all("SELECT COUNT(*) AS n FROM enrollment WHERE offering_id =
 store.transaction(() => {
 	store.run("UPDATE note SET done_at = ? WHERE id = ?", new Date().toISOString(), noteId);
 });
-await createBackup(store, { passphrase, to: backupFolder(workspace), workspace });
+const { header, skipped } = await createBackup(store, { passphrase, to: backupFolder(workspace), workspace });
 ```
 
 Every call is synchronous except the backup functions. Statements are prepared once and cached. `transaction` nests with savepoints and takes a synchronous function only. The database runs in WAL mode, so the dashboard can read while a write is in progress.

@@ -2,7 +2,7 @@
  * Copyright 2026 Allons-y Studio
  * SPDX-License-Identifier: MPL-2.0
  */
-import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, closeSync, existsSync, fsyncSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
@@ -19,6 +19,7 @@ const JOURNAL = ".restore-journal.json";
 export const SNAPSHOT_PREFIX = ".snapshot-";
 export const STAGING_PREFIX = ".restore-";
 export const REPLACED_PREFIX = ".before-restore-";
+const REPLACED_NAME = /^\.before-restore-(\d{4}-\d{2}-\d{2})T(\d{2}-\d{2}-\d{2})Z(?:-\d+)?$/;
 
 const SYSTEM_FILES = new Set([".DS_Store", "Thumbs.db", "desktop.ini"]);
 
@@ -33,6 +34,48 @@ export const isSystemFile = (name) => SYSTEM_FILES.has(name);
  * @param {string} name
  */
 export const isKitEntry = (name) => name.startsWith(LOCK_FILE) || [SNAPSHOT_PREFIX, STAGING_PREFIX, REPLACED_PREFIX].some((prefix) => name.startsWith(prefix));
+
+/**
+ * Makes a folder readable only by the instructor's account. Ignored on Windows.
+ * @param {string} folder
+ */
+export function makePrivate(folder) {
+	mkdirSync(folder, { recursive: true, mode: 0o700 });
+	chmodSync(folder, 0o700);
+}
+
+/**
+ * Removes readable copies a crash left behind: database snapshots and half-made restores. Only
+ * safe when nothing else has the folder open, and after {@link undoSwap}.
+ * @param {string} folder
+ */
+export function removeLeftovers(folder) {
+	for (const name of readdirSync(folder)) if (name.startsWith(SNAPSHOT_PREFIX) || name.startsWith(STAGING_PREFIX)) rmSync(path.join(folder, name), { recursive: true, force: true });
+}
+
+/**
+ * Data that restores replaced, newest first. Each is a full, readable copy, so the instructor
+ * should be able to see them and delete them with {@link deleteReplaced}.
+ * @param {string} folder the private data folder
+ * @returns {{ name: string, replacedAt: string }[]} `replacedAt` is ISO 8601
+ */
+export const listReplaced = (folder) =>
+	readdirSync(folder)
+		.flatMap((name) => {
+			const match = REPLACED_NAME.exec(name);
+			return match ? [{ name, replacedAt: `${match[1]}T${match[2].replaceAll("-", ":")}Z` }] : [];
+		})
+		.sort((a, b) => (a.name < b.name ? 1 : -1));
+
+/**
+ * Deletes one copy that {@link listReplaced} lists. This cannot be undone.
+ * @param {string} folder the private data folder
+ * @param {string} name
+ */
+export function deleteReplaced(folder, name) {
+	if (!listReplaced(folder).some((copy) => copy.name === name)) throw new Error(`${name} is not a copy that a restore kept in ${folder}.`);
+	rmSync(path.join(folder, name), { recursive: true });
+}
 
 /**
  * Flushes a folder's own entries to disk. Windows cannot open a folder and does not need this.

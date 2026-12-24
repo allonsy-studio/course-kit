@@ -2,12 +2,12 @@
  * Copyright 2026 Allons-y Studio
  * SPDX-License-Identifier: MPL-2.0
  */
-import { chmodSync, mkdirSync, statSync } from "node:fs";
+import { chmodSync, existsSync, realpathSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { settingDefaults } from "../workspace/settings.js";
-import { DB_FILE, holdsOtherData, shareFolder, swapInterrupted, undoSwap } from "./folder.js";
+import { DB_FILE, holdsOtherData, makePrivate, removeLeftovers, shareFolder, swapInterrupted, undoSwap } from "./folder.js";
 import { coreMigrations, migrate, schemaVersions } from "./migrations.js";
 
 /** @typedef {import("node:sqlite").SQLInputValue} SQLInputValue */
@@ -35,8 +35,7 @@ import { coreMigrations, migrate, schemaVersions } from "./migrations.js";
 
 export { DB_FILE };
 
-/** Only the instructor's account may read the folder and database. Ignored on Windows. */
-const FOLDER_MODE = 0o700;
+/** Only the instructor's account may read the database. Ignored on Windows. */
 const FILE_MODE = 0o600;
 
 /**
@@ -52,20 +51,35 @@ export const expandHome = (value) => (value === "~" || value.startsWith("~/") ||
  */
 const within = (parent, child) => {
 	const rel = path.relative(parent, child);
-	return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
+	return rel === "" || (rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel));
 };
+
+/**
+ * Where a path leads once links are followed. The end of it may not exist yet.
+ * @param {string} target absolute path
+ * @returns {string}
+ */
+function realPath(target) {
+	const parent = path.dirname(target);
+	return existsSync(target) || parent === target ? realpathSync.native(target) : path.join(realPath(parent), path.basename(target));
+}
 
 /**
  * The private data folder for a workspace, from `privateDataFolder` in settings.local.json.
  * @param {Workspace} workspace
  * @returns {string} absolute path
- * @throws {Error} when the folder is inside the workspace or a course, where git could commit it
+ * @throws {Error} when the folder is inside the workspace or a course, where git could commit it,
+ *   or holds one of them or the home folder, which a restore would move aside
  */
 export function privateFolder(workspace) {
 	const value = /** @type {string} */ (workspace.machine.privateDataFolder ?? settingDefaults().privateDataFolder);
 	const folder = path.resolve(workspace.root, expandHome(value));
-	const exposed = [workspace.root, ...workspace.courses.map((c) => c.dir)].find((dir) => within(dir, folder));
+	const real = realPath(folder);
+	const repos = [workspace.root, ...workspace.courses.map((c) => c.dir)];
+	const exposed = repos.find((dir) => within(realPath(dir), real));
 	if (exposed) throw new Error(`The private data folder ${folder} is inside ${exposed}, where git could commit student data. Choose a folder outside the workspace in settings.local.json (privateDataFolder).`);
+	const swallowed = [...repos, os.homedir()].find((dir) => within(real, realPath(dir)));
+	if (swallowed) throw new Error(`The private data folder ${folder} contains ${swallowed}. Choose a folder that holds only student data in settings.local.json (privateDataFolder).`);
 	return folder;
 }
 
@@ -203,9 +217,14 @@ export class PrivateStore {
 	close() {
 		if (!this.#db.isOpen) return;
 		this.#statements.clear();
-		if (!this.readOnly && !this.#db.isTransaction) this.#db.exec("PRAGMA optimize");
-		this.#db.close();
-		this.#lock?.release();
+		try {
+			if (!this.readOnly && !this.#db.isTransaction) this.#db.exec("PRAGMA optimize");
+		} catch {
+			// Only a tidy-up. A damaged database fails here and still has to close, so it can be replaced.
+		} finally {
+			this.#db.close();
+			this.#lock?.release();
+		}
 	}
 
 	[Symbol.dispose]() {
@@ -233,8 +252,8 @@ function assertNotLost(folder) {
  * @throws {Error} when the database is missing, empty or damaged, or a restore is running
  */
 export function openPrivateStore({ folder, plugins = [], readOnly = false, create = false }) {
-	if (!readOnly) mkdirSync(folder, { recursive: true, mode: FOLDER_MODE });
-	const lock = shareFolder(folder, { readOnly, whenAlone: () => undoSwap(folder) });
+	if (!readOnly) makePrivate(folder);
+	const lock = shareFolder(folder, { readOnly, whenAlone: () => (undoSwap(folder), removeLeftovers(folder)) });
 	/** @type {DatabaseSync | undefined} */
 	let db;
 	try {
@@ -245,7 +264,8 @@ export function openPrivateStore({ folder, plugins = [], readOnly = false, creat
 		if (readOnly) return new PrivateStore(db, folder, [], plugins, true, lock);
 		chmodSync(file, FILE_MODE);
 		// WAL lets the dashboard read while a write is in progress; NORMAL is durable in WAL mode.
-		db.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;");
+		// secure_delete overwrites deleted rows, so a removed student is gone from the file too.
+		db.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA secure_delete = ON;");
 		const sets = plugins.filter((p) => p.migrations?.length).map((p) => ({ owner: p.owner, migrations: /** @type {Migration[]} */ (p.migrations) }));
 		return new PrivateStore(db, folder, migrate(db, [coreMigrations(), ...sets]), plugins, false, lock);
 	} catch (error) {

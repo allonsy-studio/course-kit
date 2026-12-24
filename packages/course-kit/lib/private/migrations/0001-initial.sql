@@ -72,11 +72,14 @@ CREATE TABLE note (
 CREATE INDEX note_enrollment ON note (enrollment_id, written_at);
 CREATE INDEX note_open_todo ON note (enrollment_id) WHERE todo = 1 AND done_at IS NULL;
 
--- Old values, so an edit can be undone.
+-- Old values, so an edit can be undone. A row about a student names them in student_id, so
+-- deleting the student deletes their old values too.
 CREATE TABLE change_log (
 	id INTEGER PRIMARY KEY,
+	student_id TEXT REFERENCES student ON DELETE CASCADE,
 	table_name TEXT NOT NULL,
 	row_key TEXT NOT NULL,
 	old_value TEXT,
 	changed_at TEXT NOT NULL
 ) STRICT;
+CREATE INDEX change_log_student ON change_log (student_id);
