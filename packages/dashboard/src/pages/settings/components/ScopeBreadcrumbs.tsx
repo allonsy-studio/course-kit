@@ -15,7 +15,7 @@ interface ScopeBreadcrumbsProps {
 	hrefFor: (level: EditableLevel) => string;
 }
 
-/** Settings level as breadcrumbs: each level inherits from the one on its left. */
+/** Settings level as breadcrumbs: each level inherits from the one before it. */
 export function ScopeBreadcrumbs({ crumbs, current, hrefFor }: ScopeBreadcrumbsProps) {
 	const currentRef = useRef<HTMLSpanElement>(null);
 	const shown = useRef(current);
@@ -48,7 +48,7 @@ export function ScopeBreadcrumbs({ crumbs, current, hrefFor }: ScopeBreadcrumbsP
 					</ol>
 				</nav>
 			</div>
-			<p className="ck-hint">Each level inherits from the one on its left and can override it. “From” on each row says which level set the value.</p>
+			<p className="ck-hint">Each level inherits from the one before it and can override it. “From” on each row says which level set the value.</p>
 		</div>
 	);
 }

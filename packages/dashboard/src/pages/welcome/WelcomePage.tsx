@@ -107,7 +107,7 @@ function WarningCallout({ warning }: { warning: WorkspaceWarning }) {
 				It is in <code>{warning.folder}</code>. Sync tools can copy the private database while it is being written and damage it, and they send student records to the sync service.
 			</p>
 			<p>
-				<Link to="/workflows/move-workspace" aria-label="Move it: move the workspace folder">
+				<Link to="/workflows/move-workspace" className="ck-button" aria-label="Move it: move the workspace folder">
 					Move it
 				</Link>
 			</p>

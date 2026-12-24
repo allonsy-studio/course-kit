@@ -6,6 +6,7 @@
 import { useRef, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { BusyButton } from "../../../shell/BusyButton.js";
+import { useReportSaveState } from "../../../shell/SaveStatus.js";
 import { settingRows } from "../model/rows.js";
 import { summarize } from "../model/schema.js";
 import { matches } from "../model/search.js";
@@ -53,6 +54,8 @@ export interface GeneralEdits {
 
 export const NO_EDITS: GeneralEdits = { drafts: {}, secrets: {}, editing: {}, errors: {} };
 
+export const hasEdits = ({ drafts, secrets }: GeneralEdits) => Object.keys(drafts).length + Object.keys(secrets).length > 0;
+
 /** Copy of a record without one key. */
 function without<T>(record: Record<string, T>, key: string): Record<string, T> {
 	return Object.fromEntries(Object.entries(record).filter(([k]) => k !== key));
@@ -63,16 +66,20 @@ interface GeneralSectionProps {
 	level: EditableLevel;
 	query: string;
 	edits: GeneralEdits;
+	/** Whether any level has unsaved edits. */
+	dirty: boolean;
 	onEdits: (update: (edits: GeneralEdits) => GeneralEdits) => void;
 }
 
 /** Every core and plugin setting at the chosen level, with where each value comes from. */
-export function GeneralSection({ snapshot, level, query, edits, onEdits }: GeneralSectionProps) {
+export function GeneralSection({ snapshot, level, query, edits, dirty, onEdits }: GeneralSectionProps) {
 	const { drafts, secrets, editing, errors } = edits;
 	const setErrors = (found: Record<string, string>) => onEdits((e) => ({ ...e, errors: found }));
 	const [status, setStatus] = useState("");
 	const summaryRef = useRef<HTMLDivElement>(null);
 	const save = useSaveSettings();
+	const failed = save.isError && !(save.error instanceof ValidationError);
+	useReportSaveState("general", save.isPending ? "saving" : !dirty ? "saved" : failed ? "failed" : "unsaved");
 	const levelName = snapshot.scope.find((s) => s.level === level)?.name ?? level;
 	const rows = generalRows(snapshot, level, drafts);
 	const shown = rows.filter((row) => rowMatches(query, row) || errors[row.definition.key]);
@@ -277,7 +284,7 @@ function SettingRow({ row, draft, error, editing, envSet, secret, onDraft, onSec
 			</div>
 		) : (
 			<p className="ck-inline">
-				<code>{String(row.value)}</code>
+				{row.value ? <code>{String(row.value)}</code> : <span>Not set</span>}
 				<button type="button" className="ck-icon-button" aria-label={`Change ${definition.label.toLowerCase()}`} title="Edit" onClick={openField}>
 					<Icon name="pen" />
 				</button>

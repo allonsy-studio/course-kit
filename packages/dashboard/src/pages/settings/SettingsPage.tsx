@@ -13,7 +13,7 @@ import { useSettings } from "./api/queries.js";
 import { ScopeBreadcrumbs } from "./components/ScopeBreadcrumbs.js";
 import { SectionSkeleton, SettingsSection } from "./components/SettingsSection.js";
 import { BackupsSection, backupsMatch, formatDateTime } from "./sections/BackupsSection.js";
-import { GeneralSection, generalRows, NO_EDITS, rowMatches, type GeneralEdits } from "./sections/GeneralSection.js";
+import { GeneralSection, generalRows, hasEdits, NO_EDITS, rowMatches, type GeneralEdits } from "./sections/GeneralSection.js";
 import { InstitutionSection, lmsMatches, nameMatches, termMatches, timezoneMatches } from "./sections/InstitutionSection.js";
 import { PluginsSection, packMatches, pluginMatches } from "./sections/PluginsSection.js";
 import type { SettingsSnapshot } from "./api/types.js";
@@ -70,7 +70,7 @@ export function SettingsPage() {
 				return (
 					<>
 						<ScopeBreadcrumbs crumbs={data.scope} current={level} hrefFor={hrefFor} />
-						<GeneralSection key={level} snapshot={data} level={level} query={deferred} edits={edits[level] ?? NO_EDITS} onEdits={(update) => setEdits((all) => ({ ...all, [level]: update(all[level] ?? NO_EDITS) }))} />
+						<GeneralSection key={level} snapshot={data} level={level} query={deferred} edits={edits[level] ?? NO_EDITS} dirty={Object.values(edits).some(hasEdits)} onEdits={(update) => setEdits((all) => ({ ...all, [level]: update(all[level] ?? NO_EDITS) }))} />
 					</>
 				);
 			case "institution":

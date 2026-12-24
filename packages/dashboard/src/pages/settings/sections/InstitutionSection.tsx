@@ -6,6 +6,7 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { BusyButton } from "../../../shell/BusyButton.js";
+import { useReportSaveState } from "../../../shell/SaveStatus.js";
 import { matches } from "../model/search.js";
 import { ValidationError } from "../api/types.js";
 import { useSaveInstitution } from "../api/queries.js";
@@ -40,6 +41,9 @@ export function InstitutionSection({ institution, timezones, query }: Institutio
 		nameRef.current?.focus();
 	};
 	const save = useSaveInstitution();
+	const dirty = name !== institution.name || timezone !== institution.timezone;
+	const failed = save.isError && !(save.error instanceof ValidationError);
+	useReportSaveState("institution", save.isPending ? "saving" : !dirty ? "saved" : failed ? "failed" : "unsaved");
 	const lms = institution.lms.filter((l) => lmsMatches(query, l));
 	const terms = institution.terms.filter((t) => termMatches(query, t));
 	const showName = nameMatches(query);

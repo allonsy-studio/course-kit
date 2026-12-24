@@ -367,6 +367,7 @@ describe("Focus and announcements", () => {
 		await screen.findByText("1 match");
 		await user.click(screen.getByRole("button", { name: "Save to Workspace" }));
 		await waitFor(() => expect(document.getElementById("setting-extensionLimit")).toBeInTheDocument());
+		expect(screen.getByRole("group", { name: "1 value needs fixing" })).toHaveFocus();
 	});
 
 	it("moves focus to the institution name when it is empty", async () => {
@@ -416,5 +417,49 @@ describe("Focus and announcements", () => {
 		await user.click(screen.getByRole("button", { name: "Restore beside current data" }));
 		await screen.findByText(/Nothing was overwritten\.$/);
 		expect(open).toHaveFocus();
+	});
+});
+
+describe("Top-bar save status", () => {
+	const bar = () => within(screen.getByRole("banner")).getByRole("status");
+
+	it("follows an edit from unsaved to saved, across levels", async () => {
+		const user = userEvent.setup();
+		renderSettings();
+		await ready();
+		expect(bar()).toHaveTextContent("All changes saved");
+		await user.click(screen.getByRole("switch", { name: "Time estimates On" }));
+		expect(bar()).toHaveTextContent("Unsaved changes");
+		await user.click(screen.getByRole("link", { name: "CS 210" }));
+		expect(bar()).toHaveTextContent("Unsaved changes");
+		await user.click(screen.getByRole("link", { name: "Workspace" }));
+		await user.click(screen.getByRole("button", { name: "Save to Workspace" }));
+		await waitFor(() => expect(bar()).toHaveTextContent("All changes saved"));
+	});
+
+	it("drops back to saved when an edit is reversed", async () => {
+		const user = userEvent.setup();
+		renderSettings();
+		await ready();
+		const name = screen.getByLabelText("Name");
+		await user.type(name, "s");
+		expect(bar()).toHaveTextContent("Unsaved changes");
+		await user.type(name, "{Backspace}");
+		expect(bar()).toHaveTextContent("All changes saved");
+	});
+
+	it("says a failed save is not saved", async () => {
+		const user = userEvent.setup();
+		renderSettings({ api: { ...createSampleApi(), saveSettings: () => Promise.reject(new Error("offline")) } });
+		await ready();
+		await user.click(screen.getByRole("switch", { name: "Time estimates On" }));
+		await user.click(screen.getByRole("button", { name: "Save to Workspace" }));
+		await waitFor(() => expect(bar()).toHaveTextContent("Not saved"));
+	});
+
+	it("shows Not set for an empty folder", async () => {
+		renderSettings();
+		await ready();
+		expect(within(row("Backup folder")).getByText("Not set")).toBeInTheDocument();
 	});
 });
