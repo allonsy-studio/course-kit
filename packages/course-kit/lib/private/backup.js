@@ -2,10 +2,9 @@
  * Copyright 2026 Allons-y Studio
  * SPDX-License-Identifier: MPL-2.0
  */
-import { createCipheriv, createDecipheriv, createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { createReadStream, createWriteStream, existsSync, realpathSync } from "node:fs";
 import { appendFile, copyFile, mkdir, mkdtemp, open, readdir, rename, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
 import { backup as snapshot, DatabaseSync } from "node:sqlite";
 import { pipeline } from "node:stream/promises";
@@ -25,6 +24,15 @@ const derive = /** @type {(password: string, salt: Buffer, length: number, optio
 const MAGIC = Buffer.from("CKBACKUP");
 const FORMAT = 1;
 const TAG_LENGTH = 16;
+/** Magic, format and header length. */
+const FIXED_LENGTH = MAGIC.length + 5;
+/** SHA-256 of everything before it. Tells damage apart from a wrong passphrase. */
+const CHECKSUM_LENGTH = 32;
+/** Limits on what a file can ask for, so a damaged or crafted one cannot use up the computer. */
+const MAX_HEADER = 2 ** 20;
+const MAX_NAME = 2 ** 14;
+/** The highest scrypt N accepted: 256 MiB, one step above the default. */
+const MAX_COST = 2 ** 18;
 const CHECK_TEXT = "course-kit backup check";
 /** Shortest passphrase accepted. The file may sit in a synced folder, so it has to resist guessing. */
 export const MIN_PASSPHRASE = 12;
@@ -73,17 +81,32 @@ async function keys(passphrase, { N, r, p, salt }) {
 	return { key: bytes.subarray(0, 32), keyCheck: createHmac("sha256", bytes.subarray(32)).update(CHECK_TEXT).digest() };
 }
 
+/** @param {Buffer} bytes */
+const sha256 = (bytes) => createHash("sha256").update(bytes).digest();
+
 /**
- * The bytes before the encrypted body: magic, format, header length, header JSON.
+ * The bytes before the encrypted body: magic, format, header length, header JSON, checksum.
+ * Later formats keep this layout, so any version can tell a damaged file from a newer one.
  * @param {BackupHeader} header
  */
 function prefixOf(header) {
 	const json = Buffer.from(JSON.stringify(header));
-	const fixed = Buffer.alloc(MAGIC.length + 5);
+	const fixed = Buffer.alloc(FIXED_LENGTH);
 	MAGIC.copy(fixed);
 	fixed.writeUInt8(FORMAT, MAGIC.length);
 	fixed.writeUInt32BE(json.length, MAGIC.length + 1);
-	return Buffer.concat([fixed, json]);
+	const bytes = Buffer.concat([fixed, json]);
+	return Buffer.concat([bytes, sha256(bytes)]);
+}
+
+/**
+ * Whether a header asks for the ciphers and costs this version uses.
+ * @param {BackupHeader} header
+ */
+function isUsable({ kdf, cipher, keyCheck, versions, counts }) {
+	const holds = (/** @type {unknown} */ text, /** @type {number} */ length) => typeof text === "string" && Buffer.from(text, "base64").length === length;
+	const cost = kdf?.name === "scrypt" && Number.isInteger(kdf.N) && kdf.N > 1 && kdf.N <= MAX_COST && Number.isInteger(Math.log2(kdf.N)) && kdf.r === 8 && kdf.p === 1;
+	return cost && holds(kdf.salt, 16) && cipher?.name === "aes-256-gcm" && holds(cipher.iv, 12) && holds(keyCheck, 32) && [versions, counts].every((v) => v !== null && typeof v === "object");
 }
 
 /**
@@ -300,34 +323,43 @@ function checkSummary(store, workspace) {
 	}
 }
 
+/** @param {string} file @param {unknown} [cause] */
+const damagedError = (file, cause) => new Error(`${path.basename(file)} has been changed or damaged since it was made. Try another copy or an older backup.`, { cause });
+
 /**
  * Reads a backup's header and checks the passphrase, without decrypting the body.
  * @param {string} file
  * @param {string} passphrase
  * @returns {Promise<{ header: BackupHeader, prefix: Buffer, key: Buffer, size: number }>}
- * @throws {Error} when the file is not a backup or the passphrase is wrong
+ * @throws {Error} when the file is not a backup, is damaged, or the passphrase is wrong
  */
 async function unlock(file, passphrase) {
 	const handle = await open(file, "r");
+	/** @type {Buffer} */
+	let prefix;
+	/** @type {number} */
+	let size;
 	try {
-		const { size } = await handle.stat();
-		const fixed = Buffer.alloc(MAGIC.length + 5);
-		await handle.read(fixed, 0, fixed.length, 0);
-		if (!fixed.subarray(0, MAGIC.length).equals(MAGIC)) throw new Error(`${path.basename(file)} is not a course-kit backup.`);
-		const format = fixed.readUInt8(MAGIC.length);
-		if (format !== FORMAT) throw new Error(`${path.basename(file)} uses backup format ${format}; update course-kit to restore it.`);
+		({ size } = await handle.stat());
+		const fixed = Buffer.alloc(FIXED_LENGTH);
+		await handle.read(fixed, 0, FIXED_LENGTH, 0);
+		if (!fixed.subarray(0, MAGIC.length).equals(MAGIC)) throw new Error(`${path.basename(file)} is not a course-kit backup, or its start is damaged.`);
 		const length = fixed.readUInt32BE(MAGIC.length + 1);
-		if (fixed.length + length + TAG_LENGTH > size) throw new Error(`${path.basename(file)} is cut short.`);
-		const json = Buffer.alloc(length);
-		await handle.read(json, 0, length, fixed.length);
-		const header = /** @type {BackupHeader} */ (JSON.parse(json.toString("utf8")));
-		const { key, keyCheck } = await keys(passphrase, header.kdf);
-		const expected = Buffer.from(header.keyCheck, "base64");
-		if (expected.length !== keyCheck.length || !timingSafeEqual(expected, keyCheck)) throw new Error("That passphrase does not open this backup.");
-		return { header, prefix: Buffer.concat([fixed, json]), key, size };
+		if (length > MAX_HEADER || FIXED_LENGTH + length + CHECKSUM_LENGTH + TAG_LENGTH >= size) throw damagedError(file);
+		prefix = Buffer.alloc(FIXED_LENGTH + length + CHECKSUM_LENGTH);
+		await handle.read(prefix, 0, prefix.length, 0);
 	} finally {
 		await handle.close();
 	}
+	const checked = prefix.subarray(0, -CHECKSUM_LENGTH);
+	if (!sha256(checked).equals(prefix.subarray(-CHECKSUM_LENGTH))) throw damagedError(file);
+	const format = prefix.readUInt8(MAGIC.length);
+	if (format !== FORMAT) throw new Error(`${path.basename(file)} uses backup format ${format}. Update course-kit to restore it.`);
+	const header = /** @type {BackupHeader} */ (JSON.parse(checked.subarray(FIXED_LENGTH).toString("utf8")));
+	if (!isUsable(header)) throw new Error(`${path.basename(file)} has settings this course-kit does not accept. It was changed, or made by a newer version.`);
+	const { key, keyCheck } = await keys(passphrase, header.kdf);
+	if (!timingSafeEqual(Buffer.from(header.keyCheck, "base64"), keyCheck)) throw new Error("That passphrase does not open this backup.");
+	return { header, prefix, key, size };
 }
 
 /** @typedef {Awaited<ReturnType<typeof unlock>>} Unlocked */
@@ -351,10 +383,21 @@ async function decrypt(file, { header, prefix, key, size }, read) {
 	try {
 		await pipeline(createReadStream(file, { start: prefix.length, end: size - TAG_LENGTH - 1 }), decipher, read);
 	} catch (error) {
-		if (/authenticate/.test(/** @type {Error} */ (error).message)) throw new Error(`${path.basename(file)} has been changed or damaged since it was made.`, { cause: error });
+		if (/authenticate/.test(/** @type {Error} */ (error).message)) throw damagedError(file, error);
 		throw error;
 	}
 }
+
+/**
+ * Decrypts the whole body once and throws it away, so nothing from a damaged or crafted file is
+ * parsed or written to disk.
+ * @param {string} file
+ * @param {Unlocked} unlocked
+ */
+const authenticate = (file, unlocked) =>
+	decrypt(file, unlocked, async (source) => {
+		for await (const chunk of source) void chunk;
+	});
 
 /**
  * Splits the decrypted archive into its entries.
@@ -386,6 +429,7 @@ async function unpack(source, openEntry) {
 			}
 			if (buffer.length < 4) return;
 			const nameLength = buffer.readUInt32BE(0);
+			if (nameLength > MAX_NAME) throw new Error("The backup holds a name that is too long.");
 			if (nameLength === 0) {
 				ended = true;
 				buffer = buffer.subarray(4);
@@ -461,6 +505,7 @@ async function extract(file, passphrase, into, { plugins = [], filesOnly = false
 	const { header } = unlocked;
 	const base = path.basename(file);
 	if (header.damaged && !filesOnly) throw new Error(`The database in ${base} was already damaged when the backup was made. Choose an older backup, or restore only its student files.`);
+	await authenticate(file, unlocked);
 	await decrypt(file, unlocked, (source) =>
 		unpack(source, async (name) => {
 			if (name.startsWith("files/")) return createEntry(into, name.slice("files/".length));
@@ -475,11 +520,21 @@ async function extract(file, passphrase, into, { plugins = [], filesOnly = false
 	const { problem } = examine(db);
 	if (problem !== undefined) throw new Error(`The database in ${base} is damaged: ${problem}`);
 	await Promise.all(["-wal", "-shm"].map((end) => rm(db + end, { force: true })));
+	assertKnown(base, header, plugins);
+	return header;
+}
+
+/**
+ * @param {string} base the backup's file name
+ * @param {BackupHeader} header
+ * @param {PrivatePlugin[]} plugins
+ * @throws {Error} when the backup's tables are newer than this code
+ */
+function assertKnown(base, header, plugins) {
 	const known = new Map([[coreMigrations().owner, coreMigrations().migrations.length], ...plugins.map((p) => /** @type {[string, number]} */ ([p.owner, p.migrations?.length ?? 0]))]);
 	for (const [owner, version] of Object.entries(header.versions)) {
 		if (version > (known.get(owner) ?? 0)) throw new Error(`${base} was made by a newer course-kit (${owner} migration ${version}). Update course-kit before restoring it.`);
 	}
-	return header;
 }
 
 /**
@@ -489,25 +544,22 @@ async function extract(file, passphrase, into, { plugins = [], filesOnly = false
  */
 
 /**
- * Decrypts a backup to a temporary folder, verifies it and reports what it holds, then removes
- * the plaintext. Pass the open store to compare row counts with the current data.
+ * Checks that a backup is intact and opens with the passphrase, and reports what it holds.
+ * Writes nothing to disk. Pass the open store to compare row counts with the current data.
  * @param {string} file
  * @param {{ passphrase: string, compareWith?: PrivateStore, plugins?: PrivatePlugin[] }} options
  * @returns {Promise<BackupSummary>}
  */
-export async function inspectBackup(file, { passphrase, compareWith, plugins = compareWith?.plugins }) {
-	const dir = await mkdtemp(path.join(os.tmpdir(), "course-kit-inspect-"));
-	try {
-		const { header: { damaged } } = await unlock(file, passphrase);
-		const header = await extract(file, passphrase, dir, { plugins, filesOnly: damaged });
-		const current = compareWith ? tableCounts(compareWith) : {};
-		/** @type {BackupSummary["tables"]} */
-		const tables = {};
-		for (const [name, n] of Object.entries(header.counts)) tables[name] = compareWith ? { backup: n, current: current[name] ?? 0 } : { backup: n };
-		return { header, tables };
-	} finally {
-		await rm(dir, { recursive: true, force: true });
-	}
+export async function inspectBackup(file, { passphrase, compareWith, plugins = compareWith?.plugins ?? [] }) {
+	const unlocked = await unlock(file, passphrase);
+	const { header } = unlocked;
+	await authenticate(file, unlocked);
+	assertKnown(path.basename(file), header, plugins);
+	const current = compareWith ? tableCounts(compareWith) : {};
+	/** @type {BackupSummary["tables"]} */
+	const tables = {};
+	for (const [name, n] of Object.entries(header.counts)) tables[name] = compareWith ? { backup: n, current: current[name] ?? 0 } : { backup: n };
+	return { header, tables };
 }
 
 /**
