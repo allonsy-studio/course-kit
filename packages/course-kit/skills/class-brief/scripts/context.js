@@ -11,8 +11,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
-import { NO_TIMEZONE } from "../../../lib/check.js";
-import { buildLessons, readCourseData, resolveTerm } from "../../../lib/data/index.js";
+import { buildLessons, NO_TIMEZONE, readCourseData, resolveTerm } from "../../../lib/data/index.js";
 
 const DAY_MS = 86_400_000;
 /** Runs before this hour count as the evening before. */

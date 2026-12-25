@@ -5,6 +5,7 @@ import ts from "@allons-y/opx-lint-ts/eslint.config.js";
 import licenseHeader from "eslint-plugin-license-header";
 
 const kit = "packages/course-kit";
+const website = "plugins/website";
 
 export default [
 	...js,
@@ -12,11 +13,11 @@ export default [
 	...md,
 	...ts,
 	// Built sites and the starter's sample course are output and sample content, not source.
-	{ ignores: ["**/_site/**", "**/_a11y/**", "**/coverage/**", "**/dist/**", `${kit}/examples/**`, `${kit}/website/cypress/screenshots/**`] },
+	{ ignores: ["**/_site/**", "**/_a11y/**", "**/coverage/**", "**/dist/**", `${website}/examples/**`, `${website}/landing/cypress/screenshots/**`] },
 	// Written by `yarn docs` and `yarn schema`.
-	{ ignores: [`${kit}/docs/components-reference.md`, `${kit}/docs/tokens.md`] },
+	{ ignores: [`${website}/docs/components-reference.md`, `${website}/docs/tokens.md`] },
 	// Placeholders and task lists in templates and the sample worksheet that the Markdown rules misread.
-	{ ignores: [`${kit}/skills/test-generator/templates/**`, `${kit}/preview/stories/practice/sample.worksheet.md`, `${kit}/preview/_slides/**`] },
+	{ ignores: [`${kit}/skills/test-generator/templates/**`, `${website}/preview/stories/practice/sample.worksheet.md`, `${website}/preview/_slides/**`] },
 	{
 		// Every source and test file carries the SPDX header.
 		files: ["**/src/**/*.{js,ts,tsx}", "**/test/**/*.{js,ts,tsx}", "**/bin/**/*.{js,ts}"],
@@ -25,7 +26,7 @@ export default [
 	},
 	{
 		// Scripts the kit publishes, and the preview's own, run in the browser.
-		files: [`${kit}/assets/scripts/**/*.js`, `${kit}/preview/content/assets/**/*.js`],
+		files: [`${website}/assets/scripts/**/*.js`, `${website}/preview/content/assets/**/*.js`],
 		languageOptions: {
 			globals: {
 				document: "readonly",
@@ -67,7 +68,7 @@ export default [
 	},
 	{
 		// The landing site's accessibility check runs in Cypress.
-		files: [`${kit}/website/cypress/**/*.js`],
+		files: [`${website}/landing/cypress/**/*.js`],
 		languageOptions: {
 			globals: {
 				cy: "readonly",

@@ -53,6 +53,23 @@ Either way the course joins the course list in `course-kit.json`, and the worksp
 | `--folder <name>` | Folder name instead of the ID |
 | `--no-git` | Don't start a git repository |
 
+## Add a student website
+
+A new course has no website, because the site is an optional plugin. To add one, run these from the workspace folder, with your course's folder name:
+
+```sh
+npm install @allons-y/course-kit-website
+npx course-kit-website cs-210-k4m9qz
+```
+
+1. The first command adds the plugin to the workspace.
+2. The second copies the sample pages and data files into the course, writes its `package.json`, and turns the plugin on in `course-kit.json`. It carries over the course's code and title, and never writes over a file.
+3. In the course folder, run `npm install`, then `npm start`.
+
+The website is built from the course's own folder, so a course cloned by itself, without the workspace, builds the same site. Nothing is published until you upload it. See [Getting started](../../../plugins/website/docs/getting-started.md).
+
+When `course-kit add --repo` or `course-kit fetch` brings in a course that already has a website, use the same first command if the plugin isn't installed yet. `add` turns the plugin on for you, and tells you when the course's site is from before 1.0.0 and needs the [migration guide](migrating/1.0.0.md).
+
 ## Give a course its own repo
 
 Make an empty private repository first, such as `instructor-cs-210` on GitHub. Then:

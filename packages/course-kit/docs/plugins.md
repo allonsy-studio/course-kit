@@ -1,6 +1,6 @@
 # Plugins
 
-Features beyond running a course site ship as plugins on top of core: the student website, grading and LMS support so far. A plugin is an npm package. The kit reads its `package.json` to list it, and runs its code only once the instructor turns it on in `course-kit.json`.
+Features beyond core ship as plugins: the [student website](../../../plugins/website/README.md), grading and LMS support so far. A plugin is an npm package. The kit reads its `package.json` to list it, and runs its code only once the instructor turns it on in `course-kit.json`.
 
 A plugin is code running on the instructor's computer. The kit cannot sandbox it, so install only plugins you trust. What the kit does is the same for every plugin: see [What every plugin gets, and what the kit checks](#what-every-plugin-gets-and-what-the-kit-checks).
 

@@ -5,12 +5,14 @@
 import { randomBytes } from "node:crypto";
 import { copyFile, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { isEnabled, setPluginEnabled } from "../plugin-api/registry.js";
 import { FILES, loadWorkspace, saveFile } from "../workspace/files.js";
 import { createId, isId } from "../workspace/ids.js";
 import { workspaceIds } from "../workspace/model.js";
 import { validate } from "../workspace/schemas.js";
 import { commitAll, commitFiles, git, hasGit, initRepo } from "./git.js";
 import { quiet } from "./progress.js";
+import { courseWebsite, WEBSITE_PLUGIN } from "./website.js";
 import { exists, ignoreCourseFolders, saveConfig, STARTERS } from "./workspace.js";
 
 /** @typedef {import("./progress.js").OnStep} OnStep */
@@ -43,7 +45,8 @@ const FOLDER = /^[^/\\.][^/\\]*$/;
  * Adds a course to the workspace. With `remote`, clones that repo and uses its course.json,
  * writing one when the repo has none. Otherwise starts a new course folder with a local git
  * repository. Either way the course joins the course list in course-kit.json, and its folder
- * is git-ignored by the workspace. Nothing is pushed. Run one at a time per workspace: the
+ * is git-ignored by the workspace. A cloned course that has a student website turns the website
+ * plugin on. Nothing is pushed. Run one at a time per workspace: the
  * course list is one file.
  * @param {AddOptions} options
  * @returns {Promise<AddResult>}
@@ -60,7 +63,10 @@ export async function addCourse(options) {
 	if (options.folder && (await exists(path.join(root, options.folder)))) throw new Error(`${options.folder} is already in the workspace. Choose another folder name.`);
 
 	const added = options.remote ? await cloneCourse(options, ids, onStep) : await newCourse(options, ids, onStep);
-	const config = { ...workspace.config, courses: [...workspace.config.courses, { id: added.id, path: added.folder, ...(options.remote && { remote: options.remote }) }] };
+	const website = added.cloned ? await courseWebsite(added.dir) : undefined;
+	const turnOn = website !== undefined && !isEnabled(workspace.config, WEBSITE_PLUGIN);
+	const current = turnOn ? setPluginEnabled(workspace.config, WEBSITE_PLUGIN, true) : workspace.config;
+	const config = { ...current, courses: [...workspace.config.courses, { id: added.id, path: added.folder, ...(options.remote && { remote: options.remote }) }] };
 	try {
 		await saveConfig(root, config);
 	} catch (error) {
@@ -73,6 +79,8 @@ export async function addCourse(options) {
 	);
 	const { committed } = await commitFiles(root, [FILES.config, ".gitignore"], `Add ${added.id} to the course list`);
 	onStep({ status: "done", message: `Added ${added.folder} to the course list${committed ? " and saved it in the workspace's history" : ""}` });
+	if (turnOn) onStep({ status: "done", message: `Turned on the student website, because this course has one. Install it in the workspace too: npm install ${WEBSITE_PLUGIN}` });
+	if (website === "outdated") onStep({ status: "warning", message: "This course's website was built for a course-kit before 1.0.0. Follow the 1.0.0 migration guide before you update its course-kit version." });
 	return added;
 }
 
