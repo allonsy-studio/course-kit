@@ -111,9 +111,9 @@ test("the meeting line names the classroom from meetings.room, never the instruc
 	const meetings = { days: ["Monday", "Wednesday", "Friday"], time: "9:00AM–9:50AM" };
 	const line = (html) => html.match(/<p class="meta separators"[^]*?<\/p>/)[0];
 	const withRoom = line(await render({}, "", { schedule: { meetings: { ...meetings, room: "SMB 262" } }, instructor: { office: "SMB 251" } }));
-	assert.match(withRoom, /SMB 262/);
-	assert.doesNotMatch(withRoom, /SMB 251/, "the office is not where class meets");
+	expect(withRoom).toMatch(/SMB 262/);
+	expect(withRoom, "the office is not where class meets").not.toMatch(/SMB 251/);
 	const noRoom = line(await render({}, "", { schedule: { meetings }, instructor: { office: "SMB 251" } }));
-	assert.doesNotMatch(noRoom, /SMB 251/, "no room, no location");
-	assert.match(noRoom, /9:00AM–9:50AM/);
+	expect(noRoom, "no room, no location").not.toMatch(/SMB 251/);
+	expect(noRoom).toMatch(/9:00AM–9:50AM/);
 });
