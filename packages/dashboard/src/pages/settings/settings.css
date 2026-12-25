@@ -433,42 +433,6 @@
 }
 
 /* Callouts and empty states */
-.ck-callout {
-	display: flex;
-	flex-direction: column;
-	gap: 10px;
-	padding: 14px 16px;
-	border: 1.5px solid var(--ck-border);
-	border-radius: 8px;
-	background: var(--ck-surface-page);
-}
-
-.ck-callout h3 {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	margin: 0;
-	font-size: 1.0625rem;
-}
-
-.ck-callout ul {
-	margin: 0;
-	padding-inline-start: 1.25rem;
-}
-
-.ck-callout--error {
-	border-color: var(--ck-error);
-	border-width: 2px;
-}
-
-.ck-callout--error h3 {
-	color: var(--ck-error);
-}
-
-.ck-callout--warn {
-	border-width: 2px;
-}
-
 .ck-empty {
 	color: var(--ck-ink-muted);
 	font-style: italic;
@@ -525,4 +489,9 @@
 	block-size: 44px;
 	border-radius: 3px;
 	background: #dfe5ec;
+}
+
+.ck-callout input:is([type="password"], [type="text"]) {
+	width: 20rem;
+	max-width: 100%;
 }

@@ -70,9 +70,10 @@ describe("course-kit command line", () => {
 		expect(await cli(dir, "check")).toMatchObject({ code: 1, stderr: expect.stringContaining("is not inside a course-kit workspace") });
 	});
 
-	it("says the dashboard is coming later, without failing `npm start`", async () => {
-		const result = await cli(await tempDir(), "start");
-		expect(result).toMatchObject({ code: 0, stderr: "", stdout: expect.stringContaining("coming in a later version") });
-		expect(result.stdout).toContain("npx course-kit add");
+	it("refuses to start the dashboard on a port that is not one, or outside a workspace", async () => {
+		const dir = await tempDir();
+		expect(await cli(dir, "start")).toMatchObject({ code: 1, stderr: expect.stringContaining("is not inside a course-kit workspace") });
+		await cli(dir, "init", "--no-git");
+		expect(await cli(dir, "start", "--port", "0")).toMatchObject({ code: 2, stderr: expect.stringContaining("--port must be a whole number") });
 	});
 });

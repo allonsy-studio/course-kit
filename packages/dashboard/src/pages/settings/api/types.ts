@@ -12,7 +12,8 @@ export interface InstitutionLms {
 	isDefault: boolean;
 	firstTerm?: string;
 	lastTerm?: string;
-	/** ISO date the LMS stops being offered. */
+	deprecated: boolean;
+	/** ISO date the LMS stops being offered, when known. */
 	deprecatedOn?: string;
 }
 
@@ -26,6 +27,8 @@ export interface Term {
 }
 
 export interface Institution {
+	/** Null before the first institution is added. */
+	id: string | null;
 	name: string;
 	timezone: string;
 	lms: InstitutionLms[];
@@ -34,58 +37,99 @@ export interface Institution {
 	pack?: { name: string; locks: string[] };
 }
 
+export type InstitutionChange = Pick<Institution, "id" | "name" | "timezone">;
+
 export interface Plugin {
+	/** npm package name. */
 	id: string;
 	name: string;
 	version: string;
 	source: string;
 	enabled: boolean;
-	/** Core range the plugin needs, when the installed core is too old. */
-	needsCore?: string;
+	/** Why the plugin does not work, in a sentence. */
+	problem?: string;
 }
 
 export interface CollegePack {
 	id: string;
 	name: string;
-	version: number;
-	lastTerm: string;
-	update?: { version: number; changes: string[] };
+	version: string;
+	lastTerm?: string;
+	update?: { version: string; changes: string[] };
 }
 
 export interface Backup {
 	id: string;
 	/** ISO date-time. */
 	takenAt: string;
-	sizeMb: number;
+	bytes: number;
+	/** The database was damaged when this was made, so only its student files can be restored. */
+	damaged?: boolean;
+	/** Why it cannot be restored. */
+	problem?: string;
 }
 
 export interface BackupState {
-	automatic: boolean;
-	schedule: string;
+	/** Folder backups go to; null when it cannot be used. */
 	location: string | null;
-	keep: number;
+	/** Why backups cannot be made or listed. */
+	problem?: string;
+	/** Newest first. */
 	recent: Backup[];
+}
+
+export interface BackupResult {
+	backup: Backup;
+	/** What the data check found just before the backup. */
+	check?: { errors: number; warnings: number };
+	/** Links and other entries that could not be copied. */
+	skipped: string[];
+}
+
+export interface RestoreResult {
+	folder: string;
+	/** True for a damaged backup, which gives back student files but no database. */
+	filesOnly: boolean;
+	/** Plugins whose data is in the backup but which are off now. */
+	pluginsOff: string[];
+}
+
+/** What the Settings page is showing: nothing for the workspace alone, a course, and one of its offerings. */
+export interface SettingsScope {
+	course?: string;
+	/** Without one, the course's most relevant offering is used. */
+	offering?: string;
 }
 
 export interface SettingsSnapshot {
 	/** Core settings, then those of the plugins that are on. */
 	settings: SettingSchema[];
-	/** The kit's `settingsLayers` for the chosen offering, in cascade order. */
+	/** Live values down to the course, in cascade order. */
 	layers: Layer[];
+	/** What the offering runs under: the copy made when it was created, then its own values. */
+	offeringLayers: Layer[];
 	machine: Record<string, unknown>;
-	/** Workspace, course and offering, in that order. */
+	/** Workspace, course and offering, in that order, as far as they are chosen. */
 	scope: ScopeCrumb[];
+	/** The course's offerings, most relevant first. */
+	offerings: { id: string; name: string }[];
 	/** Env variables that hold a value; values never leave the server. */
 	envSet: string[];
 	institution: Institution;
+	/** How many institutions the workspace has. */
+	institutionCount: number;
 	timezones: string[];
 	plugins: Plugin[];
 	packs: CollegePack[];
 	backups: BackupState;
+	/** Workspace files that could not be read, each with what is wrong. */
+	problems: string[];
 }
 
 export interface SaveRequest {
 	level: EditableLevel;
+	/** ID of the workspace, course or offering. */
+	id: string;
 	/** New values for the level. */
 	set: Record<string, SettingValue>;
 	/** Keys whose override at this level is removed, so the inherited value applies. */
@@ -109,12 +153,15 @@ export class ValidationError extends Error {
 
 /** Settings methods of the dashboard API. */
 export interface SettingsApi {
-	getSettings(): Promise<SettingsSnapshot>;
+	getSettings(scope?: SettingsScope): Promise<SettingsSnapshot>;
 	saveSettings(request: SaveRequest): Promise<void>;
-	saveInstitution(change: Pick<Institution, "name" | "timezone">): Promise<void>;
-	setPluginEnabled(id: string, enabled: boolean): Promise<void>;
+	saveInstitution(change: InstitutionChange): Promise<void>;
+	/** Resolves to the plugin as it is now, or nothing when it is no longer listed. */
+	setPluginEnabled(id: string, enabled: boolean): Promise<Plugin | undefined>;
 	applyPackUpdate(id: string): Promise<void>;
-	backUpNow(): Promise<Backup>;
+	suggestPassphrase(): Promise<string>;
+	/** The passphrase is used once and never kept. */
+	backUpNow(passphrase: string): Promise<BackupResult>;
 	/** Restores beside newer data; never overwrites it. */
-	restoreBackup(id: string, recoveryKey: string): Promise<{ folder: string }>;
+	restoreBackup(id: string, passphrase: string): Promise<RestoreResult>;
 }

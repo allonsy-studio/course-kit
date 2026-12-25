@@ -346,14 +346,21 @@ function checkSummary(store, workspace) {
 /** @param {string} file @param {unknown} [cause] */
 const damagedError = (file, cause) => new Error(`${path.basename(file)} has been changed or damaged since it was made. Try another copy or an older backup.`, { cause });
 
+/** The passphrase does not open this backup. */
+export class WrongPassphraseError extends Error {
+	constructor() {
+		super("That passphrase does not open this backup.");
+		this.name = "WrongPassphraseError";
+	}
+}
+
 /**
- * Reads a backup's header and checks the passphrase, without decrypting the body.
+ * Reads the part of a backup that is not encrypted.
  * @param {string} file
- * @param {string} passphrase
- * @returns {Promise<{ header: BackupHeader, prefix: Buffer, key: Buffer, size: number }>}
- * @throws {Error} when the file is not a backup, is damaged, or the passphrase is wrong
+ * @returns {Promise<{ header: BackupHeader, prefix: Buffer, size: number }>}
+ * @throws {Error} when the file is not a backup or is damaged
  */
-async function unlock(file, passphrase) {
+async function readPrefix(file) {
 	const handle = await open(file, "r");
 	/** @type {Buffer} */
 	let prefix;
@@ -377,8 +384,30 @@ async function unlock(file, passphrase) {
 	if (format !== FORMAT) throw new Error(`${path.basename(file)} uses backup format ${format}. Update course-kit to restore it.`);
 	const header = /** @type {BackupHeader} */ (JSON.parse(checked.subarray(FIXED_LENGTH).toString("utf8")));
 	if (!isUsable(header)) throw new Error(`${path.basename(file)} has settings this course-kit does not accept. It was changed, or made by a newer version.`);
+	return { header, prefix, size };
+}
+
+/**
+ * What a backup says about itself, for listing backups. It needs no passphrase, so it is not proof
+ * against tampering; a restore checks that.
+ * @param {string} file
+ * @returns {Promise<BackupHeader>}
+ * @throws {Error} when the file is not a backup or is damaged
+ */
+export const readBackupHeader = async (file) => (await readPrefix(file)).header;
+
+/**
+ * Reads a backup's header and checks the passphrase, without decrypting the body.
+ * @param {string} file
+ * @param {string} passphrase
+ * @returns {Promise<{ header: BackupHeader, prefix: Buffer, key: Buffer, size: number }>}
+ * @throws {WrongPassphraseError}
+ * @throws {Error} when the file is not a backup or is damaged
+ */
+async function unlock(file, passphrase) {
+	const { header, prefix, size } = await readPrefix(file);
 	const { key, keyCheck } = await keys(passphrase, header.kdf);
-	if (!timingSafeEqual(Buffer.from(header.keyCheck, "base64"), keyCheck)) throw new Error("That passphrase does not open this backup.");
+	if (!timingSafeEqual(Buffer.from(header.keyCheck, "base64"), keyCheck)) throw new WrongPassphraseError();
 	return { header, prefix, key, size };
 }
 

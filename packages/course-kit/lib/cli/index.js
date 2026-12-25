@@ -25,7 +25,7 @@ Commands:
                      Give a course its own private repo and push it
   fetch              Fetch every course in the course list
   check              Check the workspace files for problems
-  start              Open the Instructor Dashboard (coming in a later version)
+  start              Open the Instructor Dashboard
 
 Options:
   -w, --workspace <folder>   The workspace (default: the nearest one above this folder)
@@ -71,7 +71,16 @@ computer. Folders that are already here are left alone.`,
 Checks the workspace files against their schemas and each other. Exits with 1 on errors.`,
 		options: {},
 	},
-	start: { usage: "Usage: course-kit start\n\nWill open the Instructor Dashboard, which is coming in a later version.", options: {} },
+	start: {
+		usage: `Usage: course-kit start [--port <n>] [--no-open]
+
+Opens the Instructor Dashboard in your browser. It runs on this computer only, until you
+press Ctrl+C in this window.
+
+  --port <n>   Use this port (default: the first free one from 4310)
+  --no-open    Print the link without opening a browser`,
+		options: { port: { type: "string" }, open: { type: "boolean", default: true } },
+	},
 };
 
 /** @type {import("node:util").ParseArgsConfig["options"]} */
@@ -242,9 +251,35 @@ const RUN = {
 		return errors ? 1 : 0;
 	},
 
-	async start({ out }) {
-		out.heading("The Instructor Dashboard is coming in a later version.");
-		out.line(`For now, add a course with ${out.code("npx course-kit add")}, or see every command with ${out.code("npx course-kit --help")}.`);
+	async start(context) {
+		const { values, io, out } = context;
+		const root = await workspaceRoot(context);
+		const port = values.port === undefined ? undefined : Number(values.port);
+		if (port !== undefined && !(Number.isInteger(port) && port > 0 && port < 65536)) throw new UsageError("--port must be a whole number from 1 to 65535.");
+		// Loaded here, so the other commands start without SQLite and the server.
+		const { openBrowser, startDashboard } = await import("../server/index.js");
+		const dashboard = await startDashboard({ root, port, log: out.error });
+		for (const message of dashboard.warnings) out.step({ status: "warning", message });
+		out.heading("The Instructor Dashboard is running.");
+		out.line(`Open it here: ${out.code(dashboard.link)}`);
+		out.line("The link is yours alone: anyone using this computer who has it can see your student data.");
+		out.line("Press Ctrl+C to stop.");
+		if (values.open && io.stdout.isTTY) openBrowser(dashboard.launchLink());
+		await stopped(io.signal);
+		await dashboard.close();
+		out.line("The dashboard has stopped.");
 		return 0;
 	},
 };
+
+/**
+ * Waits until the instructor stops the command.
+ * @param {AbortSignal} [signal] stops it from a test
+ * @returns {Promise<void>}
+ */
+const stopped = (signal) =>
+	new Promise((resolve) => {
+		const stop = () => resolve();
+		for (const name of ["SIGINT", "SIGTERM"]) process.once(name, stop);
+		signal?.addEventListener("abort", stop, { once: true });
+	});
