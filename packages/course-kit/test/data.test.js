@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
 
-import { buildGlossary, buildLessons, projectMilestones, readCourseData, resolveAudience, resolvePdf, resolveSite, resolveTerm } from "../lib/data/index.js";
+import { buildLessons, courseDefines, projectMilestones, readCourseData, resolveTerm, withoutSchema } from "../lib/data/index.js";
 
 const course = { code: "CS101", name: "Intro", term: { year: 2026, season: "fall" } };
 const dates = {
@@ -110,55 +110,6 @@ test("projectMilestones reads components or dated rubric criteria", () => {
 	expect(projectMilestones(undefined)).toStrictEqual([]);
 });
 
-test("buildGlossary turns vocab and api slides into tagged terms", () => {
-	const slidesDir = fs.mkdtempSync(path.join(os.tmpdir(), "glossary-"));
-	const deck = [
-		"---", "title: Week 1", "---", "",
-		">>> slide vocab", "::: eyebrow", "- Vocabulary · Basics", ":::", "# variable", "", "A name for a value.", "", "::: tags", "topic: types", ":::", ">>>", "",
-	].join("\n");
-	fs.writeFileSync(path.join(slidesDir, "week-1-day-2.md"), deck);
-	const term = resolveTerm({ course, dates });
-	const lessons = buildLessons({ course, dates, schedule, term });
-	const glossary = buildGlossary({ lessons, schedule, course, slidesDir });
-	expect(glossary.terms.length).toBe(1);
-	expect(glossary.terms[0].plain).toBe("variable");
-	expect(glossary.terms[0].group).toBe("Basics");
-	expect(glossary.terms[0].tags.topic.map((tag) => tag.label)).toStrictEqual(["types"]);
-	expect(glossary.terms[0].tags.test[0].label).toBe("Test 1");
-	expect(glossary.az[0].label).toBe("V");
-	expect(buildGlossary({ lessons, schedule, course, slidesDir: path.join(slidesDir, "missing") })).toBe(null);
-});
-
-test("resolveSite derives the address and metadata", () => {
-	const env = { CONTEXT: "production", URL: "https://cs101.example.edu/", GITHUB_REPOSITORY: "o/r" };
-	const site = resolveSite({ course, pkg: { author: "Ada Lovelace <ada@example.edu> (https://example.edu)" }, institution: { name: "Example College" }, env });
-	expect(site.url).toBe("https://cs101.example.edu");
-	expect(site.hostname).toBe("https://cs101.example.edu");
-	expect(site.preview).toBe(false);
-	expect(site.author).toBe("Ada Lovelace");
-	expect(site.description).toBe("Course content for Example College.");
-	expect(site.keywords).toBe("Example College, CS101, Intro, syllabus, course schedule, class resources");
-	expect(resolveSite({ course, site: { keywords: "custom" }, env }).keywords).toBe("custom");
-	expect(resolveSite({ course, institution: { timezone: "America/Chicago" }, env }).timezone).toBe("America/Chicago");
-	expect(resolveSite({ course, env }).timezone).toBe("UTC");
-});
-
-test("resolveSite falls back to the CI repo for the address", () => {
-	const site = resolveSite({ course, env: { GITHUB_REPOSITORY: "Owner/repo" } });
-	expect(site.hostname).toBe("https://owner.github.io/repo");
-	expect(site.url).toBe("");
-	expect(site.preview).toBe(true);
-});
-
-test("audience and PDF follow the build environment", () => {
-	expect(resolveAudience({}).value).toBe("instructor");
-	expect(resolveAudience({ ELEVENTY_ENV: "production" }).student).toBe(true);
-	expect(resolveAudience({ ELEVENTY_ENV: "production", AUDIENCE: "instructor" }).instructor).toBe(true);
-	expect(resolvePdf({}).available).toBe(false);
-	expect(resolvePdf({ BUILD_PDF: "1" }).available).toBe(true);
-	expect(resolvePdf({ ELEVENTY_ENV: "production" }).available).toBe(true);
-});
-
 test("readCourseData reads the data files and tolerates missing ones", () => {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "course-kit-data-"));
 	fs.writeFileSync(path.join(dir, "course.json"), JSON.stringify(course));
@@ -173,12 +124,28 @@ test("a data file that is not valid JSON is named in the error", () => {
 	expect(() => readCourseData(dir)).toThrow(/schedule\.json could not be read as JSON.*comma/s);
 });
 
-test("courseDefines sees a data file or folder of the same name", async () => {
-	const { courseDefines } = await import("../lib/data/index.js");
+test("courseDefines sees a data file or folder of the same name", () => {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "course-kit-defines-"));
 	fs.writeFileSync(path.join(dir, "site.js"), "export default {};");
 	fs.mkdirSync(path.join(dir, "term"));
 	expect(courseDefines("site", dir)).toBe(true);
 	expect(courseDefines("term", dir)).toBe(true);
 	expect(courseDefines("lessons", dir)).toBe(false);
+});
+
+test("the course's strings.json words the term dates and lesson plans", () => {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "course-kit-strings-"));
+	for (const [name, data] of Object.entries({ course, dates, schedule, strings: { term: { classesBegin: "First day" }, lessons: { buffer: "Questions" } } })) fs.writeFileSync(path.join(dir, `${name}.json`), JSON.stringify(data));
+	const data = readCourseData(dir);
+	const term = resolveTerm(data);
+	expect(term.keyDates.map((item) => item.label)).toContain("First day");
+	expect(term.keyDates.map((item) => item.label)).toContain("Last day of classes");
+	expect(buildLessons({ ...data, term })[0].outline.at(-1).segment).toBe("Questions");
+});
+
+test("withoutSchema drops only a top-level $schema key", () => {
+	expect(withoutSchema({ $schema: "x", A: { min: 90 } })).toStrictEqual({ A: { min: 90 } });
+	expect(withoutSchema({ A: { $schema: "kept" } })).toStrictEqual({ A: { $schema: "kept" } });
+	expect(withoutSchema([1])).toStrictEqual([1]);
+	expect(withoutSchema("text")).toBe("text");
 });

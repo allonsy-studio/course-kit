@@ -64,7 +64,7 @@ jobs:
                   build-dir: _site
                   main-file: index.html
                   read-package-json: "false"
-                  file-glob-pattern: packages/course-kit/website/_site/**
+                  file-glob-pattern: plugins/website/landing/_site/**
                   report-branch: gh-pages
                   report-path: file-diff
                   # WebC ids and inline source maps change on every build.

@@ -1,21 +1,21 @@
-import { resolveCopy } from "../copy.js";
-import { dateRange, fullDate } from "../filters.js";
+import { dateRange, fullDate } from "./dates.js";
+import { wordsFor } from "./words.js";
 
 /**
  * The current academic term. Which term is data: `term` in course.json names a
  * year and season in dates.json.
- * @param {{ course: object, dates: object }} data
+ * @param {{ course: object, dates: object, strings?: object }} data as `readCourseData` returns it
  * @returns {object} year, season, label, calendar, finalExamsDisplay, keyDates, instructorDates
  */
-export function resolveTerm({ course, dates }) {
+export function resolveTerm({ course, dates, strings }) {
 	if (!course || Object.keys(course).length === 0) {
-		throw new Error("There is no course.json, or it is empty. Every course needs one in its data folder (_data): copy examples/starter/_data/course.json and edit it.");
+		throw new Error("There is no course.json, or it is empty. Every course needs one in its data folder (_data): copy the one in the @allons-y/course-kit-website starter (examples/starter/_data/course.json) and edit it.");
 	}
 	if (!course.term?.year || !course.term?.season) {
 		throw new Error('course.json needs a `term`, for example { "year": 2026, "season": "fall" }.');
 	}
 	const { year, season } = course.term;
-	const copy = resolveCopy().term;
+	const copy = wordsFor("term", strings);
 	const calendar = dates[year]?.[season];
 	if (!calendar) {
 		const carried = Object.entries(dates)

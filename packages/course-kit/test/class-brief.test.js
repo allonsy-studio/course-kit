@@ -11,13 +11,13 @@ import { expect, test } from "vitest";
 
 import { briefContext, briefDates, configTimezone, deckFacts, pagesSite, resolveTimezone } from "../skills/class-brief/scripts/context.js";
 
-const starter = path.resolve(import.meta.dirname, "../examples/starter");
+const fixture = path.resolve(import.meta.dirname, "fixtures/course");
 const zone = "America/New_York";
 
-/** A copy of the starter course whose origin is `remote`. */
+/** A copy of the fixture course whose origin is `remote`. */
 const course = (remote = "https://github.com/example-college/cs101.git") => {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "class-brief-"));
-	fs.cpSync(starter, dir, { recursive: true, filter: (file) => !file.includes("node_modules") });
+	fs.cpSync(fixture, dir, { recursive: true, filter: (file) => !file.includes("node_modules") });
 	execFileSync("git", ["-C", dir, "init", "-q"]);
 	execFileSync("git", ["-C", dir, "remote", "add", "origin", remote]);
 	return dir;
@@ -35,10 +35,10 @@ test("a run delayed past midnight still briefs the day after the evening it was 
 });
 
 test("the time zone comes from the Eleventy config, then the fallback, then UTC with a warning", () => {
-	expect(configTimezone(starter)).toBe(zone);
+	expect(configTimezone(fixture)).toBe(zone);
 	const empty = fs.mkdtempSync(path.join(os.tmpdir(), "class-brief-"));
 	expect(configTimezone(empty)).toBe("");
-	expect(resolveTimezone(starter, "America/Chicago")).toStrictEqual({ timeZone: zone });
+	expect(resolveTimezone(fixture, "America/Chicago")).toStrictEqual({ timeZone: zone });
 	expect(resolveTimezone(empty, "America/Chicago")).toStrictEqual({ timeZone: "America/Chicago" });
 	const { timeZone, warning } = resolveTimezone(empty);
 	expect(timeZone).toBe("UTC");
@@ -73,7 +73,7 @@ test("a meeting day gets the lesson, its decks, the room and the deadlines in th
 test("days without a meeting, or without a calendar entry, say which", () => {
 	const repo = course();
 	expect(briefContext({ repo, now: new Date("2026-09-01T23:40:00Z") }).status).toBe("no-meeting");
-	// The starter's schedule ends in week 3, so a later Thursday has no entry.
+	// The fixture's schedule ends in week 3, so a later Thursday has no entry.
 	expect(briefContext({ repo, now: new Date("2026-10-07T23:40:00Z") }).status).toBe("no-entry");
 	// With a full term, Thanksgiving is a holiday on a Thursday.
 	const file = path.join(repo, "_data", "schedule.json");
