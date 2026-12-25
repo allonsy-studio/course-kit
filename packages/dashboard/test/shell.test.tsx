@@ -7,22 +7,36 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
+import type { PluginPage } from "../src/api/client.js";
 import { createSampleApi } from "../src/api/sample.js";
 import { NAV, visibleNav } from "../src/shell/nav.js";
 import { axeViolations } from "./axe.js";
 import { renderApp } from "./render.js";
 
+const GRADING_ON = { on: ["grading"], pages: [] };
+const page = (title: string, nav?: string): PluginPage => ({ route: `/plugins/x/${title.toLowerCase().replaceAll(" ", "-")}`, title, nav, module: "/plugin-files/x/1.0.0/page.js" });
+
 describe("visibleNav", () => {
+	it("adds plugin pages to the group they name, in place of a built-in entry with the same name", () => {
+		const groups = visibleNav(true, { on: ["grading"], pages: [page("Gradebook", "Grading"), page("Peer review", "Grading"), page("Pairs", "Group work"), page("Hidden")] });
+		const items = (label: string) => groups.find((g) => g.label === label)?.items.map((i) => i.label);
+		expect(items("Grading")).toEqual(["Grading queue", "Gradebook", "Class heatmap", "Missing work", "LMS export", "Peer review"]);
+		expect(groups.flatMap((g) => g.items).filter((i) => i.label === "Gradebook")).toEqual([{ to: "/plugins/x/gradebook", label: "Gradebook" }]);
+		expect(groups.map((g) => g.label).slice(-2)).toEqual(["Group work", "Workspace"]);
+		expect(groups.flatMap((g) => g.items).some((i) => i.label === "Hidden")).toBe(false);
+		expect(NAV.some((g) => g.label === "Group work")).toBe(false);
+	});
+
 	it("shows every group when a course exists and plugins are on", () => {
-		expect(visibleNav(true, new Set(["grading"])).map((g) => g.label)).toEqual(NAV.map((g) => g.label));
+		expect(visibleNav(true, GRADING_ON).map((g) => g.label)).toEqual(NAV.map((g) => g.label));
 	});
 
 	it("shows only Home and Workspace before the first course", () => {
-		expect(visibleNav(false, new Set(["grading"])).map((g) => g.label)).toEqual(["Home", "Workspace"]);
+		expect(visibleNav(false, GRADING_ON).map((g) => g.label)).toEqual(["Home", "Workspace"]);
 	});
 
 	it("hides a plugin's entries while it is off", () => {
-		const labels = visibleNav(true, new Set()).map((g) => g.label);
+		const labels = visibleNav(true, { on: [], pages: [] }).map((g) => g.label);
 		expect(labels).not.toContain("Grading");
 		expect(labels).not.toContain("Students");
 	});

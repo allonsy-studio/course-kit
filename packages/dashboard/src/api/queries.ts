@@ -21,6 +21,11 @@ export function useCourses() {
 	return useQuery({ queryKey: ["courses"], queryFn: () => api.listCourses() });
 }
 
+export function usePlugins() {
+	const api = useApi();
+	return useQuery({ queryKey: ["plugins"], queryFn: () => api.getPlugins() });
+}
+
 export function useSetupStatus() {
 	const api = useApi();
 	return useQuery({ queryKey: ["setup"], queryFn: () => api.getSetupStatus() });

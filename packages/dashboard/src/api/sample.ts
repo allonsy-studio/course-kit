@@ -5,7 +5,7 @@
 
 import { createSampleSettingsApi, sampleSnapshot } from "../pages/settings/api/sample.js";
 import type { SettingsSnapshot } from "../pages/settings/api/types.js";
-import type { CourseSummary, DashboardApi, SetupStatus } from "./client.js";
+import type { ActivePlugins, CourseSummary, DashboardApi, SetupStatus } from "./client.js";
 
 /** Made-up courses for development and tests. */
 export const SAMPLE_COURSES: CourseSummary[] = [
@@ -46,27 +46,33 @@ export const SAMPLE_SETUP = {
 			{ key: "institution", filled: 0, total: 5 },
 			{ key: "course", filled: 0, total: 4 },
 		],
-		warnings: [{ kind: "cloud-sync", folder: "~/Dropbox/teaching" }],
+		warnings: [{ kind: "cloud-sync", what: "workspace", service: "Dropbox", folder: "~/Dropbox/teaching" }],
 	},
 } satisfies Record<string, SetupStatus>;
 
 export type SampleSetup = keyof typeof SAMPLE_SETUP;
 
+/** Shows the grading entries in the menu, for the pages still to be built. */
+export const SAMPLE_PLUGINS: ActivePlugins = { on: ["grading"], pages: [] };
+
 export interface SampleOptions {
 	courses?: CourseSummary[];
 	setup?: SetupStatus;
+	plugins?: ActivePlugins;
 	/** Milliseconds to wait before answering, to show loading states. */
 	delay?: number;
 	/** Starting settings; defaults to the sample workspace. */
 	settings?: SettingsSnapshot;
 }
 
-/** An in-memory API with made-up data, used until the local server lands (plan branch 9). */
-export function createSampleApi({ courses = SAMPLE_COURSES, setup = SAMPLE_SETUP.partial, delay = 0, settings = sampleSnapshot() }: SampleOptions = {}): DashboardApi {
+/** An in-memory API with made-up data, for development and tests. */
+export function createSampleApi({ courses = SAMPLE_COURSES, setup = SAMPLE_SETUP.partial, plugins = SAMPLE_PLUGINS, delay = 0, settings = sampleSnapshot() }: SampleOptions = {}): DashboardApi {
 	const wait = <T>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(structuredClone(value)), delay));
 	return {
 		listCourses: () => wait(courses),
 		getSetupStatus: () => wait(setup),
+		getPlugins: () => wait(plugins),
+		loadPluginPage: () => Promise.reject(new Error("The sample data has no plugin pages.")),
 		...createSampleSettingsApi(settings, wait),
 	};
 }

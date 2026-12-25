@@ -41,7 +41,7 @@ export function summarize(key: string, value: unknown): string {
 
 /**
  * Turns a kit or plugin setting into what the Settings page renders.
- * @throws {Error} for a setting the page has no control for, so a schema change fails the tests
+ * @throws {Error} for a core setting the page has no control for, so a schema change fails the tests
  */
 export function toDefinition({ key, title, description, schema }: SettingSchema): SettingDefinition {
 	const p = schema as SettingProperty;
@@ -70,5 +70,7 @@ export function toDefinition({ key, title, description, schema }: SettingSchema)
 		case "string":
 			return { ...base, type: "text", field: p["x-field"] ?? base.label, ...(p.maxLength && { maxLength: p.maxLength }) };
 	}
+	// A plugin can use types this page has no control for yet. Its value still shows.
+	if (p["x-plugin"]) return { ...base, type: "summary" };
 	throw new Error(`Setting "${key}" has no control on the Settings page.`);
 }

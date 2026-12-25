@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
+import type { ActivePlugins, PluginPage } from "../api/client.js";
+
 export interface NavItem {
 	to: string;
 	label: string;
@@ -50,9 +52,29 @@ export const NAV: NavGroup[] = [
 	{ label: "Workspace", alwaysShown: true, items: [{ to: "/workflows", label: "Courses & workflows" }] },
 ];
 
+/**
+ * Adds plugin pages to the groups they name. A page takes the place of a built-in entry with the same
+ * name, and a new group goes above Workspace.
+ */
+function withPluginPages(pages: PluginPage[]): NavGroup[] {
+	const groups = NAV.map((group) => ({ ...group, items: [...group.items] }));
+	for (const { nav, title, route } of pages) {
+		if (!nav) continue;
+		let group = groups.find((g) => g.label === nav);
+		if (!group) {
+			group = { label: nav, items: [] };
+			groups.splice(-1, 0, group);
+		}
+		const at = group.items.findIndex((item) => item.label === title);
+		group.items.splice(at < 0 ? group.items.length : at, at < 0 ? 0 : 1, { to: route, label: title });
+	}
+	return groups;
+}
+
 /** Groups and items to show, given whether a course exists and which plugins are on. */
-export function visibleNav(hasCourse: boolean, plugins: ReadonlySet<string>): NavGroup[] {
-	return NAV.filter((group) => hasCourse || group.alwaysShown)
-		.map((group) => ({ ...group, items: group.items.filter((item) => !item.plugin || plugins.has(item.plugin)) }))
+export function visibleNav(hasCourse: boolean, { on, pages }: ActivePlugins): NavGroup[] {
+	return withPluginPages(pages)
+		.filter((group) => hasCourse || group.alwaysShown)
+		.map((group) => ({ ...group, items: group.items.filter((item) => !item.plugin || on.includes(item.plugin)) }))
 		.filter((group) => group.items.length > 0);
 }

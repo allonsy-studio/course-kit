@@ -186,6 +186,6 @@ export async function main(argv: string[], overrides: Partial<Io> = {}): Promise
 	const cd = shown === "." ? "" : `cd ${/\s/.test(shown) ? `"${shown}"` : shown} && `;
 	say(`  ${paint("cyan", `${cd}npx course-kit add`)}`);
 	say();
-	say(`The Instructor Dashboard is coming in a later version. You will open it with ${paint("cyan", runScript(pm.name, "start"))}.`);
+	say(`Then open the Instructor Dashboard with ${paint("cyan", runScript(pm.name, "start"))}.`);
 	return 0;
 }
