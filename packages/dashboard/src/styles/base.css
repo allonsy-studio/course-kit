@@ -121,3 +121,48 @@ a:hover {
 	height: 1.05em;
 	vertical-align: -0.15em;
 }
+
+/* Callouts: flat fills and a full border, no accent bars. */
+.ck-callout {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 14px 16px;
+	border: 1.5px solid var(--ck-border);
+	border-radius: var(--ck-radius-box);
+	background: var(--ck-surface-raised);
+}
+
+.ck-callout > .ck-button {
+	align-self: flex-start;
+}
+
+.ck-callout--error,
+.ck-callout--warning {
+	border: 2px solid var(--ck-error);
+}
+
+.ck-callout--warn {
+	border-width: 2px;
+}
+
+.ck-callout :is(h2, h3) {
+	display: flex;
+	align-items: center;
+	gap: var(--ck-space-2);
+	margin: 0;
+	font-size: 1.0625rem;
+}
+
+.ck-callout--error :is(h2, h3) {
+	color: var(--ck-error);
+}
+
+.ck-callout ul {
+	margin: 0;
+	padding-inline-start: 1.25rem;
+}
+
+.ck-callout code {
+	font-size: 0.9375em;
+}

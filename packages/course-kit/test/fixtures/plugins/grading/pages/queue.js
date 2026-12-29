@@ -3,4 +3,11 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-export {};
+/**
+ * Draws the page.
+ * @param {HTMLElement} element
+ */
+export default function mount(element) {
+	element.textContent = "Nothing to grade.";
+	return () => element.replaceChildren();
+}

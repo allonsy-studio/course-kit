@@ -50,7 +50,11 @@ describe("toDefinition", () => {
 		expect(byKey.privateDataFolder).toMatchObject({ type: "path", machineLocal: true });
 	});
 
-	it("fails loudly for a setting the page cannot show", () => {
+	it("shows a plugin's setting read-only when the page has no control for its type", () => {
+		expect(toDefinition(setting("grading.scale", { type: "array", "x-plugin": "Grading" }))).toMatchObject({ type: "summary", plugin: "Grading" });
+	});
+
+	it("fails loudly for a core setting the page cannot show", () => {
 		expect(() => toDefinition(setting("odd", { type: "array" }))).toThrow(/no control/);
 	});
 });

@@ -11,19 +11,21 @@ import { settingRows } from "../model/rows.js";
 import { summarize } from "../model/schema.js";
 import { matches } from "../model/search.js";
 import { ValidationError } from "../api/types.js";
+import { reason } from "../../../api/client.js";
 import { useSaveSettings } from "../api/queries.js";
 import { Icon } from "../components/Icon.js";
 import { NumberField } from "../components/NumberField.js";
 import { Switch } from "../components/Switch.js";
 import type { SettingsSnapshot } from "../api/types.js";
-import type { EditableLevel, ResolvedSetting, SettingValue } from "../model/types.js";
+import type { EditableLevel, ResolvedSetting, ScopeCrumb, SettingValue } from "../model/types.js";
 
 /** Draft input per key: text for text and number fields, a boolean for switches. */
 type Drafts = Record<string, string | boolean>;
 
 /** Settings in force at a level, with rows hidden while the switch they depend on is off. */
 export function generalRows(snapshot: SettingsSnapshot, level: EditableLevel, drafts: Drafts = {}): ResolvedSetting[] {
-	const resolved = settingRows(snapshot, level);
+	// An offering keeps the values it was created under, so later changes above it do not show there.
+	const resolved = settingRows({ ...snapshot, layers: level === "offering" ? snapshot.offeringLayers : snapshot.layers }, level);
 	const isOn = (key: string) => {
 		const draft = drafts[key];
 		if (typeof draft === "boolean") return draft;
@@ -42,7 +44,7 @@ function parse(row: ResolvedSetting, draft: string | boolean): SettingValue {
 	return draft;
 }
 
-/** Unsaved edits at one level. The page keeps them, so switching level does not lose them. */
+/** Unsaved edits to one workspace, course or offering. The page keeps them, so switching does not lose them. */
 export interface GeneralEdits {
 	drafts: Drafts;
 	/** Pasted keys, by environment variable. */
@@ -63,16 +65,18 @@ function without<T>(record: Record<string, T>, key: string): Record<string, T> {
 
 interface GeneralSectionProps {
 	snapshot: SettingsSnapshot;
-	level: EditableLevel;
+	/** The workspace, course or offering being edited. */
+	target: ScopeCrumb;
 	query: string;
 	edits: GeneralEdits;
-	/** Whether any level has unsaved edits. */
+	/** Whether anything on the page has unsaved edits. */
 	dirty: boolean;
 	onEdits: (update: (edits: GeneralEdits) => GeneralEdits) => void;
 }
 
 /** Every core and plugin setting at the chosen level, with where each value comes from. */
-export function GeneralSection({ snapshot, level, query, edits, dirty, onEdits }: GeneralSectionProps) {
+export function GeneralSection({ snapshot, target, query, edits, dirty, onEdits }: GeneralSectionProps) {
+	const { level, id, name: levelName } = target;
 	const { drafts, secrets, editing, errors } = edits;
 	const setErrors = (found: Record<string, string>) => onEdits((e) => ({ ...e, errors: found }));
 	const [status, setStatus] = useState("");
@@ -80,7 +84,6 @@ export function GeneralSection({ snapshot, level, query, edits, dirty, onEdits }
 	const save = useSaveSettings();
 	const failed = save.isError && !(save.error instanceof ValidationError);
 	useReportSaveState("general", save.isPending ? "saving" : !dirty ? "saved" : failed ? "failed" : "unsaved");
-	const levelName = snapshot.scope.find((s) => s.level === level)?.name ?? level;
 	const rows = generalRows(snapshot, level, drafts);
 	const shown = rows.filter((row) => rowMatches(query, row) || errors[row.definition.key]);
 
@@ -110,7 +113,7 @@ export function GeneralSection({ snapshot, level, query, edits, dirty, onEdits }
 			return;
 		}
 		try {
-			await save.mutateAsync({ level, set, clear: [], machine, secrets: pasted });
+			await save.mutateAsync({ level, id, set, clear: [], machine, secrets: pasted });
 			onEdits(() => NO_EDITS);
 			setStatus(`Saved to ${levelName}.`);
 		} catch (error) {
@@ -118,15 +121,15 @@ export function GeneralSection({ snapshot, level, query, edits, dirty, onEdits }
 				setStatus("");
 				flushSync(() => setErrors(error.fields));
 				summaryRef.current?.focus();
-			} else setStatus("Could not save. Your changes are still here; try again.");
+			} else setStatus(`Could not save. ${reason(error)} Your changes are still here.`);
 		}
 	};
 
 	const onClear = async (row: ResolvedSetting) => {
 		try {
-			await save.mutateAsync({ level, set: {}, clear: [row.definition.key], machine: {}, secrets: {} });
-		} catch {
-			setStatus(`Could not reset ${row.definition.label}. Nothing was changed; try again.`);
+			await save.mutateAsync({ level, id, set: {}, clear: [row.definition.key], machine: {}, secrets: {} });
+		} catch (error) {
+			setStatus(`Could not reset ${row.definition.label}. ${reason(error)}`);
 			return false;
 		}
 		onEdits((e) => ({ ...e, drafts: without(e.drafts, row.definition.key) }));

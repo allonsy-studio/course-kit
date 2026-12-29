@@ -1,26 +1,26 @@
 # Workspace commands
 
-A workspace holds every course you teach (see [Workspace files](workspace.md)). These commands set one up and keep its course list in step with the course folders and their repos. Run them from anywhere inside the workspace.
+A workspace holds every course you teach (see [Workspace files](workspace.md)). These commands set one up and keep its course list in step with the course folders and their repos. Run them from the workspace folder. If you made the workspace with npm, type `npx` in place of `yarn`.
 
 | Command | What it does |
 | --- | --- |
-| `npm create @allons-y/course-kit [folder]` | Make a new workspace |
-| `npx course-kit add [title]` | Add a course, or bring in one that has a repo |
-| `npx course-kit repo <course> [address]` | Give a course its own private repo and push it |
-| `npx course-kit fetch` | Fetch every course in the list, such as on a new computer |
-| `npx course-kit check` | Check the workspace files for problems |
-| `npx course-kit start` | Open the Instructor Dashboard. It is coming in a later version; until then this only says so |
-| `npx course-kit init` | Set up a workspace in the current folder (the create command runs this) |
+| `yarn create @allons-y/course-kit [folder]` | Make a new workspace |
+| `yarn course-kit add [title]` | Add a course, or bring in one that has a repo |
+| `yarn course-kit repo <course> [address]` | Give a course its own private repo and push it |
+| `yarn course-kit fetch` | Fetch every course in the list, such as on a new computer |
+| `yarn course-kit check` | Check the workspace files for problems |
+| `yarn course-kit start` | Open the Instructor Dashboard in your browser |
+| `yarn course-kit init` | Set up a workspace in the current folder (the create command runs this) |
 
 Every command takes `--help`. Without a terminal, such as in a script, a missing answer is an error instead of a question. Exit codes: `0` worked, `1` failed, `2` the command was mistyped.
 
 ## Make a workspace
 
 ```sh
-npm create @allons-y/course-kit my-courses
+yarn create @allons-y/course-kit my-courses
 ```
 
-`yarn create`, `pnpm create` and `bun create` work too. This needs Node 24 or later. It makes the folder, installs `@allons-y/course-kit` pinned to an exact version, then writes `course-kit.json` with a new workspace ID, `settings.json`, `institutions.json`, a `.gitignore` and a README, and starts a git repository.
+`npm create`, `pnpm create` and `bun create` work too. This needs Node 24 or later. It makes the folder, installs `@allons-y/course-kit` pinned to an exact version, then writes `course-kit.json` with a new workspace ID, `settings.json`, `institutions.json`, a `.gitignore` and a README, and starts a git repository.
 
 - It never uses a folder that already has files in it.
 - If anything fails, it removes what it made.
@@ -36,8 +36,8 @@ npm create @allons-y/course-kit my-courses
 ## Add a course
 
 ```sh
-npx course-kit add "Web Design" --code "CS 210"
-npx course-kit add --repo git@github.com:you/instructor-cs-210.git
+yarn course-kit add "Web Design" --code "CS 210"
+yarn course-kit add --repo git@github.com:you/instructor-cs-210.git
 ```
 
 A new course gets a folder named by its permanent ID, such as `cs-210-k4m9qz`, with `course.json`, a README, a `.gitignore` that keeps student data and keys out, and its own git repository with a first commit. Nothing is pushed.
@@ -58,7 +58,7 @@ Either way the course joins the course list in `course-kit.json`, and the worksp
 Make an empty private repository first, such as `instructor-cs-210` on GitHub. Then:
 
 ```sh
-npx course-kit repo cs-210-k4m9qz git@github.com:you/instructor-cs-210.git
+yarn course-kit repo cs-210-k4m9qz git@github.com:you/instructor-cs-210.git
 ```
 
 The course can be named by ID or folder. Before anything is pushed, the kit:
@@ -74,10 +74,29 @@ Git uses your saved sign-in (a credential helper or SSH key). Course-kit never a
 ## Fetch every course
 
 ```sh
-npx course-kit fetch
+yarn course-kit fetch
 ```
 
 On a new computer, fetch the workspace repo first, then run this in it. It clones every course in the list that isn't there yet, four at a time (`--jobs` changes that). It never touches a folder that exists, and lists each course it couldn't fetch with the reason, such as a course that was never given a repo. A failed clone leaves nothing behind, so running it again is safe.
+
+## Open the dashboard
+
+```sh
+yarn course-kit start
+```
+
+`yarn start` does the same. Your browser opens the Instructor Dashboard, and the terminal shows a link to it. It runs until you press Ctrl+C.
+
+- The dashboard runs on this computer only. The link signs you in, so don't share it: whoever uses it on this computer can see your student data.
+- The link changes each time you start. A tab left open from before says so; open the new link, then carry on in that tab.
+- It warns when your workspace or private data folder is in a folder that syncs.
+
+| Option | Default |
+| --- | --- |
+| `--port <n>` | The first free one from 4310 |
+| `--no-open` | Open the browser |
+
+[Dashboard server](dashboard.md) says how it keeps other people and websites out.
 
 ## From code
 

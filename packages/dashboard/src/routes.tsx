@@ -7,6 +7,7 @@ import type { RouteObject } from "react-router";
 
 import { HomePage } from "./pages/home/HomePage.js";
 import { NotBuiltYet } from "./pages/NotBuiltYet.js";
+import { PluginPage } from "./pages/plugin/PluginPage.js";
 import { SettingsPage } from "./pages/settings/SettingsPage.js";
 import { WelcomePage } from "./pages/welcome/WelcomePage.js";
 import { NAV } from "./shell/nav.js";
@@ -38,6 +39,7 @@ export const routes: RouteObject[] = [
 		children: [
 			{ index: true, element: <HomePage /> },
 			{ path: "settings", element: <SettingsPage /> },
+			{ path: "plugins/*", element: <PluginPage /> },
 			...placeholders,
 			{ path: "help", element: <NotBuiltYet title="Help" /> },
 			{ path: "*", element: <NotBuiltYet title="Page not found" /> },

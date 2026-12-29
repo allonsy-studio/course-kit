@@ -26,7 +26,7 @@ Run every command from the repository root.
 | Command | What it does |
 | --- | --- |
 | `yarn install` | Install (Yarn 4, never npm) |
-| `yarn build` / `yarn typecheck` | Build the dashboard into `packages/dashboard/dist`; type-check its source and tests |
+| `yarn build` / `yarn typecheck` | Build the dashboard into `packages/course-kit/dashboard` (not committed; packing core builds it); type-check its source and tests |
 | `yarn dashboard` | Run the dashboard on a Vite dev server with sample data |
 | `yarn test` | Every Vitest project; for the kit, unit tests plus a real build of `examples/starter` |
 | `yarn vitest run --project <name>` | One workspace, such as `--project @allons-y/course-kit`; `yarn vitest` watches every project |
@@ -41,8 +41,8 @@ Run every command from the repository root.
 
 | Path | What |
 | --- | --- |
-| `packages/course-kit/` | `@allons-y/course-kit`: `bin/` (the `course-kit` command), `lib/` (`lib/commands/` for the workspace commands, `lib/cli/` for their command line), `starters/`, `components/`, `layouts/`, `glue/`, `assets/`, `schemas/`, `skills/`, `examples/starter/`, plus its tests, docs, landing site (`website/`) and component preview (`preview/`) |
-| `packages/dashboard/` | `@allons-y/course-kit-dashboard` (private): the Instructor Dashboard. Its build is copied into core, so the React toolchain never reaches a course. See its [`README.md`](packages/dashboard/README.md) |
+| `packages/course-kit/` | `@allons-y/course-kit`: `bin/` (the `course-kit` command), `lib/` (`lib/commands/` for the workspace commands, `lib/cli/` for their command line, `lib/server/` for the dashboard server), `starters/`, `components/`, `layouts/`, `glue/`, `assets/`, `schemas/`, `skills/`, `examples/starter/`, plus its tests, docs, landing site (`website/`) and component preview (`preview/`) |
+| `packages/dashboard/` | `@allons-y/course-kit-dashboard` (private): the Instructor Dashboard. It builds into core, so the React toolchain never reaches a course. See its [`README.md`](packages/dashboard/README.md) |
 | `packages/create-course-kit/` | `@allons-y/create-course-kit`: the `npm create @allons-y/course-kit` setup command, TypeScript built to `dist/`. It installs core and runs core's `course-kit init`, so the workspace starter stays in core (`starters/`) |
 | `packages/*` | New published packages |
 | `plugins/*` | Course-kit plugins, such as `@allons-y/course-kit-grading` |

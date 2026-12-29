@@ -25,6 +25,7 @@
     "./plugin-api": "./lib/plugin-api/index.js",
     "./postcss": "./lib/postcss.js",
     "./private": "./lib/private/index.js",
+    "./server": "./lib/server/index.js",
     "./schemas/*": "./schemas/*",
     "./settings": "./lib/settings.js",
     "./theme": "./lib/theme.js",
@@ -40,12 +41,15 @@
     "components",
     "assets",
     "glue",
+    "dashboard",
+    "!dashboard/**/*.map",
     "schemas",
     "starters",
     "skills",
     "examples/starter"
   ],
   "scripts": {
+    "prepack": "yarn workspace @allons-y/course-kit-dashboard run build",
     "test": "vitest run",
     "schema": "node scripts/theme-schema.js && node scripts/theme-docs.js",
     "docs": "node scripts/component-docs.js && node scripts/copy-docs.js",

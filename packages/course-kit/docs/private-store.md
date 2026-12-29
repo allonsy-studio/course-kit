@@ -80,7 +80,8 @@ A plugin check whose committed tables are not filled yet is listed in `skipped`.
 - **Encryption.** AES-256-GCM, with the key derived from the passphrase by scrypt (N = 2¹⁷, about a third of a second). There is no way back in without the passphrase.
 - **Passphrase.** At least 12 characters, and not one anyone would guess first. `passphraseProblem(text)` returns the sentence to show, and `generatePassphrase()` suggests a strong one.
 - **What is readable without the passphrase.** A small header: when it was made, the workspace ID, the migration versions, row counts per table, the number of files and the check summary. Student data is never in it. The header is authenticated with the body, so changing either is caught.
-- **A wrong passphrase** fails at once, before anything is decrypted. A damaged file is reported as damaged, not as a wrong passphrase.
+- **A wrong passphrase** fails at once, before anything is decrypted. A damaged file is reported as damaged, not as a wrong passphrase. A wrong passphrase is a `WrongPassphraseError`.
+- **Listing backups.** `readBackupHeader(file)` reads the header without the passphrase. Nothing has checked it yet, so use it only to list files.
 - **Where.** `backupFolder` in settings.local.json, or `backups/` in the private data folder when it is empty. A synced or external folder keeps a copy off the computer; the file is safe to sync because it is encrypted.
 - **What is left out.** System files such as `.DS_Store`, other backups, and the kit's own temporary files. Links and other entries that are not plain files are returned in `skipped`, so show that list.
 - **Problems never block a backup.** `header.check` records how many errors and warnings the check found. `header.damaged` means the database itself was damaged. Show both.

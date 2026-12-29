@@ -68,7 +68,7 @@ describe("create-course-kit", () => {
 		expect(result.stderr).toBe("");
 		expect(result.code).toBe(0);
 		expect(result.stdout).toContain('cd "my courses" && npx course-kit add');
-		expect(result.stdout).toMatch(/Dashboard is coming in a later version.*pnpm start/);
+		expect(result.stdout).toMatch(/open the Instructor Dashboard with pnpm start/);
 		const dir = path.join(cwd, "my courses");
 		expect(runner.calls[0]).toEqual({ command: "pnpm", args: ["add", "--save-exact", `${CORE}@latest`], cwd: dir });
 		expect(runner.calls[1].args.slice(1)).toEqual(["init", "--name", "Ana", "--no-git"]);
