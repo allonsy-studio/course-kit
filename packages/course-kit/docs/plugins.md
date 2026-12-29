@@ -95,7 +95,7 @@ export default definePlugin({
 | `committed` | Tables for the course records those private tables link to. See [Tables and checks](#tables-and-checks). |
 | `checks` | Links and files the private tables must keep. They run with the kit's own checks. See [Tables and checks](#tables-and-checks). |
 | `commands` | Run from the dashboard or as `course-kit <id>:<name>`. `run` gets a [context](#what-a-plugin-can-read) and the arguments, and returns `{ message, files }` or nothing. |
-| `pages` | Browser modules served on localhost at `/plugins/<id>/<path>`. They never go into a published site. `nav` lists the page under a side-menu group. |
+| `pages` | Browser modules served on localhost at `/plugins/<id>/<path>`. They never go into a published site. `nav` lists the page under a side-menu group. See [Pages](#pages). |
 | `components` | WebC component globs, for the student website. |
 | `skills` | A folder of skills that read course data and never publish to students. |
 | `lms` | An [LMS adapter](#lms-plugins). |
@@ -133,6 +133,22 @@ checks: [
 Messages must name record IDs only, never a student's name, so the output is safe to paste into a bug report. The kit cannot check that for you.
 
 The kit creates the committed tables in a scratch database when the plugin loads. A wrong name, faulty SQL or a column list that does not match makes that plugin `broken` and leaves the others alone. Checks cannot write to the database, and one that fails is reported as `could not run the check "grading:submission assignment"` while the rest still run.
+
+### Pages
+
+A page's `entry` is an ES module whose default export draws the page. The dashboard shows the page's `title` as the heading, then calls the function with an empty element below it.
+
+```js
+export default function mount(element) {
+	element.textContent = "Nothing to grade.";
+	return () => element.replaceChildren(); // optional: runs when the instructor leaves the page
+}
+```
+
+- **Bundle what the page imports.** Only script, style, font, image and JSON files inside the plugin's own folder are served, never its `node_modules`. Relative imports work.
+- **No inline scripts, `eval` or other sites.** The dashboard's content security policy blocks them.
+- **`nav` names a side-menu group**, such as `Grading`. A page with the same name as one of the group's built-in entries takes its place. A new name makes a new group.
+- **Pages cannot read course or student data yet.** That comes with the grading plugin.
 
 ### What a plugin can read
 

@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { BusyButton } from "../../../shell/BusyButton.js";
 import { matches } from "../model/search.js";
+import { reason } from "../../../api/client.js";
 import { useApplyPackUpdate, useSetPluginEnabled } from "../api/queries.js";
 import { TableScroll } from "../components/TableScroll.js";
 import { Icon } from "../components/Icon.js";
@@ -32,18 +33,18 @@ export function PluginsSection({ plugins, packs, query }: PluginsSectionProps) {
 
 	const onToggle = async (plugin: Plugin, enabled: boolean) => {
 		try {
-			await toggle.mutateAsync({ id: plugin.id, enabled });
-			setStatus(`${plugin.name} turned ${enabled ? "on" : "off"}.`);
-		} catch {
-			setStatus(`Could not turn ${plugin.name} ${enabled ? "on" : "off"}. Try again.`);
+			const now = await toggle.mutateAsync({ id: plugin.id, enabled });
+			setStatus(now?.problem ? `${plugin.name} is on, but it does not work yet. ${now.problem}` : `${plugin.name} turned ${enabled ? "on" : "off"}.`);
+		} catch (error) {
+			setStatus(`Could not turn ${plugin.name} ${enabled ? "on" : "off"}. ${reason(error)}`);
 		}
 	};
 
 	const onApply = async (pack: CollegePack) => {
 		try {
 			await apply.mutateAsync(pack.id);
-		} catch {
-			setStatus(`Could not update ${pack.name}. Nothing was changed; try again.`);
+		} catch (error) {
+			setStatus(`Could not update ${pack.name}. ${reason(error)}`);
 			return;
 		}
 		// Both the panel and its "Review update" button go away.
@@ -74,19 +75,18 @@ export function PluginsSection({ plugins, packs, query }: PluginsSectionProps) {
 						<tbody>
 							{shownPlugins.map((p) => (
 								<tr key={p.id}>
-									<th scope="row" id={`plugin-${p.id}`}>
-										{p.name}
+									<th scope="row">
+										<span id={`plugin-${p.id}`}>{p.name}</span>
+										{p.problem && (
+											<p id={`plugin-${p.id}-problem`} className="ck-error">
+												<Icon name="alert" size={16} /> {p.problem}
+											</p>
+										)}
 									</th>
 									<td>{p.version}</td>
 									<td>{p.source}</td>
 									<td>
-										{p.needsCore ? (
-											<span className="ck-inline">
-												<Icon name="alert" size={16} /> Needs core {p.needsCore}
-											</span>
-										) : (
-											<Switch checked={p.enabled} onChange={(on) => onToggle(p, on)} labelledBy={`plugin-${p.id}`} />
-										)}
+										<Switch checked={p.enabled} onChange={(on) => onToggle(p, on)} labelledBy={`plugin-${p.id}`} describedBy={p.problem && `plugin-${p.id}-problem`} />
 									</td>
 								</tr>
 							))}
@@ -113,7 +113,7 @@ export function PluginsSection({ plugins, packs, query }: PluginsSectionProps) {
 										{p.name}
 									</th>
 									<td>{p.version}</td>
-									<td>{p.lastTerm}</td>
+									<td>{p.lastTerm ?? "None yet"}</td>
 									<td>
 										{p.update ? (
 											<span className="ck-inline ck-inline--spread">
@@ -157,7 +157,7 @@ export function PluginsSection({ plugins, packs, query }: PluginsSectionProps) {
 						</div>
 					),
 			)}
-			{!shownPlugins.length && !shownPacks.length && <p className="ck-empty">No plugins or packs match “{query}”.</p>}
+			{!shownPlugins.length && !shownPacks.length && <p className="ck-empty">{query ? `No plugins or packs match “${query}”.` : "No plugins or college packs are installed."}</p>}
 			<p className="ck-hint">A plugin is code that runs on this computer. Install only ones you trust.</p>
 			<p className="ck-status" role="status">
 				{status}

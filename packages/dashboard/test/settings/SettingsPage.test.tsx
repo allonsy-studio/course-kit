@@ -7,9 +7,10 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
-import { createSampleApi } from "../../src/api/sample.js";
+import { createSampleApi, SAMPLE_COURSES } from "../../src/api/sample.js";
+import { ApiError } from "../../src/api/client.js";
 import { axeViolations } from "../axe.js";
-import { renderSettings } from "./render.js";
+import { ONE_COURSE, renderSettings } from "./render.js";
 
 const ready = () => screen.findByRole("list", { name: "General settings" });
 const row = (label: string) => screen.getByText(label, { selector: ".ck-row__label span" }).closest("li")!;
@@ -143,7 +144,7 @@ describe("Saving overrides", () => {
 		await user.click(screen.getByRole("button", { name: "Save to Spring 2027" }));
 		expect(await screen.findByText("Saved to Spring 2027.")).toBeInTheDocument();
 		await waitFor(() => expect(within(row("Extension limit")).getByText("From: Spring 2027")).toBeInTheDocument());
-		expect((await api.getSettings()).layers.find((l) => l.level === "offering")!.values?.extensionLimit).toBe(4);
+		expect((await api.getSettings({ course: "cs-210" })).offeringLayers.find((l) => l.level === "offering")!.values?.extensionLimit).toBe(4);
 	});
 
 	it("removes an override so the inherited value applies again", async () => {
@@ -243,56 +244,237 @@ describe("Institution, plugins and backups", () => {
 		expect(await screen.findByText("Example College updated to version 4.")).toBeInTheDocument();
 	});
 
-	it("backs up now and lists the new backup first", async () => {
+	it("says why a plugin does not work, and lets it be turned off", async () => {
+		const user = userEvent.setup();
+		const problem = "Grading needs a newer course-kit. Update course-kit to use it.";
+		const { api } = renderSettings({ edit: (s) => Object.assign(s.plugins[0]!, { enabled: true, problem }) });
+		await ready();
+		const toggle = screen.getByRole("switch", { name: "Grading On" });
+		expect(toggle).toHaveAccessibleDescription(problem);
+		await user.click(toggle);
+		expect((await api.getSettings()).plugins[0]!.enabled).toBe(false);
+	});
+
+	it("says so when nothing is installed", async () => {
+		renderSettings({ edit: (s) => Object.assign(s, { plugins: [], packs: [] }) });
+		await ready();
+		expect(screen.getByText("No plugins or college packs are installed.")).toBeInTheDocument();
+	});
+
+	it("adds the first institution", async () => {
+		const user = userEvent.setup();
+		const { api } = renderSettings({ edit: (s) => (s.institution = { id: null, name: "", timezone: "UTC", lms: [], terms: [] }) });
+		await ready();
+		expect(screen.getByText("No institution yet. Add the first one here.")).toBeInTheDocument();
+		await user.type(screen.getByLabelText("Name"), "State U");
+		await user.click(screen.getByRole("button", { name: "Add institution" }));
+		await screen.findByText("Institution added.");
+		expect((await api.getSettings()).institution).toMatchObject({ name: "State U", timezone: "UTC" });
+	});
+});
+
+describe("Backups", () => {
+	const PASSPHRASE = "correct horse battery";
+	const open = (name: string | RegExp) => screen.getAllByRole("button", { name })[0]!;
+
+	it("backs up with a passphrase typed twice, and lists the new backup", async () => {
 		const user = userEvent.setup();
 		const { api } = renderSettings();
 		await ready();
-		await user.click(screen.getByRole("button", { name: "Back up now" }));
-		expect(await screen.findByText(/^Backup finished at/)).toBeInTheDocument();
+		const start = open("Back up now");
+		await user.click(start);
+		expect(start).toHaveAttribute("aria-expanded", "true");
+		const save = screen.getByRole("button", { name: "Back up" });
+		await user.click(save);
+		expect(screen.getByLabelText("Passphrase")).toHaveFocus();
+		await user.type(screen.getByLabelText("Passphrase"), PASSPHRASE);
+		await user.click(save);
+		expect(screen.getByLabelText("Passphrase again")).toHaveFocus();
+		expect(screen.getByLabelText("Passphrase again")).toHaveAccessibleDescription("The two passphrases are not the same.");
+		await user.type(screen.getByLabelText("Passphrase again"), PASSPHRASE);
+		await user.click(save);
+		expect(await screen.findByText(/^Backup finished at [^.]+\.$/)).toHaveAttribute("role", "status");
+		expect(start).toHaveFocus();
 		expect((await api.getSettings()).backups.recent).toHaveLength(3);
 	});
 
-	it("restores beside current data with the recovery key", async () => {
+	it("shows the kit's reason for refusing a passphrase by the field", async () => {
 		const user = userEvent.setup();
 		renderSettings();
 		await ready();
-		await user.click(screen.getAllByRole("button", { name: /^Restore the backup from/ })[0]!);
-		const key = screen.getByLabelText("Recovery key");
-		expect(key).toHaveAttribute("type", "password");
-		await user.click(screen.getByRole("button", { name: "Show key" }));
-		expect(key).toHaveAttribute("type", "text");
-		await user.click(screen.getByRole("button", { name: "Restore beside current data" }));
-		expect(key).toHaveAccessibleDescription("Enter your recovery key.");
-		await user.type(key, "correct horse battery");
-		await user.click(screen.getByRole("button", { name: "Restore beside current data" }));
-		expect(await screen.findByText(/Nothing was overwritten\.$/)).toBeInTheDocument();
+		await user.click(open("Back up now"));
+		await user.type(screen.getByLabelText("Passphrase"), "short");
+		await user.type(screen.getByLabelText("Passphrase again"), "short");
+		await user.click(screen.getByRole("button", { name: "Back up" }));
+		expect(screen.getByLabelText("Passphrase")).toHaveAccessibleDescription("Use at least 12 characters.");
+		expect(screen.getByLabelText("Passphrase")).toHaveFocus();
 	});
 
-	it("asks to set up backups when there are none", async () => {
+	it("fills in a suggested passphrase and shows it, so it can be saved", async () => {
+		const user = userEvent.setup();
+		renderSettings();
+		await ready();
+		await user.click(open("Back up now"));
+		await user.click(screen.getByRole("button", { name: "Suggest a passphrase" }));
+		const field = screen.getByLabelText("Passphrase");
+		await waitFor(() => expect(field).toHaveFocus());
+		expect(field).toHaveAttribute("type", "text");
+		expect((field as HTMLInputElement).value).not.toBe("");
+		expect(screen.getByLabelText("Passphrase again")).toHaveValue((field as HTMLInputElement).value);
+	});
+
+	it("says what a backup left out and what the data check found", async () => {
+		const user = userEvent.setup();
+		const sample = createSampleApi({ courses: ONE_COURSE });
+		const backup = { id: "b9", takenAt: "2026-12-17T13:00:00Z", bytes: 1, damaged: true };
+		renderSettings({ api: { ...sample, backUpNow: async () => ({ backup, check: { errors: 2, warnings: 0 }, skipped: ["old-link"] }) } });
+		await ready();
+		await user.click(open("Back up now"));
+		await user.click(screen.getByRole("button", { name: "Suggest a passphrase" }));
+		await user.click(screen.getByRole("button", { name: "Back up" }));
+		const status = await screen.findByText(/^Backup finished/);
+		expect(status).toHaveTextContent("Your private database is damaged");
+		expect(status).toHaveTextContent("The data check found 2 problems");
+		expect(status).toHaveTextContent("Not copied, because they are links and not files: old-link.");
+	});
+
+	it("restores beside current data, and names plugins that are off", async () => {
+		const user = userEvent.setup();
+		const sample = createSampleApi({ courses: ONE_COURSE });
+		renderSettings({ api: { ...sample, restoreBackup: async (id, p) => ({ ...(await sample.restoreBackup(id, p)), pluginsOff: ["grading"] }) } });
+		await ready();
+		const start = open(/^Restore the backup from/);
+		await user.click(start);
+		const field = screen.getByLabelText("Backup passphrase");
+		expect(field).toHaveAttribute("type", "password");
+		await user.click(screen.getByRole("button", { name: "Show passphrase" }));
+		expect(field).toHaveAttribute("type", "text");
+		await user.click(screen.getByRole("button", { name: "Restore beside current data" }));
+		expect(field).toHaveAccessibleDescription("Enter the backup's passphrase.");
+		expect(field).toHaveFocus();
+		await user.type(field, PASSPHRASE);
+		await user.click(screen.getByRole("button", { name: "Restore beside current data" }));
+		expect(await screen.findByText(/Nothing was overwritten\. It also holds data from plugins that are off: grading\.$/)).toBeInTheDocument();
+		expect(start).toHaveFocus();
+	});
+
+	it("returns focus to Restore on Cancel", async () => {
+		const user = userEvent.setup();
+		renderSettings();
+		await ready();
+		const start = open(/^Restore the backup from/);
+		await user.click(start);
+		await user.click(screen.getByRole("button", { name: "Cancel" }));
+		expect(start).toHaveFocus();
+		expect(screen.queryByLabelText("Backup passphrase")).not.toBeInTheDocument();
+	});
+
+	it("lists a backup that cannot be restored with the reason and no Restore button", async () => {
+		renderSettings({ edit: (s) => (s.backups.recent = [{ id: "torn", takenAt: "2026-12-16T13:00:00Z", bytes: 310_000, problem: "This file is cut short." }]) });
+		await ready();
+		expect(screen.getByRole("row", { name: /This file is cut short\. 310 KB/ })).toBeInTheDocument();
+		expect(screen.queryByRole("button", { name: /^Restore the backup from/ })).not.toBeInTheDocument();
+	});
+
+	it("says so when nothing is backed up, and when backups cannot be made", async () => {
+		const first = renderSettings({ edit: (s) => (s.backups.recent = []) });
+		await ready();
+		expect(screen.getByText("Never backed up")).toBeInTheDocument();
+		expect(screen.queryByRole("table", { name: "Recent backups" })).not.toBeInTheDocument();
+		first.unmount();
+		renderSettings({ edit: (s) => (s.backups = { location: null, problem: "Set the private data folder first.", recent: [] }) });
+		await ready();
+		expect(screen.getByRole("group", { name: "Backups cannot be made yet" })).toHaveTextContent("Set the private data folder first.");
+		expect(screen.queryByRole("button", { name: "Back up now" })).not.toBeInTheDocument();
+	});
+
+	it("has no axe violations with a panel open", async () => {
+		const user = userEvent.setup();
+		const { container } = renderSettings();
+		await ready();
+		await user.click(open("Back up now"));
+		await user.click(screen.getByRole("button", { name: "Back up" }));
+		expect(await axeViolations(container)).toEqual([]);
+	});
+});
+
+describe("Choosing a course", () => {
+	it("shows the workspace alone until one of several courses is chosen", async () => {
+		const user = userEvent.setup();
+		renderSettings({ url: "/settings?level=course", api: createSampleApi() });
+		await ready();
+		expect(screen.getByText("Choose a course in the top bar to see and change its own settings.")).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Save to Workspace" })).toBeInTheDocument();
+		await user.selectOptions(screen.getByRole("combobox", { name: "Course" }), "cs-210");
+		expect(await screen.findByRole("button", { name: "Save to CS 210" })).toBeInTheDocument();
+	});
+
+	it("picks between terms and sections, keeping focus and each one's edits", async () => {
+		const user = userEvent.setup();
+		const sample = createSampleApi({ courses: SAMPLE_COURSES.slice(0, 1) });
+		const offerings = [
+			{ id: "o1", name: "Spring 2027, section 01" },
+			{ id: "o2", name: "Spring 2027, section 02" },
+		];
 		renderSettings({
-			edit: (s) => {
-				s.backups.location = null;
-				s.backups.recent = [];
+			url: "/settings?level=offering",
+			api: {
+				...sample,
+				async getSettings(scope) {
+					const s = await sample.getSettings(scope);
+					const shown = offerings.find((o) => o.id === scope?.offering) ?? offerings[0]!;
+					return { ...s, offerings, scope: [...s.scope.slice(0, 2), { level: "offering", ...shown }] };
+				},
 			},
 		});
 		await ready();
-		expect(screen.getByRole("group", { name: "Never backed up" })).toBeInTheDocument();
-		expect(screen.getByRole("link", { name: "Set up backups" })).toBeInTheDocument();
+		await user.click(screen.getByRole("switch", { name: "Time estimates On" }));
+		const select = screen.getByRole("combobox", { name: "Term and section" });
+		await user.selectOptions(select, "o2");
+		expect(await screen.findByRole("button", { name: "Save to Spring 2027, section 02" })).toBeInTheDocument();
+		expect(select).toHaveFocus();
+		expect(screen.getByRole("switch", { name: "Time estimates On" })).not.toBeChecked();
+		await user.selectOptions(select, "o1");
+		await waitFor(() => expect(screen.getByRole("switch", { name: "Time estimates On" })).toBeChecked());
+	});
+
+	it("shows what the offering runs under, not later changes to the course", async () => {
+		renderSettings({ url: "/settings?level=offering", edit: (s) => (s.layers.find((l) => l.level === "course")!.values = { extensionLimit: 9 }) });
+		await ready();
+		expect(screen.getByRole("spinbutton", { name: "Extension limit Per term" })).toHaveValue(3);
 	});
 });
 
 describe("States and accessibility", () => {
 	it("announces one error with one retry when settings cannot be read, and recovers", async () => {
 		const user = userEvent.setup();
-		const sample = createSampleApi();
+		const sample = createSampleApi({ courses: ONE_COURSE });
 		let fail = true;
 		renderSettings({ api: { ...sample, getSettings: () => (fail ? Promise.reject(new Error("offline")) : sample.getSettings()) } });
-		expect(await screen.findByRole("alert")).toHaveTextContent("Settings could not be read from this computer.");
+		expect(await screen.findByRole("alert")).toHaveTextContent("Settings could not be read. Try again.");
 		fail = false;
 		await user.click(screen.getByRole("button", { name: "Try again" }));
 		await ready();
 		expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
 		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+	});
+
+	it("lists workspace files that could not be read", async () => {
+		const { container } = renderSettings({ edit: (s) => (s.problems = ["settings.json: is not valid JSON"]) });
+		await ready();
+		expect(screen.getByRole("group", { name: "A workspace file has a problem" })).toHaveTextContent("settings.json: is not valid JSON");
+		expect(await axeViolations(container)).toEqual([]);
+	});
+
+	it("gives the server's reason when a save is refused", async () => {
+		const user = userEvent.setup();
+		const refuse = () => Promise.reject(new ApiError(409, "Nothing was saved, because settings.json has a problem."));
+		renderSettings({ api: { ...createSampleApi({ courses: ONE_COURSE }), saveSettings: refuse } });
+		await ready();
+		await user.click(screen.getByRole("switch", { name: "Time estimates On" }));
+		await user.click(screen.getByRole("button", { name: "Save to Workspace" }));
+		expect(await screen.findByText("Could not save. Nothing was saved, because settings.json has a problem. Your changes are still here.")).toBeInTheDocument();
+		expect(screen.getByRole("switch", { name: "Time estimates On" })).toBeChecked();
 	});
 
 	it("has no axe violations", async () => {
@@ -303,7 +485,7 @@ describe("States and accessibility", () => {
 });
 
 describe("Focus and announcements", () => {
-	const failing = (method: "saveSettings" | "applyPackUpdate") => ({ ...createSampleApi(), [method]: () => Promise.reject(new Error("offline")) });
+	const failing = (method: "saveSettings" | "applyPackUpdate") => ({ ...createSampleApi({ courses: ONE_COURSE }), [method]: () => Promise.reject(new Error("offline")) });
 
 	it("keeps unsaved edits when the level changes, and moves focus to the new level", async () => {
 		const user = userEvent.setup();
@@ -400,23 +582,6 @@ describe("Focus and announcements", () => {
 		await user.click(screen.getByRole("button", { name: "Review update" }));
 		await user.click(screen.getByRole("button", { name: "Update to version 4" }));
 		expect(await screen.findByText(/^Could not update Example College\./)).toHaveAttribute("role", "status");
-	});
-
-	it("moves focus to a missing recovery key, and back to Restore when the panel closes", async () => {
-		const user = userEvent.setup();
-		renderSettings();
-		await ready();
-		const open = screen.getAllByRole("button", { name: /^Restore the backup from/ })[0]!;
-		await user.click(open);
-		await user.click(screen.getByRole("button", { name: "Restore beside current data" }));
-		expect(screen.getByLabelText("Recovery key")).toHaveFocus();
-		await user.click(screen.getByRole("button", { name: "Cancel" }));
-		expect(open).toHaveFocus();
-		await user.click(open);
-		await user.type(screen.getByLabelText("Recovery key"), "correct horse battery");
-		await user.click(screen.getByRole("button", { name: "Restore beside current data" }));
-		await screen.findByText(/Nothing was overwritten\.$/);
-		expect(open).toHaveFocus();
 	});
 });
 

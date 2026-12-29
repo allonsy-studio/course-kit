@@ -9,6 +9,7 @@ import { BusyButton } from "../../../shell/BusyButton.js";
 import { useReportSaveState } from "../../../shell/SaveStatus.js";
 import { matches } from "../model/search.js";
 import { ValidationError } from "../api/types.js";
+import { reason } from "../../../api/client.js";
 import { useSaveInstitution } from "../api/queries.js";
 import { TableScroll } from "../components/TableScroll.js";
 import { Icon } from "../components/Icon.js";
@@ -17,28 +18,44 @@ import type { Institution, InstitutionLms, Term } from "../api/types.js";
 /** Formats an ISO date as "11 Jan 2027". */
 export const formatDate = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
-export const lmsMatches = (query: string, lms: InstitutionLms) => matches(query, "LMS learning management system", lms.name, lms.deprecatedOn ? "deprecated" : "active");
+export const lmsMatches = (query: string, lms: InstitutionLms) => matches(query, "LMS learning management system", lms.name, lms.deprecated ? "deprecated" : "active");
 export const termMatches = (query: string, term: Term) => matches(query, "term dates holidays", term.name);
 export const nameMatches = (query: string) => matches(query, "institution name");
 export const timezoneMatches = (query: string) => matches(query, "time zone timezone");
 
 interface InstitutionSectionProps {
 	institution: Institution;
+	/** How many institutions the workspace has. */
+	count: number;
 	timezones: string[];
 	query: string;
 }
 
+/** Unsaved edits to one institution. */
+interface InstitutionEdits {
+	name?: string;
+	timezone?: string;
+	errors?: Record<string, string>;
+}
+
+/** Key for the edits to an institution that is not added yet. */
+const NEW = "new";
+
 /** Details shared by every course taught at the institution. */
-export function InstitutionSection({ institution, timezones, query }: InstitutionSectionProps) {
-	const [name, setName] = useState(institution.name);
-	const [timezone, setTimezone] = useState(institution.timezone);
-	const [error, setError] = useState("");
+export function InstitutionSection({ institution, count, timezones, query }: InstitutionSectionProps) {
+	// Kept per institution, so a course at another one does not take these edits.
+	const [all, setAll] = useState<Record<string, InstitutionEdits>>({});
+	const key = institution.id ?? NEW;
+	const edits = all[key] ?? {};
+	const edit = (change: InstitutionEdits) => setAll((e) => ({ ...e, [key]: { ...e[key], ...change } }));
+	const { name = institution.name, timezone = institution.timezone, errors = {} } = edits;
 	const [status, setStatus] = useState("");
 	const nameRef = useRef<HTMLInputElement>(null);
-	/** Shows the message first, so it is read as the field takes focus. */
-	const showError = (message: string) => {
-		flushSync(() => setError(message));
-		nameRef.current?.focus();
+	const zoneRef = useRef<HTMLSelectElement>(null);
+	/** Shows the messages first, so they are read as the first field with one takes focus. */
+	const showErrors = (found: Record<string, string>) => {
+		flushSync(() => edit({ errors: found }));
+		(found.name ? nameRef : zoneRef).current?.focus();
 	};
 	const save = useSaveInstitution();
 	const dirty = name !== institution.name || timezone !== institution.timezone;
@@ -52,22 +69,25 @@ export function InstitutionSection({ institution, timezones, query }: Institutio
 	const onSave = async () => {
 		setStatus("");
 		if (!name.trim()) {
-			showError("Enter the institution name.");
+			showErrors({ name: "Enter the institution name." });
 			return;
 		}
-		setError("");
+		edit({ errors: {} });
 		try {
-			await save.mutateAsync({ name: name.trim(), timezone });
-			setStatus("Institution saved.");
-		} catch (e) {
-			if (e instanceof ValidationError) showError(e.fields.name ?? e.message);
-			else setStatus("Could not save. Your changes are still here; try again.");
+			await save.mutateAsync({ id: institution.id, name: name.trim(), timezone });
+			setAll((e) => ({ ...e, [key]: {} }));
+			setStatus(institution.id ? "Institution saved." : "Institution added.");
+		} catch (error) {
+			if (error instanceof ValidationError) showErrors(error.fields);
+			else setStatus(`Could not save. ${reason(error)} Your changes are still here.`);
 		}
 	};
 
 	const nothing = !showName && !showZone && !lms.length && !terms.length;
 	return (
 		<>
+			{count > 1 && <p className="ck-hint">You teach at {count} institutions. Choose a course in the top bar to see the one it belongs to.</p>}
+			{!institution.id && <p>No institution yet. Add the first one here.</p>}
 			{(showName || showZone) && (
 				<div className="ck-grid-2">
 					{showName && (
@@ -75,10 +95,10 @@ export function InstitutionSection({ institution, timezones, query }: Institutio
 							<label htmlFor="inst-name" className="ck-field__label">
 								Name
 							</label>
-							<input ref={nameRef} id="inst-name" type="text" value={name} autoComplete="organization" aria-invalid={error ? true : undefined} aria-describedby={error ? "inst-name-error" : undefined} onChange={(e) => setName(e.currentTarget.value)} />
-							{error && (
+							<input ref={nameRef} id="inst-name" type="text" value={name} autoComplete="organization" aria-invalid={errors.name ? true : undefined} aria-describedby={errors.name ? "inst-name-error" : undefined} onChange={(e) => edit({ name: e.currentTarget.value })} />
+							{errors.name && (
 								<p id="inst-name-error" className="ck-error">
-									<Icon name="alert" size={16} /> {error}
+									<Icon name="alert" size={16} /> {errors.name}
 								</p>
 							)}
 						</div>
@@ -88,11 +108,16 @@ export function InstitutionSection({ institution, timezones, query }: Institutio
 							<label htmlFor="inst-tz" className="ck-field__label">
 								Time zone
 							</label>
-							<select id="inst-tz" className="ck-select" value={timezone} onChange={(e) => setTimezone(e.currentTarget.value)}>
+							<select ref={zoneRef} id="inst-tz" className="ck-select" value={timezone} aria-invalid={errors.timezone ? true : undefined} aria-describedby={errors.timezone ? "inst-tz-error" : undefined} onChange={(e) => edit({ timezone: e.currentTarget.value })}>
 								{timezones.map((tz) => (
 									<option key={tz}>{tz}</option>
 								))}
 							</select>
+							{errors.timezone && (
+								<p id="inst-tz-error" className="ck-error">
+									<Icon name="alert" size={16} /> {errors.timezone}
+								</p>
+							)}
 						</div>
 					)}
 				</div>
@@ -116,9 +141,9 @@ export function InstitutionSection({ institution, timezones, query }: Institutio
 									<td>{l.isDefault ? "Yes" : "No"}</td>
 									<td>{l.firstTerm ? `${l.firstTerm} onward` : l.lastTerm ? `To ${l.lastTerm}` : "All"}</td>
 									<td>
-										{l.deprecatedOn ? (
+										{l.deprecated ? (
 											<span className="ck-inline">
-												<Icon name="alert" size={16} /> Deprecated {formatDate(l.deprecatedOn)}
+												<Icon name="alert" size={16} /> Deprecated{l.deprecatedOn && ` ${formatDate(l.deprecatedOn)}`}
 											</span>
 										) : (
 											"Active"
@@ -158,7 +183,7 @@ export function InstitutionSection({ institution, timezones, query }: Institutio
 			{nothing && <p className="ck-empty">Nothing in Institution matches “{query}”.</p>}
 			{institution.pack && (
 				<p className="ck-hint">
-					Installed from {institution.pack.name}. Locked by the pack: {institution.pack.locks.join(", ")}.
+					Installed from {institution.pack.name}. {institution.pack.locks.length > 0 && `Locked by the pack: ${institution.pack.locks.join(", ")}.`}
 				</p>
 			)}
 			{(showName || showZone) && (
@@ -167,7 +192,7 @@ export function InstitutionSection({ institution, timezones, query }: Institutio
 						{status}
 					</p>
 					<BusyButton className="ck-button ck-button--primary" onClick={onSave} busy={save.isPending}>
-						{save.isPending ? "Saving…" : "Save institution"}
+						{save.isPending ? "Saving…" : institution.id ? "Save institution" : "Add institution"}
 					</BusyButton>
 				</div>
 			)}

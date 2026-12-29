@@ -8,6 +8,7 @@ import { createContext, useContext } from "react";
 import { createHttpSettingsApi } from "../pages/settings/api/http.js";
 import type { SettingsApi } from "../pages/settings/api/types.js";
 import { ValidationError } from "../pages/settings/api/types.js";
+import type { Session } from "./session.js";
 
 /** A course the instructor teaches, as the top-bar switcher lists it. */
 export interface CourseSummary {
@@ -31,8 +32,12 @@ export interface SetupStep {
 
 /** A problem with the workspace that Welcome warns about. */
 export interface WorkspaceWarning {
-	/** `cloud-sync`: the workspace folder is inside Dropbox, iCloud Drive, OneDrive or similar, which can corrupt the private database. */
+	/** `cloud-sync`: a folder is inside Dropbox, iCloud Drive, OneDrive or similar, which can corrupt the private database. */
 	kind: "cloud-sync";
+	/** Which folder it is. */
+	what: "workspace" | "private-data";
+	/** The sync service, such as "Dropbox". */
+	service: string;
 	/** The folder, as the instructor would recognise it. */
 	folder: string;
 }
@@ -43,6 +48,30 @@ export interface SetupStatus {
 	warnings: WorkspaceWarning[];
 }
 
+/** A page a plugin adds. */
+export interface PluginPage {
+	/** Address in the app, such as `/plugins/grading/queue`. */
+	route: string;
+	title: string;
+	/** Side-menu group that lists the page; without one, only the plugin links to it. */
+	nav?: string;
+	/** Address of the page's browser module. */
+	module: string;
+}
+
+/** Plugins that are on, and their pages. */
+export interface ActivePlugins {
+	/** Short plugin IDs, such as `grading`. */
+	on: string[];
+	pages: PluginPage[];
+}
+
+/**
+ * A plugin page's default export: draws the page in the element it is given, below the heading.
+ * It may return a function that runs when the instructor leaves.
+ */
+export type MountPage = (element: HTMLElement) => void | (() => void);
+
 /**
  * Everything the dashboard reads or writes goes through this interface, so pages never call `fetch` directly and tests and
  * the sample data can stand in for the local server.
@@ -50,9 +79,12 @@ export interface SetupStatus {
 export interface DashboardApi extends SettingsApi {
 	listCourses(): Promise<CourseSummary[]>;
 	getSetupStatus(): Promise<SetupStatus>;
+	getPlugins(): Promise<ActivePlugins>;
+	/** Loads a plugin page's code. */
+	loadPluginPage(page: PluginPage): Promise<MountPage>;
 }
 
-/** Thrown for any non-2xx answer from the local server. */
+/** Thrown when the local server refuses a request or does not answer (status 0). Its message is written for the instructor. */
 export class ApiError extends Error {
 	constructor(
 		readonly status: number,
@@ -63,30 +95,45 @@ export class ApiError extends Error {
 	}
 }
 
-/**
- * Reads JSON from the local dashboard server.
- * @param baseUrl Where the server's API lives, such as `/api`.
- * @param fetcher Injected for tests.
- */
-export function createHttpApi(baseUrl = "/api", fetcher: typeof fetch = fetch): DashboardApi {
-	async function get<T>(path: string): Promise<T> {
-		const res = await fetcher(`${baseUrl}${path}`, { headers: { Accept: "application/json" } });
-		if (!res.ok) {
-			throw new ApiError(res.status, `GET ${path} failed with ${res.status}`);
-		}
-		return (await res.json()) as T;
-	}
+/** What to say after "Could not save.": the server's own reason, or a plain "Try again." */
+export const reason = (error: unknown) => (error instanceof ApiError ? error.message : "Try again.");
+
+export interface HttpApiOptions {
+	session: Session;
+	/** Where the server's API lives. */
+	baseUrl?: string;
+	/** Injected for tests. */
+	fetcher?: typeof fetch;
+}
+
+/** Reads and writes through the local dashboard server. */
+export function createHttpApi({ session, baseUrl = "/api", fetcher = fetch }: HttpApiOptions): DashboardApi {
 	/** Sends JSON; a 422 answer carries field messages and becomes a ValidationError. */
 	async function request<T>(method: "GET" | "PUT" | "POST", path: string, body?: unknown): Promise<T> {
-		if (method === "GET") return get<T>(path);
-		const res = await fetcher(`${baseUrl}${path}`, { method, headers: { Accept: "application/json", "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
-		if (res.status === 422) throw new ValidationError(((await res.json()) as { fields: Record<string, string> }).fields);
-		if (!res.ok) throw new ApiError(res.status, `${method} ${path} failed with ${res.status}`);
-		return (res.status === 204 ? undefined : await res.json()) as T;
+		const token = session.token();
+		const headers = { Accept: "application/json", ...(token && { Authorization: `Bearer ${token}` }), ...(method !== "GET" && { "Content-Type": "application/json" }) };
+		let res: Response;
+		try {
+			res = await fetcher(`${baseUrl}${path}`, { method, headers, ...(method !== "GET" && { body: JSON.stringify(body ?? {}) }) });
+		} catch {
+			throw new ApiError(0, "course-kit is not running. Start it again in your terminal, then try again.");
+		}
+		session.setSignedOut(res.status === 401);
+		if (res.status === 204) return undefined as T;
+		const answer = (await res.json().catch(() => ({}))) as { error?: string; fields?: Record<string, string> };
+		if (res.status === 422 && answer.fields) throw new ValidationError(answer.fields);
+		if (!res.ok) throw new ApiError(res.status, answer.error ?? "course-kit gave an answer this page does not understand.");
+		return answer as T;
 	}
 	return {
-		listCourses: () => get<CourseSummary[]>("/courses"),
-		getSetupStatus: () => get<SetupStatus>("/setup"),
+		listCourses: () => request("GET", "/courses"),
+		getSetupStatus: () => request("GET", "/setup"),
+		getPlugins: () => request("GET", "/plugins"),
+		async loadPluginPage({ module }) {
+			const { default: mount } = (await import(/* @vite-ignore */ module)) as { default?: unknown };
+			if (typeof mount !== "function") throw new Error(`${module} has no default export to draw the page with.`);
+			return mount as MountPage;
+		},
 		...createHttpSettingsApi(request),
 	};
 }

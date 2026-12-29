@@ -5,7 +5,7 @@
 
 import { Link } from "react-router";
 
-import type { WorkspaceWarning } from "../../api/client.js";
+import { reason, type WorkspaceWarning } from "../../api/client.js";
 import { useSetupStatus } from "../../api/queries.js";
 import { Icon } from "../../shell/icons.js";
 import { LoadingStatus } from "../../shell/LoadingStatus.js";
@@ -29,11 +29,11 @@ export function WelcomePage() {
 		<>
 			<PageHeading title="Welcome to course-kit" lede={done ? "Setup is done. You can change any of it here or in Settings." : "Three starting points. Any order works, and everything can change later."} />
 			{setup.isPending && <WelcomeLoading />}
-			{setup.isError && <WelcomeError onRetry={onRetry} />}
+			{setup.isError && <WelcomeError reason={reason(setup.error)} onRetry={onRetry} />}
 			{setup.data && (
 				<>
 					{setup.data.warnings.map((warning) => (
-						<WarningCallout key={warning.kind} warning={warning} />
+						<WarningCallout key={warning.what} warning={warning} />
 					))}
 					<section className="ck-welcome-setup" aria-label="Setup steps">
 						<SetupProgress steps={setup.data.steps} />
@@ -81,14 +81,14 @@ function WelcomeLoading() {
 	);
 }
 
-function WelcomeError({ onRetry }: { onRetry: () => void }) {
+function WelcomeError({ reason, onRetry }: { reason: string; onRetry: () => void }) {
 	return (
 		<div role="alert" className="ck-callout ck-callout--error">
 			<p>
 				<strong>
 					<Icon name="warning" label="Error" /> Couldn&rsquo;t read your workspace.
 				</strong>{" "}
-				Nothing was changed. Check that course-kit is still running, then try again.
+				Nothing was changed. {reason}
 			</p>
 			<button type="button" className="ck-button" onClick={onRetry}>
 				Try again
@@ -97,18 +97,26 @@ function WelcomeError({ onRetry }: { onRetry: () => void }) {
 	);
 }
 
+/** Where each folder is changed. */
+const MOVE = {
+	workspace: { folder: "Your workspace", to: "/workflows/move-workspace", action: "Move it", label: "Move it: move the workspace folder" },
+	"private-data": { folder: "Your private data folder", to: "/settings", action: "Change it in Settings", label: "Change it in Settings: the private data folder" },
+};
+
 function WarningCallout({ warning }: { warning: WorkspaceWarning }) {
+	const move = MOVE[warning.what];
+	const id = `warning-${warning.what}`;
 	return (
-		<section className="ck-callout ck-callout--warning" aria-labelledby="warning-cloud-sync">
-			<h2 id="warning-cloud-sync" className="ck-callout__title">
-				<Icon name="warning" label="Warning" /> Your workspace is in a cloud-sync folder
+		<section className="ck-callout ck-callout--warning" aria-labelledby={id}>
+			<h2 id={id}>
+				<Icon name="warning" label="Warning" /> {move.folder} is in a cloud-sync folder
 			</h2>
 			<p>
-				It is in <code>{warning.folder}</code>. Sync tools can copy the private database while it is being written and damage it, and they send student records to the sync service.
+				It is in <code>{warning.folder}</code>, which {warning.service} syncs. Sync tools can copy the private database while it is being written and damage it, and they send student records to the sync service.
 			</p>
 			<p>
-				<Link to="/workflows/move-workspace" className="ck-button" aria-label="Move it: move the workspace folder">
-					Move it
+				<Link to={move.to} className="ck-button" aria-label={move.label}>
+					{move.action}
 				</Link>
 			</p>
 		</section>

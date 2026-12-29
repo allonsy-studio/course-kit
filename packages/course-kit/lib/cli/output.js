@@ -14,6 +14,7 @@ import { styleText } from "node:util";
  * @property {NodeJS.WritableStream & { isTTY?: boolean }} stderr
  * @property {string} cwd
  * @property {NodeJS.ProcessEnv} env
+ * @property {AbortSignal} [signal] stops a command that keeps running
  */
 
 /** @type {Record<Step["status"], { mark: string, color: Parameters<typeof styleText>[0] }>} */

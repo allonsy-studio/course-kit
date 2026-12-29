@@ -12,7 +12,7 @@ export default [
 	...md,
 	...ts,
 	// Built sites and the starter's sample course are output and sample content, not source.
-	{ ignores: ["**/_site/**", "**/_a11y/**", "**/coverage/**", "**/dist/**", `${kit}/examples/**`, `${kit}/website/cypress/screenshots/**`] },
+	{ ignores: ["**/_site/**", "**/_a11y/**", "**/coverage/**", "**/dist/**", `${kit}/dashboard/**`, `${kit}/examples/**`, `${kit}/website/cypress/screenshots/**`] },
 	// Written by `yarn docs` and `yarn schema`.
 	{ ignores: [`${kit}/docs/components-reference.md`, `${kit}/docs/tokens.md`] },
 	// Placeholders and task lists in templates and the sample worksheet that the Markdown rules misread.
