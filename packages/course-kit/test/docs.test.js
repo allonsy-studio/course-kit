@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const pages = [path.join(root, "README.md"), ...fs.readdirSync(path.join(root, "docs")).filter((name) => name.endsWith(".md")).map((name) => path.join(root, "docs", name)), path.join(root, "examples", "starter", "README.md")].filter((file) => fs.existsSync(file));
+const pages = [path.join(root, "README.md"), ...fs.readdirSync(path.join(root, "docs")).filter((name) => name.endsWith(".md")).map((name) => path.join(root, "docs", name))].filter((file) => fs.existsSync(file));
 
 /** GitHub's anchor for a heading: lowercase, punctuation dropped, spaces to hyphens. */
 const slug = (heading) => heading.toLowerCase().replace(/`/g, "").replace(/[^\p{L}\p{N}\s-]/gu, "").trim().replace(/\s+/g, "-");

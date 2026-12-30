@@ -17,7 +17,7 @@ There is no prerelease tag, and 1.x has no betas: `release.yml` publishes from `
 
 ## What needs a changeset
 
-Anything that changes what a course gets: files under `lib/`, `layouts/`, `components/`, `assets/`, `glue/`, `schemas/` and `examples/starter/`, and the package's exports. Changes to `website/`, `preview/`, `docs/`, `test/` and `.github/` need none. The changeset bot comments "No Changeset found" on those; that is fine.
+Anything that changes what a course gets: a package's exports, and the files it ships (`files` in its `package.json`), such as `lib/`, `schemas/` and, in `plugins/website/`, `layouts/`, `components/`, `assets/`, `glue/` and `examples/starter/`. Name each package you changed. Changes to `landing/`, `preview/`, `docs/`, `test/` and `.github/` need none. The changeset bot comments "No Changeset found" on those; that is fine.
 
 ## Shipping a change
 
@@ -46,7 +46,7 @@ migration: Replace `run` with `exec` in your config.
 
 ## One-time setup
 
-npm can add a trusted publisher only to a package that already exists, so the first version of a package is published by hand. `@allons-y/course-kit` has done this. A new published package, such as a 1.x plugin, does these once, in order, with its own name and version.
+npm can add a trusted publisher only to a package that already exists, so the first version of a package is published by hand. `@allons-y/course-kit` has done this. A new published package, such as `@allons-y/course-kit-website`, does these once, in order, with its own name and version.
 
 | # | When | Where | What |
 | --- | --- | --- | --- |
@@ -69,7 +69,8 @@ A course site pins the **exact** version and updates it on purpose.
 ```json
 {
   "dependencies": {
-    "@allons-y/course-kit": "0.2.0"
+    "@allons-y/course-kit": "1.0.0",
+    "@allons-y/course-kit-website": "1.0.0"
   }
 }
 ```
@@ -81,7 +82,7 @@ A course site pins the **exact** version and updates it on purpose.
 
 ### Which files change a deck
 
-A release changes a built slide deck only when it changes one of these, so a course that wants to re-upload decks only then can compare them between two versions (`git diff v0.2.0 v0.2.1 -- <paths>` in the kit, or the same paths under `node_modules/@allons-y/course-kit` after the bump):
+A release changes a built slide deck only when it changes one of these, so a course that wants to re-upload decks only then can compare them between two versions (`git diff v0.2.0 v0.2.1 -- <paths>` in the kit, or the same paths under `node_modules/@allons-y/course-kit-website` after the bump). From 1.0.0 they are in `plugins/website/`:
 
 | Path | What it does to a deck |
 |---|---|
@@ -96,13 +97,13 @@ A change to any other file under `components/`, `layouts/` or `assets/` leaves t
 
 ## Keeping the template current
 
-[`allonsy-studio/template-course`](https://github.com/allonsy-studio/template-course) is the starting point for new courses. It copies `examples/starter`, pins an exact kit version and carries annotated screenshots, so a kit change can leave it behind. Update it in the same piece of work as the kit change, as its own pull request, when:
+[`allonsy-studio/template-course`](https://github.com/allonsy-studio/template-course) is the starting point for new courses. It copies `plugins/website/examples/starter`, pins exact versions of the kit and the website plugin and carries annotated screenshots, so a kit change can leave it behind. Update it in the same piece of work as the kit change, as its own pull request, when:
 
-- `examples/starter` changes.
+- The website plugin's `examples/starter` changes.
 - A copy key, string, component, prop, data key or token the starter uses is removed or renamed.
 - A new file, data key, option, script or Node version is required.
 - A design change alters the home or schedule page, which makes `docs/images/` stale.
-- A release is published: bump the template's pin, run `yarn install`, `yarn lint` and `yarn build`, and update the version in its README links.
+- A release is published: bump the template's pins, run `yarn install`, `yarn lint` and `yarn build`, and update the version in its README links.
 
 [`AGENTS.md`](../../../AGENTS.md) has the full list, and what not to push back.
 

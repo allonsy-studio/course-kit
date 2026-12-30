@@ -1,6 +1,6 @@
 # Data files
 
-Your course is described by a handful of small `.json` files in the `_data/` folder. You write them once, and the kit builds the pages from them. The sample course has a working copy of each in [`examples/starter/_data`](../examples/starter/_data); copy one and edit it.
+Your course is described by a handful of small `.json` files in the `_data/` folder. You write them once, and the kit builds the pages from them. The sample course has a working copy of each in [`examples/starter/_data`](../../../plugins/website/examples/starter/_data); copy one and edit it.
 
 Every file starts with a `$schema` line:
 
@@ -27,7 +27,7 @@ JSON is strict. Text goes in double quotes, items in a list are separated by com
 | `scale.json` | With grading | Letter-grade cut-offs | The grading scale |
 | `policies.json` | For `<policies>` | Attendance, honor code and the other policies | The policies section |
 | `project.json` | Optional | A staged final project and its rubric | Deadlines in the schedule, the syllabus |
-| `theme.json` | Optional | Color overrides | The whole site; see [color tokens](tokens.md) |
+| `theme.json` | Optional | Color overrides | The whole site; see [color tokens](../../../plugins/website/docs/tokens.md) |
 
 A page that uses a component whose file is missing simply shows nothing for it, except `course.json` and `dates.json`, which stop the build with a message saying so.
 
@@ -44,8 +44,8 @@ A page that uses a component whose file is missing simply shows nothing for it, 
 | `outcomes`, `additionalOutcomes` | What students will be able to do. `additionalOutcomes` is for ones beyond the catalog's. |
 | `textbook` | `{ "required": "…", "access": ["steps to get it"] }`. Leave the key out if there is no text. |
 | `requirements` | Software, hardware or accounts students need. |
-| `syllabusContents` | Optional: `false` leaves out the syllabus's contents list. It is shown by default; see [the syllabus](components-reference.md#syllabus). |
-| `navColumns` | Optional: `auto` (the default) sets the header menu in two columns when it has more than 3 links and in one stack otherwise; `1` or `2` fixes it either way. See [the masthead](components-reference.md#masthead). |
+| `syllabusContents` | Optional: `false` leaves out the syllabus's contents list. It is shown by default; see [the syllabus](../../../plugins/website/docs/components-reference.md#syllabus). |
+| `navColumns` | Optional: `auto` (the default) sets the header menu in two columns when it has more than 3 links and in one stack otherwise; `1` or `2` fixes it either way. See [the masthead](../../../plugins/website/docs/components-reference.md#masthead). |
 | `documents` | Links shown under "Additional resources" on the home page. |
 
 ## `dates.json`
@@ -110,7 +110,7 @@ By default the email, the message link and the blog are rows in the instructor's
 }
 ```
 
-Each icon is a 44px target with its name ("Email", "Send me a message", "Blog") from the [copy keys](copy.md#instructor), and the blog's tooltip is `instructor.blogUrl` ("Blog: sam.example.edu"). The address, the message label and the host are in the page as text behind the icon, so find-in-page reaches them and print shows them in place of the icons. The email stays encoded until the script decodes it. With both an `email` and a `contact`, the icons show both on screen; print shows the address only. The compact card (`<instructor variant="card">`) ignores `contactLinks`. A page that writes the tag itself can set it for that one place with `<instructor contact-links="icons">`, which wins over the data.
+Each icon is a 44px target with its name ("Email", "Send me a message", "Blog") from the [copy keys](../../../plugins/website/docs/copy.md#instructor), and the blog's tooltip is `instructor.blogUrl` ("Blog: sam.example.edu"). The address, the message label and the host are in the page as text behind the icon, so find-in-page reaches them and print shows them in place of the icons. The email stays encoded until the script decodes it. With both an `email` and a `contact`, the icons show both on screen; print shows the address only. The compact card (`<instructor variant="card">`) ignores `contactLinks`. A page that writes the tag itself can set it for that one place with `<instructor contact-links="icons">`, which wins over the data.
 
 ### A booking button
 
@@ -122,7 +122,7 @@ Set `booking` to add a button that links to your appointment page:
 }
 ```
 
-`url` is required; `label` is optional and defaults to "Book an appointment" (the `instructor.bookAnAppointment` [copy key](copy.md#instructor)). With no `booking` nothing is added, and no page changes.
+`url` is required; `label` is optional and defaults to "Book an appointment" (the `instructor.bookAnAppointment` [copy key](../../../plugins/website/docs/copy.md#instructor)). With no `booking` nothing is added, and no page changes.
 
 The button is a plain link, so it works without JavaScript and stays clickable in the syllabus PDF. It is the last line of the instructor panel, after the note and the icon links, in the default panel and the card alike, and it is a text button whichever way `contactLinks` is set: a booking link is the panel's one call to action and needs its words. In print it is an underlined link with the address after it, like the other links. A page that wants the button somewhere else, such as a contact page, writes `<book-appointment></book-appointment>`; it reads the same `booking` data.
 
@@ -170,4 +170,4 @@ A staged final project. Give it a `title`, `url` (your project page), `weight`, 
 
 ## Replacing a file with code
 
-A data file can also be written in JavaScript (`_data/grading.js`) when you want to compute it. See [Configuration](configuration.md#data-the-kit-provides) for the names the kit builds itself.
+A data file can also be written in JavaScript (`_data/grading.js`) when you want to compute it. See [Configuration](../../../plugins/website/docs/configuration.md#data-the-kit-provides) for the names the kit builds itself.

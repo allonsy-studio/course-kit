@@ -94,4 +94,32 @@ describe("addCourse", () => {
 		await expect(addCourse({ root, remote: path.join(root, "missing.git"), title: "X" })).rejects.toThrow(/git clone failed/);
 		expect((await readdir(root)).sort()).toEqual([".git", ".gitignore", "README.md", "course-kit.json", "institutions.json", "settings.json"]);
 	});
+
+	it("turns the student website on for a fetched course that has one, once", async () => {
+		const root = await newWorkspace();
+		/** @type {string[]} */
+		const steps = [];
+		const site = { "package.json": JSON.stringify({ dependencies: { "@allons-y/course-kit-website": "1.0.0" } }) };
+		await addCourse({ root, title: "A", remote: await remoteWith(site), onStep: (step) => steps.push(step.message) });
+		await addCourse({ root, title: "B", remote: await remoteWith(site) });
+		expect((await loadWorkspace(root)).config.plugins).toEqual(["@allons-y/course-kit-website"]);
+		expect(steps.join("\n")).toMatch(/Turned on the student website.*npm install @allons-y\/course-kit-website/);
+	});
+
+	it("warns that a website from before 1.0.0 needs the migration", async () => {
+		const root = await newWorkspace();
+		/** @type {import("../../lib/commands/progress.js").Step[]} */
+		const steps = [];
+		const remote = await remoteWith({ "package.json": JSON.stringify({ dependencies: { "@allons-y/course-kit": "0.12.1" } }), "eleventy.config.js": "" });
+		await addCourse({ root, title: "A", remote, onStep: (step) => steps.push(step) });
+		expect((await loadWorkspace(root)).config.plugins).toEqual(["@allons-y/course-kit-website"]);
+		expect(steps.filter((step) => step.status === "warning").map((step) => step.message).join()).toMatch(/1\.0\.0 migration guide/);
+	});
+
+	it("leaves the website off for a course without one", async () => {
+		const root = await newWorkspace();
+		await addCourse({ root, title: "A" });
+		await addCourse({ root, title: "B", remote: await remoteWith({ "package.json": JSON.stringify({ dependencies: { "@allons-y/course-kit": "1.0.0" } }) }) });
+		expect((await loadWorkspace(root)).config.plugins ?? []).toEqual([]);
+	});
 });

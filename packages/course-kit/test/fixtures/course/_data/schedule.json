@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../schemas/schedule.schema.json",
+  "meetings": { "days": ["Tuesday", "Thursday"], "time": "10:00AM–11:15AM", "room": "Science Hall 101" },
+  "weeks": [
+    {
+      "topics": ["Welcome and how the course runs", "What is a computer?"],
+      "readings": [{ "title": "CS Field Guide: Introduction", "href": "https://www.csfieldguide.org.nz/en/chapters/introduction/" }],
+      "resources": []
+    },
+    {
+      "topics": ["Binary numbers", "How computers store text"],
+      "readings": [{ "title": "CS Field Guide: Data representation", "href": "https://www.csfieldguide.org.nz/en/chapters/data-representation/", "check": "3 questions, due by the next class", "due": "2026-09-03" }],
+      "resources": []
+    },
+    {
+      "topics": ["Algorithms", "Test 1"],
+      "days": [{ "day": 1, "topics": ["Algorithms"] }, { "day": 2, "topics": ["Test 1"] }],
+      "readings": [],
+      "resources": []
+    }
+  ]
+}

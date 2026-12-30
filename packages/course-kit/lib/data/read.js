@@ -33,7 +33,7 @@ export const withoutSchema = (data) => {
 /**
  * The course's authored data files.
  * @param {string} [dataDir]
- * @returns {{ course: object, dates: object, schedule: object, project: object, grading: object }}
+ * @returns {{ course: object, dates: object, schedule: object, project: object, grading: object, strings: object }}
  */
 export function readCourseData(dataDir = "_data") {
 	return {
@@ -42,6 +42,7 @@ export function readCourseData(dataDir = "_data") {
 		schedule: readJson(join(dataDir, "schedule.json")),
 		project: readJson(join(dataDir, "project.json")),
 		grading: readJson(join(dataDir, "grading.json")),
+		strings: readJson(join(dataDir, "strings.json")),
 	};
 }
 
