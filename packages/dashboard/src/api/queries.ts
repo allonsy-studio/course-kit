@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import { QueryClient, useQuery } from "@tanstack/react-query";
+import { QueryClient, skipToken, useQuery } from "@tanstack/react-query";
 
 import { useApi } from "./client.js";
 
@@ -29,4 +29,9 @@ export function usePlugins() {
 export function useSetupStatus() {
 	const api = useApi();
 	return useQuery({ queryKey: ["setup"], queryFn: () => api.getSetupStatus() });
+}
+
+export function useGradebook(courseId: string) {
+	const api = useApi();
+	return useQuery({ queryKey: ["gradebook", courseId], queryFn: api.getGradebook ? () => api.getGradebook!(courseId) : skipToken });
 }

@@ -5,6 +5,7 @@
 
 import type { RouteObject } from "react-router";
 
+import { GradebookPage } from "./pages/gradebook/GradebookPage.js";
 import { HomePage } from "./pages/home/HomePage.js";
 import { NotBuiltYet } from "./pages/NotBuiltYet.js";
 import { PluginPage } from "./pages/plugin/PluginPage.js";
@@ -13,9 +14,12 @@ import { WelcomePage } from "./pages/welcome/WelcomePage.js";
 import { NAV } from "./shell/nav.js";
 import { AppLayout } from "./shell/AppLayout.js";
 
+/** Menu pages with a route of their own below. */
+const BUILT = ["/", "/gradebook"];
+
 /** Menu pages that later branches build. */
 const placeholders: RouteObject[] = NAV.flatMap((group) => group.items)
-	.filter((item) => item.to !== "/")
+	.filter((item) => !BUILT.includes(item.to))
 	.map((item) => ({ path: item.to.slice(1), element: <NotBuiltYet title={item.label} /> }));
 
 /** Guided pages Welcome links to, built by plan branch 12. */
@@ -38,6 +42,7 @@ export const routes: RouteObject[] = [
 		element: <AppLayout variant="full" />,
 		children: [
 			{ index: true, element: <HomePage /> },
+			{ path: "gradebook", element: <GradebookPage /> },
 			{ path: "settings", element: <SettingsPage /> },
 			{ path: "plugins/*", element: <PluginPage /> },
 			...placeholders,

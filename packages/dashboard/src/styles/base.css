@@ -166,3 +166,76 @@ a:hover {
 .ck-callout code {
 	font-size: 0.9375em;
 }
+
+/* Messages */
+.ck-error {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	color: var(--ck-error);
+	font-weight: 600;
+}
+
+.ck-status {
+	margin-inline-end: auto;
+}
+
+.ck-status {
+	min-block-size: 1.4em;
+	font-weight: 600;
+}
+
+.ck-empty {
+	color: var(--ck-ink-muted);
+	font-style: italic;
+}
+
+/* Tables */
+/* Positioned, so visually hidden text inside scrolls with the table instead of widening the page. */
+.ck-table-scroll {
+	position: relative;
+	overflow-x: auto;
+}
+
+.ck-table {
+	inline-size: 100%;
+	border-collapse: collapse;
+}
+
+.ck-table caption {
+	padding-block-end: 6px;
+	font-weight: 700;
+	text-align: start;
+}
+
+.ck-table :where(th, td) {
+	padding: 8px 10px;
+	border-block-end: 1px solid var(--ck-border-quiet);
+	text-align: start;
+	vertical-align: middle;
+}
+
+.ck-table thead th {
+	border-block-end: 1.5px solid var(--ck-border);
+	color: var(--ck-ink-muted);
+	font-size: 0.9375rem;
+}
+
+.ck-table th[tabindex="-1"]:focus-visible {
+	outline: 3px solid var(--ck-focus);
+	outline-offset: 2px;
+}
+
+/* Loading */
+.ck-skeleton {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.ck-skeleton span {
+	display: block;
+	block-size: 44px;
+	border-radius: 3px;
+	background: #dfe5ec;
+}
