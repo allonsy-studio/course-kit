@@ -10,23 +10,35 @@ import { createBrowserRouter } from "react-router";
 
 import { createHttpApi } from "./api/client.js";
 import { createQueryClient } from "./api/queries.js";
-import { createSampleApi, SAMPLE_SETUP, type SampleSetup } from "./api/sample.js";
+import { createSession } from "./api/session.js";
 import { App } from "./App.js";
 import { routes } from "./routes.js";
 import "./styles/tokens.css";
 import "./styles/base.css";
 
-// Sample data until the local server lands (plan branch 9); `VITE_API=http` reads the real API instead.
-// `?sample=fresh|partial|done|cloud-sync` picks Welcome's state; `fresh` also starts with no courses.
-const sample = new URLSearchParams(location.search).get("sample") ?? "partial";
-const setup = SAMPLE_SETUP[sample as SampleSetup] ?? SAMPLE_SETUP.partial;
-const api = import.meta.env.VITE_API === "http" ? createHttpApi() : createSampleApi({ setup, courses: sample === "fresh" ? [] : undefined, delay: 300 });
+const queryClient = createQueryClient();
+const session = createSession();
+
+/** Uses the code in a sign-in link, then takes it out of the address and the history. */
+async function signIn() {
+	const { hash, pathname, search } = location;
+	if (!hash.startsWith("#code=")) return;
+	history.replaceState(history.state, "", pathname + search);
+	if (await session.signIn(hash)) await queryClient.invalidateQueries();
+}
+// A link pasted into an open tab changes only the hash.
+addEventListener("hashchange", () => void signIn());
+await signIn();
+
+// Made-up data on the dev server; `VITE_API=http` reads the real one. The build leaves this out.
+const useSample = import.meta.env.DEV && import.meta.env.VITE_API !== "http";
+const api = useSample ? (await import("./api/dev.js")).createDevApi(location.search) : createHttpApi({ session });
 
 const root = document.getElementById("root");
 if (!root) throw new Error("index.html needs a #root element");
 
 createRoot(root).render(
 	<StrictMode>
-		<App api={api} queryClient={createQueryClient()} router={createBrowserRouter(routes)} />
+		<App api={api} session={session} queryClient={queryClient} router={createBrowserRouter(routes)} />
 	</StrictMode>,
 );

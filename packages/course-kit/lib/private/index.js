@@ -9,7 +9,7 @@
  * @module
  */
 
-export { BACKUP_EXTENSION, BACKUP_FOLDER, backupFolder, createBackup, DAMAGED_DB, inspectBackup, MIN_PASSPHRASE, restoreBackup } from "./backup.js";
+export { BACKUP_EXTENSION, BACKUP_FOLDER, backupFolder, createBackup, DAMAGED_DB, inspectBackup, MIN_PASSPHRASE, readBackupHeader, restoreBackup, WrongPassphraseError } from "./backup.js";
 export { checkPrivateStore, CROSS_CHECKS } from "./check.js";
 export { attachWorkspace, COMMITTED, fillCommitted } from "./committed.js";
 export { coreMigrations, migrate, readMigrations, schemaVersions } from "./migrations.js";

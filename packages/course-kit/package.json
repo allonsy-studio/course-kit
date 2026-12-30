@@ -1,6 +1,6 @@
 {
   "name": "@allons-y/course-kit",
-  "version": "0.11.4",
+  "version": "0.12.1",
   "description": "The core of course-kit: course data, workspaces, the private store, the plugin API and the course-kit command.",
   "license": "MPL-2.0",
   "author": "Cassondra Roberts <castastrophe@users.noreply.github.com> (https://allons-y.studio)",
@@ -22,6 +22,7 @@
     "./package.json": "./package.json",
     "./plugin-api": "./lib/plugin-api/index.js",
     "./private": "./lib/private/index.js",
+    "./server": "./lib/server/index.js",
     "./schemas/*": "./schemas/*",
     "./settings": "./lib/settings.js",
     "./validate": "./lib/workspace/schemas.js",
@@ -31,15 +32,19 @@
     "bin",
     "index.js",
     "lib",
+    "dashboard",
+    "!dashboard/**/*.map",
     "schemas",
     "starters",
     "skills"
   ],
   "scripts": {
+    "prepack": "yarn workspace @allons-y/course-kit-dashboard run build",
     "test": "vitest run"
   },
   "dependencies": {
     "ajv": "^8.20.0",
+    "dotenv": "^17.4.2",
     "prismjs": "^1.30.0"
   },
   "peerDependencies": {
@@ -52,6 +57,7 @@
   },
   "devDependencies": {
     "ajv-formats": "^3.0.1",
+    "esbuild": "^0.28.2",
     "vitest": "^5.1.2"
   },
   "engines": {

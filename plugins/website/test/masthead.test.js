@@ -23,13 +23,13 @@ const LINKS = [
 const pages = (count) => LINKS.slice(0, count);
 
 /** Render `<masthead>` with course data and optional attributes, as the base layout would. */
-async function render(course = {}, attrs = "", { count = 2, instructor } = {}) {
+async function render(course = {}, attrs = "", { count = 2, instructor, schedule = {} } = {}) {
 	const page = new WebC();
 	const site = path.join(packageRoot, "components", "site");
 	page.defineComponents([path.join(site, "masthead.webc"), path.join(site, "nav-links.webc"), path.join(packageRoot, "components", "ui", "eyebrow.webc")]);
 	page.setHelper("eleventyNavigation", () => pages(count));
 	page.setContent(`<masthead ${attrs}></masthead>`);
-	const data = { site: { institution: "Example College" }, term: { label: "Fall 2026" }, course: { code: "CS101", name: "Intro", ...course }, schedule: {}, instructor, page: { url: "/" }, collections: { all: [] }, copy: resolveCopy() };
+	const data = { site: { institution: "Example College" }, term: { label: "Fall 2026" }, course: { code: "CS101", name: "Intro", ...course }, schedule, instructor, page: { url: "/" }, collections: { all: [] }, copy: resolveCopy() };
 	return (await page.compile({ data })).html;
 }
 
@@ -105,4 +105,15 @@ test("a page with children is a group: its link, then theirs in a nested list", 
 	expect(html, "a child marks the current page").toMatch(/<a href="\/glossary\/" aria-current="page">Glossary<\/a>/);
 	expect(html, "a child with menu: false stays out").not.toMatch(/>Hidden<\/a>/);
 	expect(menu(html), "Home, Syllabus, the group and its two children make five links").toMatch(/two-column/);
+});
+
+test("the meeting line names the classroom from meetings.room, never the instructor's office", async () => {
+	const meetings = { days: ["Monday", "Wednesday", "Friday"], time: "9:00AM–9:50AM" };
+	const line = (html) => html.match(/<p class="meta separators"[^]*?<\/p>/)[0];
+	const withRoom = line(await render({}, "", { schedule: { meetings: { ...meetings, room: "SMB 262" } }, instructor: { office: "SMB 251" } }));
+	expect(withRoom).toMatch(/SMB 262/);
+	expect(withRoom, "the office is not where class meets").not.toMatch(/SMB 251/);
+	const noRoom = line(await render({}, "", { schedule: { meetings }, instructor: { office: "SMB 251" } }));
+	expect(noRoom, "no room, no location").not.toMatch(/SMB 251/);
+	expect(noRoom).toMatch(/9:00AM–9:50AM/);
 });

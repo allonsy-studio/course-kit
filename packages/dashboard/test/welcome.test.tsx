@@ -7,7 +7,7 @@ import { act, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { DashboardApi } from "../src/api/client.js";
+import type { DashboardApi, SetupStatus } from "../src/api/client.js";
 import { createSampleApi, SAMPLE_SETUP } from "../src/api/sample.js";
 import { LOADING_TEXT_DELAY } from "../src/shell/LoadingStatus.js";
 import { axeViolations } from "./axe.js";
@@ -91,6 +91,15 @@ describe("WelcomePage", () => {
 		const callout = await screen.findByRole("region", { name: /cloud-sync folder/ });
 		expect(callout).toHaveTextContent("~/Dropbox/teaching");
 		expect(within(callout).getByRole("link", { name: /^Move it/ })).toHaveAttribute("href", "/workflows/move-workspace");
+	});
+
+	it("names the private data folder when that is the one that syncs", async () => {
+		const setup: SetupStatus = { ...SAMPLE_SETUP.partial, warnings: [...SAMPLE_SETUP["cloud-sync"].warnings, { kind: "cloud-sync", what: "private-data", service: "OneDrive", folder: "~/OneDrive/private" }] };
+		renderApp("/welcome", createSampleApi({ setup }));
+		const callout = await screen.findByRole("region", { name: /Your private data folder is in a cloud-sync folder/ });
+		expect(callout).toHaveTextContent("~/OneDrive/private, which OneDrive syncs");
+		expect(within(callout).getByRole("link")).toHaveAttribute("href", "/settings");
+		expect(screen.getByRole("region", { name: /Your workspace is in a cloud-sync folder/ })).toBeInTheDocument();
 	});
 
 	it("links to adopting a course and restoring a backup", async () => {

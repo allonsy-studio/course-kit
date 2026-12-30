@@ -209,3 +209,22 @@
 	font-size: 1.875rem;
 	font-weight: 600;
 }
+
+/* Stays in view, because the control that failed is often far down the page. */
+.ck-signed-out {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	padding: var(--ck-space-3) var(--ck-space-4);
+	border-block-end: 2px solid var(--ck-error);
+	background: var(--ck-surface-page);
+}
+
+.ck-signed-out p {
+	margin: 0;
+}
+
+/* Keeps a focused control clear of the banner. */
+:root:has(.ck-signed-out) {
+	scroll-padding-top: 9rem;
+}

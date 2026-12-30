@@ -40,7 +40,7 @@
             <p class="meta separators" webc:if="$data.schedule?.meetings?.days?.length">
                 <span @text="$data.schedule.meetings.days.length > 1 ? `${$data.schedule.meetings.days.slice(0, -1).join(', ')} & ${$data.schedule.meetings.days.at(-1)}` : $data.schedule.meetings.days[0]"></span>
                 <span webc:if="$data.schedule.meetings.time" @text="$data.schedule.meetings.time"></span>
-                <span webc:if="$data.instructor?.office" @text="$data.instructor.office"></span>
+                <span webc:if="$data.schedule.meetings.room" @text="$data.schedule.meetings.room"></span>
             </p>
             <p class="booking" webc:if="$data.instructor?.booking?.url">
                 <a :href="$data.instructor.booking.url" @text="$data.instructor.booking.label || $data.copy.instructor.bookAnAppointment"></a>

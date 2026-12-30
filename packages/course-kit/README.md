@@ -10,8 +10,8 @@ The student website is one of those plugins. To build one, install [`@allons-y/c
 
 You need [Node.js](https://nodejs.org) 24 or newer, and a terminal.
 
-1. Run `npm create @allons-y/course-kit my-courses`. It makes a workspace folder for every course you teach.
-2. In that folder, run `npx course-kit add "Web Design" --code "CS 210"` to add a course.
+1. Run `yarn create @allons-y/course-kit my-courses`. It makes a workspace folder for every course you teach.
+2. In that folder, run `yarn course-kit add "Web Design" --code "CS 210"` to add a course, and `yarn course-kit start` to open the Instructor Dashboard.
 3. To give the course a student website, follow [Add a student website](docs/commands.md#add-a-student-website).
 
 ## Guides
@@ -21,6 +21,7 @@ You need [Node.js](https://nodejs.org) 24 or newer, and a terminal.
 | Make a workspace, add courses, push them or fetch them on a new computer | [Workspace commands](docs/commands.md) |
 | Understand the workspace, institution, course and offering files | [Workspace files](docs/workspace.md) |
 | Know what goes in each data file | [Data files](docs/data-files.md) |
+| Know how the dashboard runs, and what keeps it private | [Dashboard server](docs/dashboard.md) |
 | Store student data, check it against the workspace and back it up | [Private store](docs/private-store.md) |
 | Turn plugins on, or write one | [Plugins](docs/plugins.md) |
 | Build, design or publish a student website | [The website plugin](../../plugins/website/README.md) |
@@ -38,6 +39,7 @@ You need [Node.js](https://nodejs.org) 24 or newer, and a terminal.
 |---|---|
 | `bin/`, `lib/cli/`, `lib/commands/` | The `course-kit` command. |
 | `lib/data/` | Reads a course's data files: the term, the schedule and each lesson. The dashboard and the website share it. |
+| `lib/server/` | The dashboard server. The built dashboard goes in `dashboard/`, which is not committed. |
 | `lib/workspace/`, `lib/private/`, `lib/plugin-api/` | The workspace files, the private store and the plugin API. |
 | `schemas/` | JSON Schemas for the data and workspace files, for editor help and checks. |
 | `skills/` | Skills for an AI assistant. |

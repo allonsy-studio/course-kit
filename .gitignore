@@ -15,6 +15,9 @@ dist/
 .env
 public/
 
+# The built dashboard that core ships
+packages/course-kit/dashboard/
+
 # The kit's project site and component preview
 plugins/website/preview/_site/
 plugins/website/landing/_site/

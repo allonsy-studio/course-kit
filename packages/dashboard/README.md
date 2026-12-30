@@ -1,6 +1,6 @@
 # Instructor Dashboard
 
-The local React app at the core of course-kit 1.x. This workspace is private: its build is copied into `@allons-y/course-kit`, so courses never install the React toolchain.
+The local React app at the core of course-kit 1.x. This workspace is private: it builds into `@allons-y/course-kit`, so courses never install the React toolchain.
 
 ## Run it
 
@@ -9,19 +9,25 @@ From the repository root:
 | Command | What it does |
 | --- | --- |
 | `yarn dashboard` | Vite dev server with sample data |
-| `yarn build` | Production build into `packages/dashboard/dist` |
+| `yarn build` | Production build into `packages/course-kit/dashboard`, which core ships and `course-kit start` serves |
 | `yarn typecheck` | Type-check `src` and `test` |
 | `yarn test` | Vitest, with axe checks on each page |
 
-The local server (plan branch 9) is not built yet, so the app reads made-up data from `src/api/sample.ts`. Set `VITE_API=http` to read `/api` instead.
+The dev server shows made-up data from `src/api/sample.ts`. To work on real data:
 
-The Settings page has no rules of its own. The cascade comes from `@allons-y/course-kit/settings`. Values are checked when they are saved, by the API: the server will run the kit's `validateSettings`, and the sample API runs it in the browser until then.
+1. Run `yarn build`, then `course-kit start --no-open` in a workspace.
+2. Run `VITE_API=http yarn dashboard`. It passes `/api` on to port 4310, or to `COURSE_KIT_SERVER`.
+3. Add the `#code=…` part of the link in the terminal to the dev server's address, once per start.
+
+The server is in core: see [Dashboard server](../course-kit/docs/dashboard.md).
+
+The Settings page has no rules of its own. The cascade comes from `@allons-y/course-kit/settings`. Values are checked when they are saved, by the server with the kit's `validateSettings`. The sample data runs the same checks.
 
 ## Layout
 
 | Path | What |
 | --- | --- |
-| `src/api/` | `DashboardApi` (the only way pages read or write data), the HTTP client, sample data and TanStack Query hooks |
+| `src/api/` | `DashboardApi` (the only way pages read or write data), the HTTP client, the sign-in, sample data and TanStack Query hooks |
 | `src/shell/` | App frame: top bar, side menu, skip link, save status, focus on navigation |
 | `src/pages/<page>/` | One folder per page |
 | `src/styles/tokens.css` | Design tokens from the approved wireframes |
