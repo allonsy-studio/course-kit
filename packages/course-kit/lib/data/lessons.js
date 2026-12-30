@@ -1,5 +1,5 @@
-import { resolveCopy } from "../copy.js";
 import { projectMilestones } from "./project.js";
+import { wordsFor } from "./words.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const utc = (iso) => new Date(`${iso}T00:00:00Z`);
@@ -93,12 +93,12 @@ const withProjectDeadlines = (lessons, project) => {
 
 /**
  * Per-meeting lesson plans, flattened into one array for pagination.
- * @param {{ course: object, dates: object, schedule: object, project?: object, term: { calendar: object }, segments?: typeof SEGMENTS, defaultDays?: string[] }} data
+ * @param {{ course: object, dates: object, schedule: object, project?: object, strings?: object, term: { calendar: object }, segments?: typeof SEGMENTS, defaultDays?: string[] }} data
  * @returns {object[]}
  */
-export function buildLessons({ course, dates, schedule, project, term, segments = SEGMENTS, defaultDays = DEFAULT_DAYS }) {
+export function buildLessons({ course, dates, schedule, project, strings, term, segments = SEGMENTS, defaultDays = DEFAULT_DAYS }) {
 	if (!Array.isArray(schedule.weeks)) return [];
-	const copy = resolveCopy().lessons;
+	const copy = wordsFor("lessons", strings);
 
 	const calendar = term.calendar;
 	const termStart = utc(calendar.start);

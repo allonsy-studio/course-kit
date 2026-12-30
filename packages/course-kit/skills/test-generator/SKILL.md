@@ -87,7 +87,7 @@ Start from the draft next to the test. Rules for the worksheet:
 - Same sections and the same kinds of question as the test, mapped as in [practice worksheet](reference/practice-worksheet.md).
 - New questions: change the scenario, the names, the numbers and the wording. A student who memorized the worksheet should still need to know the topic.
 - Every question has `why:` (the reasoning, shown after checking) and a `source:` link.
-- Put it in the course repo as `content/practice/test-2.worksheet.md`, with the two small files from [Writing content](../../docs/writing-content.md#practice-worksheets).
+- Put it in the course repo as `content/practice/test-2.worksheet.md`, with the two small files from [Writing content](../../../../plugins/website/docs/writing-content.md#practice-worksheets).
 
 Then check it against the test:
 

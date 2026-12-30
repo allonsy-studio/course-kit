@@ -1,6 +1,6 @@
 # Practice worksheet
 
-The worksheet is the one thing published. It uses the course kit's worksheet format (see [Writing content](../../../docs/writing-content.md#practice-worksheets)), so a student checks answers in the browser and sees where each one was taught.
+The worksheet is the one thing published. It uses the course kit's worksheet format (see [Writing content](../../../../../plugins/website/docs/writing-content.md#practice-worksheets)), so a student checks answers in the browser and sees where each one was taught.
 
 ## From test items to worksheet questions
 

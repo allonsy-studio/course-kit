@@ -3,7 +3,7 @@ name: CI
 # Lint, build, type check and unit tests (with coverage on Node 26) on each supported Node version, and the browser tests (`yarn docs:test`: the accessibility
 # audit and the layout, state and print checks). The browser tests run in four shards of about a quarter of the
 # pages each; the first also runs the specs that do not read the page list. On a pull request the page list holds only
-# the pages the change affects (packages/course-kit/docs/accessibility.md). Pages publishes without waiting for them.
+# the pages the change affects (plugins/website/docs/accessibility.md). Pages publishes without waiting for them.
 
 on:
     pull_request:
@@ -142,17 +142,20 @@ jobs:
                   filters: |
                       outside:
                           - '**'
-                          - '!packages/course-kit/website/content/**'
-                          - '!packages/course-kit/website/_data/**'
-                          - '!packages/course-kit/preview/content/**'
-                          - '!packages/course-kit/preview/stories/**'
-                          - '!packages/course-kit/preview/_slides/**'
-                          - '!packages/course-kit/preview/_data/**'
-                          - '!packages/course-kit/examples/starter/_data/**'
+                          - '!plugins/website/landing/content/**'
+                          - '!plugins/website/landing/_data/**'
+                          - '!plugins/website/preview/content/**'
+                          - '!plugins/website/preview/stories/**'
+                          - '!plugins/website/preview/_slides/**'
+                          - '!plugins/website/preview/_data/**'
+                          - '!plugins/website/examples/starter/_data/**'
                           - '!packages/course-kit/docs/**'
+                          - '!plugins/website/docs/**'
                           - '!.changeset/**'
                           - '!packages/course-kit/README.md'
+                          - '!plugins/website/README.md'
                           - '!packages/course-kit/CHANGELOG.md'
+                          - '!plugins/website/CHANGELOG.md'
 
     browser-shard:
         name: Browser (${{ matrix.shard }}/4)
@@ -186,14 +189,14 @@ jobs:
               run: yarn install --immutable
 
             # Only when every changed file is content and the full-audit label is not set: the base's audit site, built the
-            # way the head's is. A failure here tests every page (`packages/course-kit/website/lib/affected-pages.js`).
+            # way the head's is. A failure here tests every page (`plugins/website/landing/lib/affected-pages.js`).
             - name: Build the base
               if: needs.scope.outputs.outside == 'false' && needs.scope.outputs.full != '1'
               continue-on-error: true
               run: |
                   git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
                   ln -s "$PWD/node_modules" "$RUNNER_TEMP/base/node_modules"
-                  cd "$RUNNER_TEMP/base/packages/course-kit"
+                  cd "$RUNNER_TEMP/base/plugins/website"
                   node scripts/site.js audit
 
             - name: Run the browser tests
@@ -204,14 +207,14 @@ jobs:
                   AUDIT_ALL_PAGES: ${{ needs.scope.outputs.full }}
                   # Pull requests only: test the pages that differ from the base's build. Pushes and the merge queue test every page.
                   AUDIT_OUTSIDE_COUNT: ${{ needs.scope.outputs.outside_count }}
-                  AUDIT_BASE_DIR: ${{ github.event_name == 'pull_request' && format('{0}/base/packages/course-kit/website/_a11y', runner.temp) || '' }}
+                  AUDIT_BASE_DIR: ${{ github.event_name == 'pull_request' && format('{0}/base/plugins/website/landing/_a11y', runner.temp) || '' }}
 
             - name: Save the failure screenshots
               if: failure()
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: ${{ env.SCREENSHOTS }}-${{ matrix.shard }}
-                  path: packages/course-kit/website/cypress/screenshots
+                  path: plugins/website/landing/cypress/screenshots
                   retention-days: 7
                   if-no-files-found: ignore
                   overwrite: true
