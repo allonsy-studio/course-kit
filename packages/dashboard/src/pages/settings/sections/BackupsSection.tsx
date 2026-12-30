@@ -11,7 +11,7 @@ import { matches } from "../model/search.js";
 import { ValidationError } from "../api/types.js";
 import { useBackUpNow, useRestore } from "../api/queries.js";
 import { PassphraseField } from "../components/PassphraseField.js";
-import { TableScroll } from "../components/TableScroll.js";
+import { TableScroll } from "../../../shell/TableScroll.js";
 import { Icon } from "../components/Icon.js";
 import type { Backup, BackupResult, BackupState, RestoreResult } from "../api/types.js";
 

@@ -23,6 +23,8 @@ The server is in core: see [Dashboard server](../course-kit/docs/dashboard.md).
 
 The Settings page has no rules of its own. The cascade comes from `@allons-y/course-kit/settings`. Values are checked when they are saved, by the server with the kit's `validateSettings`. The sample data runs the same checks.
 
+The gradebook has sample data only. `DashboardApi.getGradebook` is optional, and the page says it is not built yet until the grading plugin supplies grades.
+
 ## Layout
 
 | Path | What |
@@ -37,4 +39,4 @@ The Settings page has no rules of its own. The cascade comes from `@allons-y/cou
 
 The target is WCAG 2.2 AAA. Every page test runs axe with the AAA rules. jsdom has no layout, so `test/tokens.test.ts` checks every text and background token pair at 7:1 instead of axe's contrast rule.
 
-jsdom cannot judge layout, so tests also assert where focus lands and what is announced. When a control goes away or a save is running, focus must not fall back to the page: use `BusyButton` instead of `disabled`, and move focus before removing the control. Pages with edits report them through `useReportSaveState`, so the top bar never claims unsaved work is saved.
+jsdom cannot judge layout, so tests also assert where focus lands and what is announced. When a control goes away or a save is running, focus must not fall back to the page: use `BusyButton` instead of `disabled`, and move focus before removing the control. A table to edit is an ARIA grid with one tab stop; `src/pages/gradebook/GradeTable.tsx` is the pattern to copy. Pages with edits report them through `useReportSaveState`, so the top bar never claims unsaved work is saved.

@@ -11,7 +11,7 @@ import { matches } from "../model/search.js";
 import { ValidationError } from "../api/types.js";
 import { reason } from "../../../api/client.js";
 import { useSaveInstitution } from "../api/queries.js";
-import { TableScroll } from "../components/TableScroll.js";
+import { TableScroll } from "../../../shell/TableScroll.js";
 import { Icon } from "../components/Icon.js";
 import type { Institution, InstitutionLms, Term } from "../api/types.js";
 

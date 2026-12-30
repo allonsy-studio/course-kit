@@ -8,7 +8,7 @@ import { BusyButton } from "../../../shell/BusyButton.js";
 import { matches } from "../model/search.js";
 import { reason } from "../../../api/client.js";
 import { useApplyPackUpdate, useSetPluginEnabled } from "../api/queries.js";
-import { TableScroll } from "../components/TableScroll.js";
+import { TableScroll } from "../../../shell/TableScroll.js";
 import { Icon } from "../components/Icon.js";
 import { Switch } from "../components/Switch.js";
 import type { CollegePack, Plugin } from "../api/types.js";
