@@ -48,6 +48,39 @@ export interface SetupStatus {
 	warnings: WorkspaceWarning[];
 }
 
+/** One of the instructor's own grade categories. */
+export interface GradebookCategory {
+	id: string;
+	name: string;
+	/** Weight in the running grade. */
+	percent: number;
+}
+
+/** A letter and the lowest percentage that earns it. */
+export interface GradeBand {
+	letter: string;
+	minPercent: number;
+}
+
+export interface GradebookStudent {
+	/** Enrollment ID. */
+	id: string;
+	name: string;
+	/** Percent earned per category ID. A category with nothing graded is left out; bonus points can take one past 100. */
+	percents: Record<string, number>;
+}
+
+/** One course's confirmed grades, with the weights and scale in force. */
+export interface Gradebook {
+	/** In display order. */
+	categories: GradebookCategory[];
+	bands: GradeBand[];
+	/** Students with a running grade under this percentage are flagged. */
+	atRiskBelow: number;
+	/** In display order. */
+	students: GradebookStudent[];
+}
+
 /** A page a plugin adds. */
 export interface PluginPage {
 	/** Address in the app, such as `/plugins/grading/queue`. */
@@ -80,6 +113,8 @@ export interface DashboardApi extends SettingsApi {
 	listCourses(): Promise<CourseSummary[]>;
 	getSetupStatus(): Promise<SetupStatus>;
 	getPlugins(): Promise<ActivePlugins>;
+	/** Missing where there are no grades to read: only the sample data has them until the grading plugin does. */
+	getGradebook?(courseId: string): Promise<Gradebook>;
 	/** Loads a plugin page's code. */
 	loadPluginPage(page: PluginPage): Promise<MountPage>;
 }

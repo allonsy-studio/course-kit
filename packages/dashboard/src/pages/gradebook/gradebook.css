@@ -1,0 +1,127 @@
+/**
+ * Copyright 2026 Allons-y Studio
+ * SPDX-License-Identifier: MPL-2.0
+ */
+
+/* Gradebook page. Shared table, message and callout styles are in base.css. */
+.ck-gradebook {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ck-space-4);
+	max-inline-size: 72rem;
+}
+
+.ck-gradebook + .ck-gradebook {
+	margin-block-start: var(--ck-space-4);
+	padding-block-start: var(--ck-space-6);
+	border-block-start: 1.5px solid var(--ck-border);
+}
+
+.ck-gradebook__tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.ck-gradebook__tools .ck-status {
+	flex: 1 1 16rem;
+}
+
+.ck-toggle[aria-pressed="true"],
+.ck-toggle[aria-pressed="true"]:hover {
+	border-color: var(--ck-ink-strong);
+	background: var(--ck-ink-strong);
+	color: var(--ck-ink-on-primary);
+}
+
+.ck-grade {
+	font-variant-numeric: tabular-nums;
+}
+
+.ck-grade :where(th, td):not(:first-child) {
+	min-inline-size: 7rem;
+}
+
+.ck-grade tbody :where(th, td) {
+	block-size: 56px;
+}
+
+.ck-grade [role="gridcell"]:focus-visible,
+.ck-grade [role="rowheader"]:focus-visible {
+	outline: 3px solid var(--ck-focus);
+	outline-offset: -3px;
+}
+
+.ck-grade__weight {
+	white-space: nowrap;
+	font-weight: 400;
+}
+
+.ck-grade__editable {
+	border: 1.5px solid var(--ck-border-control);
+	background: var(--ck-surface-raised);
+	cursor: text;
+}
+
+.ck-grade .ck-grade__editable {
+	border-block-end: 1.5px solid var(--ck-border-control);
+}
+
+.ck-grade__was {
+	display: block;
+	color: var(--ck-ink-muted);
+	font-size: var(--ck-font-size-small);
+}
+
+.ck-grade__letter,
+.ck-grade__risk {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 10px;
+}
+
+.ck-grade__risk {
+	flex-wrap: nowrap;
+	gap: 4px;
+	color: var(--ck-error);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.ck-grade__input {
+	inline-size: 100%;
+	min-inline-size: 5rem;
+	min-block-size: var(--ck-target);
+	padding: 0 8px;
+	border: 1.5px solid var(--ck-border-control);
+	border-radius: var(--ck-radius-control);
+	background: var(--ck-surface-raised);
+	color: var(--ck-ink-strong);
+	font: inherit;
+}
+
+.ck-grade__input[aria-invalid="true"] {
+	border: 2px solid var(--ck-error);
+}
+
+.ck-grade__error {
+	margin-block-start: 4px;
+	font-size: var(--ck-font-size-small);
+}
+
+/* Names stay in view while the scores scroll; on phones they would leave too little room. */
+@media (min-width: 40rem) {
+	.ck-gradebook .ck-table-scroll {
+		scroll-padding-inline-start: 11rem;
+	}
+
+	.ck-grade :where(th, td):first-child {
+		position: sticky;
+		inset-inline-start: 0;
+		z-index: 1;
+		min-inline-size: 11rem;
+		background: var(--ck-surface-page);
+	}
+}
