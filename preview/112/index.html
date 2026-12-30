@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>@layer norn.reset, norn.base, norn.layout, norn.components, norn.oss, norn.print;</style>
 <title>course-kit: A course website from a few data files.</title>
-<meta name="description" content="Shared layouts, components, styles and build helpers for Eleventy course sites.">
+<meta name="description" content="Describe your course in a few JSON files and write your slides in Markdown. Course kit builds the home page, schedule, slide decks, practice worksheets and instructor lesson plans, with light and dark themes and a syllabus that prints clean.">
 <link rel="canonical" href="https://projects.allons-y.studio/course-kit/">
 <meta name="color-scheme" content="light dark">
 
@@ -16,7 +16,7 @@
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="course-kit: A course website from a few data files.">
-<meta property="og:description" content="Shared layouts, components, styles and build helpers for Eleventy course sites.">
+<meta property="og:description" content="Describe your course in a few JSON files and write your slides in Markdown. Course kit builds the home page, schedule, slide decks, practice worksheets and instructor lesson plans, with light and dark themes and a syllabus that prints clean.">
 <meta property="og:url" content="https://projects.allons-y.studio/course-kit/">
 
 
@@ -69,7 +69,7 @@
 			</a>
 	<details>
 		<summary>Menu</summary>
-		<nav aria-labelledby="norn-header-webc-ZM9I9"><span data-label="" id="norn-header-webc-ZM9I9">Primary</span>
+		<nav aria-labelledby="norn-header-webc-yntAQ"><span data-label="" id="norn-header-webc-yntAQ">Primary</span>
 			
 			<a href="#quick-start">Quick start</a>
 <a href="#features">Features</a>
@@ -146,26 +146,26 @@
 	<p>Three steps from an empty folder to a course site you can edit. Node 24 or later.</p>
 	<ol role="list" class="steps">
 		<li>
-			<h3>Install the kit</h3>
+			<h3>Set up a course folder</h3>
 			<div><figure data-edge="shell" class="code-block">
 <figcaption class="code-block-head"><span class="code-block-lang">Terminal</span></figcaption>
-<pre tabindex="0" class="language-sh"><code class="language-sh"><span class="highlight-line">$ <span class="token function">npm</span> <span class="token function">install</span> @allons-y/course-kit</span></code></pre>
+<pre tabindex="0" class="language-sh"><code class="language-sh"><span class="highlight-line">$ npx @allons-y/course-kit-website my-course</span><br><span class="highlight-line">$ <span class="token builtin class-name">cd</span> my-course <span class="token operator">&amp;&amp;</span> <span class="token function">npm</span> <span class="token function">install</span></span></code></pre>
 </figure>
 </div>
 		</li>
 <li>
-			<h3>Add it to Eleventy</h3>
+			<h3>Name your college</h3>
 			<div><figure data-edge="js" data-line-numbers="" style="--line-digits: 1" class="code-block">
 <figcaption class="code-block-head"><span class="code-block-lang">JavaScript</span><span class="code-block-file">eleventy.config.js</span></figcaption>
-<pre tabindex="0" class="language-js"><code class="language-js"><span class="highlight-line"><span class="token keyword">import</span> courseKit <span class="token keyword">from</span> <span class="token string">"@allons-y/course-kit"</span><span class="token punctuation">;</span></span><br><span class="highlight-line"></span><br><span class="highlight-line"><span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token parameter">config</span><span class="token punctuation">)</span> <span class="token punctuation">{</span></span><br><span class="highlight-line">  <span class="token function">courseKit</span><span class="token punctuation">(</span>config<span class="token punctuation">,</span> <span class="token punctuation">{</span></span><br><span class="highlight-line">    <span class="token literal-property property">root</span><span class="token operator">:</span> <span class="token keyword">import</span><span class="token punctuation">.</span>meta<span class="token punctuation">.</span>dirname<span class="token punctuation">,</span></span><br><span class="highlight-line">    <span class="token literal-property property">institution</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token literal-property property">name</span><span class="token operator">:</span> <span class="token string">"Example College"</span><span class="token punctuation">,</span> <span class="token literal-property property">timezone</span><span class="token operator">:</span> <span class="token string">"America/New_York"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span></span><br><span class="highlight-line">  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></span><br><span class="highlight-line"><span class="token punctuation">}</span></span></code></pre>
+<pre tabindex="0" class="language-js"><code class="language-js"><span class="highlight-line"><span class="token keyword">import</span> courseKit <span class="token keyword">from</span> <span class="token string">"@allons-y/course-kit-website"</span><span class="token punctuation">;</span></span><br><span class="highlight-line"></span><br><span class="highlight-line"><span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token parameter">config</span><span class="token punctuation">)</span> <span class="token punctuation">{</span></span><br><span class="highlight-line">  <span class="token function">courseKit</span><span class="token punctuation">(</span>config<span class="token punctuation">,</span> <span class="token punctuation">{</span></span><br><span class="highlight-line">    <span class="token literal-property property">root</span><span class="token operator">:</span> <span class="token keyword">import</span><span class="token punctuation">.</span>meta<span class="token punctuation">.</span>dirname<span class="token punctuation">,</span></span><br><span class="highlight-line">    <span class="token literal-property property">institution</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token literal-property property">name</span><span class="token operator">:</span> <span class="token string">"Example College"</span><span class="token punctuation">,</span> <span class="token literal-property property">timezone</span><span class="token operator">:</span> <span class="token string">"America/New_York"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span></span><br><span class="highlight-line">  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></span><br><span class="highlight-line"><span class="token punctuation">}</span></span></code></pre>
 </figure>
 </div>
 		</li>
 <li>
-			<h3>Start from the starter course</h3>
+			<h3>Open the sample course</h3>
 			<div><figure data-edge="shell" class="code-block">
 <figcaption class="code-block-head"><span class="code-block-lang">Terminal</span></figcaption>
-<pre tabindex="0" class="language-sh"><code class="language-sh"><span class="highlight-line">$ <span class="token function">cp</span> <span class="token parameter variable">-rn</span> node_modules/@allons-y/course-kit/examples/starter/. <span class="token builtin class-name">.</span></span><br><span class="highlight-line">$ npx eleventy <span class="token parameter variable">--serve</span></span></code></pre>
+<pre tabindex="0" class="language-sh"><code class="language-sh"><span class="highlight-line">$ <span class="token function">npm</span> start</span></code></pre>
 </figure>
 </div>
 		</li>
@@ -183,7 +183,7 @@
 
 
 </norn-icon>
-				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/docs/data-files.md">A syllabus and schedule from data</a></h3>
+				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/packages/course-kit/docs/data-files.md">A syllabus and schedule from data</a></h3>
 				<p>Put the course, the calendar, grading and policies in small JSON files. The kit works out each meeting's date, skips holidays, marks today's class and prints the syllabus to PDF.</p>
 			</article>
 
@@ -198,7 +198,7 @@
 
 
 </norn-icon>
-				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/docs/slides.md">Slides you present from</a></h3>
+				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/plugins/website/docs/slides.md">Slides you present from</a></h3>
 				<p>Write each deck in Markdown. Speaker notes stay off the slide and land on a printable notes sheet, and every vocabulary slide becomes a glossary entry.</p>
 			</article>
 
@@ -213,7 +213,7 @@
 
 
 </norn-icon>
-				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/docs/writing-content.md#practice-worksheets">Practice worksheets students check themselves</a></h3>
+				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/plugins/website/docs/writing-content.md#practice-worksheets">Practice worksheets students check themselves</a></h3>
 				<p>Write questions in Markdown: choice, matching, fill in the blank, diagrams and code. Each answer links back to the slide that taught it, and answers stay in the student's browser.</p>
 			</article>
 
@@ -228,7 +228,7 @@
 
 
 </norn-icon>
-				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/docs/configuration.md#instructor-and-student-builds">Lesson plans only you see</a></h3>
+				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/plugins/website/docs/configuration.md#instructor-and-student-builds">Lesson plans only you see</a></h3>
 				<p>Every class meeting gets a lesson plan and the speaker notes. The instructor build includes them and the student build leaves them out.</p>
 			</article>
 
@@ -243,7 +243,7 @@
 
 
 </norn-icon>
-				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/docs/design.md">Your college's colors, light and dark</a></h3>
+				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/plugins/website/docs/design.md">Your college's colors, light and dark</a></h3>
 				<p>Set a handful of color tokens and every page, slide and worksheet follows, in light, dark and print. Each pair is checked for contrast.</p>
 			</article>
 
@@ -347,8 +347,8 @@
 
 </norn-card-grid>
 	<ul role="list" class="inline-links">
-		<li><a href="https://github.com/allonsy-studio/course-kit/blob/main/docs/design.md">How the colors are chosen</a></li>
-<li><a href="https://github.com/allonsy-studio/course-kit/blob/main/docs/testing.md">How a change is tested</a></li>
+		<li><a href="https://github.com/allonsy-studio/course-kit/blob/main/plugins/website/docs/design.md">How the colors are chosen</a></li>
+<li><a href="https://github.com/allonsy-studio/course-kit/blob/main/plugins/website/docs/testing.md">How a change is tested</a></li>
 	</ul>
 </section>
 <section id="docs" aria-labelledby="docs-title">
@@ -356,7 +356,7 @@
 	<norn-card-grid><ul role="list">
 		<li>
 			<norn-card><article>
-				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/docs/getting-started.md">Getting started</a></h3>
+				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/plugins/website/docs/getting-started.md">Getting started</a></h3>
 				<p>From install to a built site.</p>
 			</article>
 
@@ -364,7 +364,7 @@
 		</li>
 <li>
 			<norn-card><article>
-				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/docs/data-files.md">Data files</a></h3>
+				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/packages/course-kit/docs/data-files.md">Data files</a></h3>
 				<p>The course, schedule, grading and policy files.</p>
 			</article>
 
@@ -372,7 +372,7 @@
 		</li>
 <li>
 			<norn-card><article>
-				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/docs/writing-content.md">Writing content</a></h3>
+				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/plugins/website/docs/writing-content.md">Writing content</a></h3>
 				<p>Slides, worksheets and glossary terms in Markdown.</p>
 			</article>
 
@@ -380,7 +380,7 @@
 		</li>
 <li>
 			<norn-card><article>
-				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/docs/configuration.md">Configuration</a></h3>
+				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/plugins/website/docs/configuration.md">Configuration</a></h3>
 				<p>Options, audiences and the syllabus PDF.</p>
 			</article>
 
@@ -388,7 +388,7 @@
 		</li>
 <li>
 			<norn-card><article>
-				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/docs/tokens.md">Theme</a></h3>
+				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/plugins/website/docs/tokens.md">Theme</a></h3>
 				<p>Color tokens, light and dark.</p>
 			</article>
 
@@ -396,7 +396,7 @@
 		</li>
 <li>
 			<norn-card><article>
-				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/CHANGELOG.md">Changelog</a></h3>
+				<h3><a href="https://github.com/allonsy-studio/course-kit/blob/main/plugins/website/CHANGELOG.md">Changelog</a></h3>
 				<p>What changed, and how to migrate.</p>
 			</article>
 
